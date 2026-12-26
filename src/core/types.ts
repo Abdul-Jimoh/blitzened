@@ -17,6 +17,8 @@ export interface Problem {
   /** The thing in the home the problem is about, such as "boiler". */
   thing: string
   proof: Quote
+  /** True for what every home has to cope with. These are tested whether or not a paper mentions them. */
+  basic?: true
 }
 
 /** Something a step can't be done without: an account number, a phone number, a dose. */

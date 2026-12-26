@@ -153,6 +153,15 @@ describe('plans', () => {
     const message = step('message', 'Message Ines on 555-0144 for the account number', q('bill.txt', 'Ines has the account number.'), [phone])
     expect(checkPlan(problem, [message, payBill([askInes])], [bill, contacts], DAY4).ok).toBe(true)
   })
+  it('can ask for a detail on the same line that demands it', () => {
+    const game: Paper = { name: 'game.md', text: 'To book the court, phone the hall on 555-0131 and quote our club number. Ines keeps the club number.' }
+    const p: Problem = { ...problem, thing: 'court', proof: q('game.md', 'To book the court') }
+    const need: Need = { what: 'club number', askedFrom: 'Ines', source: q('game.md', 'Ines keeps the club number.') }
+    const book = step('book', 'Book the court on 555-0131', q('game.md', 'phone the hall on 555-0131 and quote our club number.'), [need])
+    const ring = (number: string, from: Step['source']) => step('call', `Call Ines on ${number}`, q('game.md', 'Ines keeps the club number.'), [{ what: "Ines's phone number", value: number, source: from }])
+    expect(checkPlan(p, [ring('555-0144', q('contacts.md', 'Ines: 555-0144')), book], [game, contacts], DAY4).ok).toBe(true)
+    expect(checkPlan(p, [ring('555-0131', q('game.md', 'phone the hall on 555-0131')), book], [game, contacts], DAY4).ok).toBe(false)
+  })
   it("refuses somebody else's number passed off as hers", () => {
     const phone: Need = { what: "Ines's phone number", value: '555-0145', source: q('contacts.md', 'The plumber: 555-0145') }
     const message = step('message', 'Message Ines on 555-0145 for the account number', q('bill.txt', 'Ines has the account number.'), [phone])

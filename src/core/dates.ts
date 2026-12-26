@@ -28,6 +28,21 @@ export function firstDate(text: string): string | null {
   return best?.iso ?? null
 }
 
+export function allDates(text: string): string[] {
+  const found: string[] = []
+  for (const [form] of DATE_FORMS) {
+    for (const m of text.matchAll(new RegExp(form.source, 'gi'))) {
+      const iso = firstDate(m[0])
+      if (iso && !found.includes(iso)) found.push(iso)
+    }
+  }
+  return found
+}
+
+export function dayOfDate(startDate: string, date: string): number {
+  return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86_400_000) + 1
+}
+
 export function dateOfDay(startDate: string, day: number): string {
   return new Date(Date.parse(`${startDate}T00:00:00Z`) + (day - 1) * 86_400_000).toISOString().slice(0, 10)
 }

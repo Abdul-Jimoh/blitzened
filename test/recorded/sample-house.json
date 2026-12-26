@@ -1,0 +1,152 @@
+{
+ "problems": [
+  {
+   "text": "{\"problems\": [{\"day\": 1, \"title\": \"Pause the milk\", \"thing\": \"Milk\", \"proof\": {\"paper\": \"start-here.md\", \"quote\": \"Milk comes on Mondays and Thursdays.\"}}, {\"day\": 2, \"title\": \"Put the bins out\", \"thing\": \"Bins\", \"proof\": {\"paper\": \"start-here.md\", \"quote\": \"Bins go out on Tuesday night, after 7.\"}}, {\"day\": 4, \"title\": \"Pay the electricity bill\", \"thing\": \"Payment\", \"proof\": {\"paper\": \"electricity-bill.txt\", \"quote\": \"Payment is due on Thursday 7 January 2027.\"}}, {\"day\": 4, \"title\": \"Make sure the ball gets to the game\", \"thing\": \"ball\", \"proof\": {\"paper\": \"basketball.md\", \"quote\": \"The ball: Dele has it.\"}}, {\"day\": 5, \"title\": \"Pay the cleaner\", \"thing\": \"cleaner\", \"proof\": {\"paper\": \"start-here.md\", \"quote\": \"The cleaner, Mrs Adeyemi, comes on Fridays at 10 and lets herself in.\"}}, {\"day\": 5, \"title\": \"Take the library books back\", \"thing\": \"library\", \"proof\": {\"paper\": \"library-books.txt\", \"quote\": \"Friday 8 January 2027\"}}, {\"day\": 5, \"title\": \"Return the books\", \"thing\": \"books\", \"proof\": {\"paper\": \"library-books.txt\", \"quote\": \"All three are in the tote bag on the hall hook.\"}}, {\"day\": 6, \"title\": \"Book the court for the next game\", \"thing\": \"court\", \"proof\": {\"paper\": \"basketball.md\", \"quote\": \"Booking opens on Saturday 9 January 2027 at 9am and the court is gone by lunchtime.\"}}, {\"day\": 7, \"title\": \"Give Noor the wifi password\", \"thing\": \"wifi\", \"proof\": {\"paper\": \"start-here.md\", \"quote\": \"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}}, {\"day\": 8, \"title\": \"Give Pickle the new dose\", \"thing\": \"dose\", \"proof\": {\"paper\": \"pickle-the-cat.md\", \"quote\": \"From Monday 11 January 2027 she moves to the new dose.\"}}, {\"day\": 9, \"title\": \"Renew the visitor parking permit\", \"thing\": \"permit\", \"proof\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027.\"}}, {\"day\": 11, \"title\": \"Book the boiler service\", \"thing\": \"Boiler\", \"proof\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"Boiler service: ring HearthSure on Thursday 14 January 2027\"}}, {\"day\": 3, \"title\": \"The car needs taxing\", \"thing\": \"car\", \"proof\": {\"paper\": \"car-sale.txt\", \"quote\": \"That's the end of the car.\"}}, {\"day\": 3, \"title\": \"Walk the dog\", \"thing\": \"dog\", \"proof\": {\"paper\": \"start-here.md\", \"quote\": \"it's next door's dog, Biscuit\"}}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:basic-way-in": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Take the spare key from the key safe with code 4471\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The key safe code is 4471.\"}, \"needs\": [{\"what\": \"key safe code\", \"value\": \"4471\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The key safe code is 4471.\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:basic-heating": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Turn the thermostat to 19\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Turn the dial to 19 and the heating comes on by itself.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:basic-power": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Push the switch back up in the fuse box\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The fuse box is in the cupboard under the stairs.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:basic-internet": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Join TannersRow14\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}, \"needs\": [{\"what\": \"wifi password\", \"value\": \"marmalade-kettle-52\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"the password is marmalade-kettle-52\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:basic-water": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Turn the stopcock clockwise\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Turn it clockwise to shut the water off.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:basic-regular-bills": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Leave water, broadband and council tax to the direct debits\", \"source\": {\"paper\": \"regular-bills.csv\", \"quote\": \"Water,direct debit,1st of the month,Leaves the bank by itself.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d1-milk": [
+  {
+   "text": "{\"steps\": [{\"action\": \"message\", \"text\": \"Text the milkman on 555-0162 to pause Tanner's Row 14\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"text the milkman on 555-0162 and say \\\"pause Tanner's Row 14\\\"\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d2-bins": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Take the bins to the end of the path\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave them at the end of the path.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d4-payment": [
+  {
+   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Pay Harrow Vale Power 138.20 pounds on 555-0110 with the house card\", \"source\": {\"paper\": \"electricity-bill.txt\", \"quote\": \"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d4-ball": [
+  {
+   "text": "not json at all",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  },
+  {
+   "text": "{\"steps\": [{\"action\": \"call\", \"text\": \"Call Dele on 555-0123 to check he has the ball\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"If in doubt, call him on 555-0123.\"}, \"needs\": [{\"what\": \"Dele's phone number\", \"value\": \"555-0123\", \"askedFrom\": \"\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"If in doubt, call him on 555-0123.\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d5-cleaner": [
+  {
+   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Leave Mrs Adeyemi 45 pounds from the blue tin\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave her 45 pounds in cash on the kitchen table.\"}, \"needs\": [{\"what\": \"amount\", \"value\": \"45 pounds\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave her 45 pounds in cash on the kitchen table.\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d5-books": [
+  {
+   "text": "{\"steps\": [{\"action\": \"visit\", \"text\": \"Put the books through the slot on Mill Street\", \"source\": {\"paper\": \"library-books.txt\", \"quote\": \"Return books through the slot by the main door on Mill Street at any hour.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d6-court": [
+  {
+   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Book the court on 555-0131\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}, \"needs\": [{\"what\": \"club number\", \"value\": \"555-0131\", \"askedFrom\": \"\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d7-wifi": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Tell Noor the password\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"the password is marmalade-kettle-52\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d8-dose": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Give Pickle the new dose, crushed into her food\", \"source\": {\"paper\": \"pickle-the-cat.md\", \"quote\": \"From Monday 11 January 2027 she moves to the new dose.\"}, \"needs\": []}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d9-permit": [
+  {
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Renew VP-3308 on the permit website\", \"source\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Enter the permit number VP-3308.\"}, \"needs\": [{\"what\": \"permit number\", \"value\": \"VP-3308\", \"askedFrom\": \"\", \"source\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Enter the permit number VP-3308.\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ],
+ "steps:d11-boiler": [
+  {
+   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Ring HearthSure on 555-0150 with plan number HS-K418\", \"source\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"To book it, call 555-0150 and give your plan number.\"}, \"needs\": [{\"what\": \"plan number\", \"value\": \"HS-K418\", \"askedFrom\": \"\", \"source\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"Plan number: HS-K418\"}}]}]}",
+   "inputTokens": 2400,
+   "outputTokens": 300,
+   "usd": 0.0004
+  }
+ ]
+}

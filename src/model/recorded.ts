@@ -1,0 +1,33 @@
+import type { Model, ModelReply, ModelRequest } from './model'
+
+/** Replies by request key. A key asked more than once uses them in order. */
+export type Recording = Record<string, ModelReply[]>
+
+export class RecordedModel implements Model {
+  readonly asked: ModelRequest[] = []
+  private readonly used = new Map<string, number>()
+
+  constructor(private readonly recording: Recording) {}
+
+  async ask(request: ModelRequest): Promise<ModelReply> {
+    this.asked.push(request)
+    const n = this.used.get(request.key) ?? 0
+    const reply = this.recording[request.key]?.[n]
+    if (!reply) throw new Error(`no recorded reply ${n + 1} for ${request.key}`)
+    this.used.set(request.key, n + 1)
+    return reply
+  }
+}
+
+/** Passes calls to a real model and keeps what came back, so a live drill can be replayed in tests. */
+export class RecordingModel implements Model {
+  readonly recording: Recording = {}
+
+  constructor(private readonly model: Model) {}
+
+  async ask(request: ModelRequest): Promise<ModelReply> {
+    const reply = await this.model.ask(request)
+    ;(this.recording[request.key] ??= []).push(reply)
+    return reply
+  }
+}
