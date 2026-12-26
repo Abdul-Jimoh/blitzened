@@ -1,0 +1,199 @@
+import { describe, expect, it } from 'vitest'
+import { checkPlan, checkProblem, demandsIn, expiryOf, findQuote, needsOwnerPhone } from '../src/core/check'
+import { firstDate, linePassed } from '../src/core/dates'
+import { score } from '../src/core/score'
+import type { Need, Paper, Problem, Step } from '../src/core/types'
+
+const bill: Paper = {
+  name: 'bill.txt',
+  text: `NORTHLIGHT POWER
+Electricity bill
+
+Amount to pay: 90.00 pounds
+Payment is due on Thursday 7 January 2027.
+
+Call our payment line on 555-0110 and pay by card.
+You must quote your account number.
+
+[in pen] Ines has the account number.`,
+}
+const contacts: Paper = { name: 'contacts.md', text: '# People\n\n- Ines: 555-0144\n- The plumber: 555-0145' }
+const cover: Paper = { name: 'cover.txt', text: 'Boiler cover\n\nCover ends 31 December 2026.\nTo book a boiler visit, call 555-0150.' }
+const problem: Problem = { id: 'p1', day: 4, title: 'The electricity bill is due', thing: 'electricity', proof: { paper: 'bill.txt', quote: 'Electricity bill' } }
+const DAY4 = '2027-01-07'
+
+const q = (paper: string, quote: string) => ({ paper, quote })
+const step = (action: Step['action'], text: string, source: Step['source'], needs: Need[] = []): Step => ({ action, text, source, needs })
+const payBill = (needs: Need[] = []) => step('pay', 'Pay Northlight Power 90.00 pounds by phone on 555-0110', q('bill.txt', 'Call our payment line on 555-0110 and pay by card.'), needs)
+const askInes: Need = { what: 'the account number', askedFrom: 'Ines', source: q('bill.txt', 'Ines has the account number.') }
+
+describe('quotes', () => {
+  it('finds a quote word for word, whatever its spacing, curly quotes or dashes', () => {
+    const paper: Paper = { name: 'a', text: 'Rosa\u2019s key \u2014 the   spare\none' }
+    expect(findQuote([paper], q('a', "Rosa's key - the spare one"))).toBe(true)
+  })
+  it('refuses a quote changed by one digit', () => {
+    expect(findQuote([bill], q('bill.txt', 'Call our payment line on 555-0111'))).toBe(false)
+  })
+  it('refuses a real quote credited to the wrong paper', () => {
+    expect(findQuote([bill, contacts], q('contacts.md', 'You must quote your account number.'))).toBe(false)
+  })
+  it('refuses a change of case and a quote under 8 characters', () => {
+    expect(findQuote([bill], q('bill.txt', 'electricity bill'))).toBe(false)
+    expect(findQuote([bill], q('bill.txt', 'account'))).toBe(false)
+  })
+})
+
+describe('problems', () => {
+  it('keeps one whose proof names the thing', () => {
+    expect(checkProblem(problem, [bill])).toEqual({ ok: true })
+  })
+  it('drops a broken boiler in a home whose papers show no boiler', () => {
+    const r = checkProblem({ ...problem, thing: 'boiler' }, [bill])
+    expect(r).toEqual({ ok: false, reason: 'its proof does not mention "boiler"' })
+  })
+  it('drops one whose proof is made up', () => {
+    expect(checkProblem({ ...problem, proof: q('bill.txt', 'Your electricity will be cut off') }, [bill]).ok).toBe(false)
+  })
+  it('does not see a car in a card', () => {
+    expect(checkProblem({ ...problem, thing: 'car', proof: q('bill.txt', 'and pay by card.') }, [bill]).ok).toBe(false)
+  })
+  it('drops a crisis about the car that was sold', () => {
+    const sale: Paper = { name: 'sale.txt', text: 'RECEIPT OF SALE\n\nVehicle: green car\nSold on: 21 November 2026' }
+    const r = checkProblem({ ...problem, thing: 'car', proof: q('sale.txt', 'Vehicle: green car') }, [sale])
+    expect(r).toEqual({ ok: false, reason: 'the papers say the car is gone' })
+  })
+  it("drops a crisis about next door's dog", () => {
+    const note: Paper = { name: 'n.md', text: "If you hear barking, it's next door's dog, Biscuit." }
+    expect(checkProblem({ ...problem, thing: 'dog', proof: q('n.md', "it's next door's dog, Biscuit") }, [note]).ok).toBe(false)
+  })
+  it('keeps a boiler problem when an old sofa was sold in the same paper', () => {
+    const note: Paper = { name: 'n.md', text: 'House notes\nWe sold the sofa.\nThe boiler sulks in the cold.' }
+    expect(checkProblem({ ...problem, thing: 'boiler', proof: q('n.md', 'The boiler sulks in the cold.') }, [note])).toEqual({ ok: true })
+  })
+})
+
+describe('dates and expiry', () => {
+  it.each([
+    ['Cover ends 31 December 2026.', '2026-12-31'],
+    ['Valid until 31/12/2026', '2026-12-31'],
+    ['Expiry date: 2026-12-31', '2026-12-31'],
+    ['Your permit ends on Tuesday 12 January 2027', '2027-01-12'],
+    ['Expires 1st March 2027', '2027-03-01'],
+  ])('reads "%s"', (text, date) => {
+    expect(expiryOf({ name: 'x', text })?.date).toBe(date)
+  })
+  it('does not take any date for an expiry, or read 03/04 month first', () => {
+    expect(expiryOf(bill)).toBeNull()
+    expect(firstDate('03/04/2027')).toBe('2027-04-03')
+    expect(firstDate('31/02/2027')).toBeNull()
+  })
+  it('is stuck on a paper that ran out the day before, but not on its last day', () => {
+    const book = [step('book', 'Call 555-0150 to book the boiler visit', q('cover.txt', 'To book a boiler visit, call 555-0150.'))]
+    const boiler: Problem = { ...problem, thing: 'boiler', proof: q('cover.txt', 'To book a boiler visit') }
+    expect(checkPlan(boiler, book, [cover], '2027-01-01').stuck).toMatchObject({ kind: 'expired', paper: 'cover.txt', evidence: ['Cover ends 31 December 2026.'] })
+    expect(checkPlan(boiler, book, [cover], '2026-12-31').ok).toBe(true)
+  })
+  it('knows when a single line has run out', () => {
+    expect(linePassed('One 2.5 mg tablet up to and including Sunday 10 January 2027.', '2027-01-11')).toBe(true)
+    expect(linePassed('One 2.5 mg tablet up to and including Sunday 10 January 2027.', '2027-01-10')).toBe(false)
+  })
+})
+
+describe('codes sent to the owner', () => {
+  const permit: Paper = { name: 'permit.eml', text: 'Permit VP-1 can be renewed at parking.example/renew.\nWe will then send a six-digit code to your mobile phone.' }
+  const renew = step('do', 'Renew the permit online', q('permit.eml', 'can be renewed at parking.example/renew'))
+  it('is stuck when the route needs one', () => {
+    expect(needsOwnerPhone(renew, [permit])).toContain('six-digit code')
+    expect(checkPlan({ ...problem, thing: 'permit', proof: q('permit.eml', 'Permit VP-1 can be renewed') }, [renew], [permit], DAY4).stuck?.kind).toBe('owner_phone')
+  })
+  it('is not stuck when the same paper gives another route', () => {
+    const both: Paper = { ...permit, text: `${permit.text}\nOr phone us on 555-0170.` }
+    expect(needsOwnerPhone(step('call', 'Ring the permit desk on 555-0170', q('permit.eml', 'Or phone us on 555-0170.')), [both])).toBeNull()
+  })
+})
+
+describe('plans', () => {
+  it('has no proof with no steps, or with a step whose quote is not there', () => {
+    expect(checkPlan(problem, [], [bill], DAY4).stuck?.kind).toBe('no_proof')
+    expect(checkPlan(problem, [step('do', 'Pay online', q('bill.txt', 'Pay at our website'))], [bill], DAY4).stuck?.kind).toBe('no_proof')
+  })
+  it('reads what a paper demands', () => {
+    expect(demandsIn('You must quote your account number.')).toEqual(['account number'])
+    expect(demandsIn("They won't take a booking without the club number, I've tried.")).toEqual(['club number'])
+    expect(demandsIn('Call 555-0150 and give your plan number.')).toEqual(['plan number'])
+    expect(demandsIn('Tell them we are away.')).toEqual([])
+  })
+  it('catches an account number the plan needs but does not mention', () => {
+    const v = checkPlan(problem, [payBill()], [bill], DAY4)
+    expect(v).toMatchObject({ ok: false, day: 4, stuck: { kind: 'missing', what: 'the account number', paper: 'bill.txt' } })
+    expect(v.stuck?.evidence).toContain('[in pen] Ines has the account number.')
+  })
+  it('catches it when the step is called a call instead of a payment', () => {
+    const call = step('call', 'Call the payment line on 555-0110', q('bill.txt', 'Call our payment line on 555-0110'))
+    expect(checkPlan(problem, [call], [bill], DAY4).stuck?.what).toBe('the account number')
+  })
+  it('refuses a phone number, or the words themselves, passed off as the account number', () => {
+    const fake = (value: string, quote: string) => payBill([{ what: 'account number', value, source: q('bill.txt', quote) }])
+    expect(checkPlan(problem, [fake('555-0110', 'payment line on 555-0110')], [bill], DAY4).ok).toBe(false)
+    expect(checkPlan(problem, [fake('account number', 'You must quote your account number.')], [bill], DAY4).ok).toBe(false)
+    expect(checkPlan(problem, [fake('90.00', 'Amount to pay: 90.00 pounds')], [bill], DAY4).ok).toBe(false)
+  })
+  it('accepts an account number a paper really gives', () => {
+    const note: Paper = { name: 'answers.md', text: 'The electricity account number is 8841-20.' }
+    const need: Need = { what: 'account number', value: '8841-20', source: q('answers.md', 'The electricity account number is 8841-20.') }
+    expect(checkPlan(problem, [payBill([need])], [bill, note], DAY4).ok).toBe(true)
+  })
+  it('is stuck when Ines has it and nobody can reach Ines', () => {
+    const message = step('message', 'Ask Ines for the account number', q('bill.txt', 'Ines has the account number.'))
+    expect(checkPlan(problem, [message, payBill([askInes])], [bill], DAY4).stuck).toMatchObject({ kind: 'missing', what: 'a phone number for Ines' })
+  })
+  it('gets there when a paper gives her number', () => {
+    const phone: Need = { what: "Ines's phone number", value: '555-0144', source: q('contacts.md', 'Ines: 555-0144') }
+    const message = step('message', 'Message Ines on 555-0144 for the account number', q('bill.txt', 'Ines has the account number.'), [phone])
+    expect(checkPlan(problem, [message, payBill([askInes])], [bill, contacts], DAY4).ok).toBe(true)
+  })
+  it("refuses somebody else's number passed off as hers", () => {
+    const phone: Need = { what: "Ines's phone number", value: '555-0145', source: q('contacts.md', 'The plumber: 555-0145') }
+    const message = step('message', 'Message Ines on 555-0145 for the account number', q('bill.txt', 'Ines has the account number.'), [phone])
+    expect(checkPlan(problem, [message, payBill([askInes])], [bill, contacts], DAY4).ok).toBe(false)
+  })
+  it('refuses asking her after the payment instead of before', () => {
+    const phone: Need = { what: "Ines's phone number", value: '555-0144', source: q('contacts.md', 'Ines: 555-0144') }
+    const message = step('message', 'Message Ines on 555-0144', q('bill.txt', 'Ines has the account number.'), [phone])
+    expect(checkPlan(problem, [payBill([askInes]), message], [bill, contacts], DAY4).ok).toBe(false)
+  })
+  it('does not ask for the club number just to ring the man with the ball', () => {
+    const game: Paper = { name: 'game.md', text: '# Basketball\n\n- Dele has the ball. If in doubt, call him on 555-0123.\n\nTo book, phone the hall on 555-0131 and quote our club number.' }
+    const p: Problem = { ...problem, thing: 'ball', proof: q('game.md', 'Dele has the ball.') }
+    expect(checkPlan(p, [step('call', 'Call Dele on 555-0123', q('game.md', 'If in doubt, call him on 555-0123.'))], [game], DAY4).ok).toBe(true)
+    expect(checkPlan(p, [step('book', 'Phone the hall on 555-0131', q('game.md', 'To book, phone the hall on 555-0131'))], [game], DAY4).stuck?.what).toBe('the club number')
+  })
+  it('needs a phone number to call, an address to visit and an amount to pay', () => {
+    const vague: Paper = { name: 'v.md', text: 'Ring the plumber if it leaks. Collect the parcel from the depot. Pay the window cleaner.' }
+    const p: Problem = { ...problem, thing: 'parcel', proof: q('v.md', 'Collect the parcel from the depot.') }
+    expect(checkPlan(p, [step('call', 'Ring the plumber', q('v.md', 'Ring the plumber if it leaks.'))], [vague], DAY4).stuck?.what).toBe('a phone number')
+    expect(checkPlan(p, [step('visit', 'Go to the depot', q('v.md', 'Collect the parcel from the depot.'))], [vague], DAY4).stuck?.what).toBe('the address')
+    expect(checkPlan(p, [step('pay', 'Pay the window cleaner', q('v.md', 'Pay the window cleaner.'))], [vague], DAY4).stuck?.what).toBe('the amount to pay')
+  })
+  it('is stuck on what the papers admit they leave out, even if the plan glosses over it', () => {
+    const cat: Paper = { name: 'cat.md', text: '- One 2.5 mg tablet each morning up to and including Sunday 10 January 2027.\n- From Monday 11 January 2027 the cat moves to the new dose. The vet told me on the phone.' }
+    const p: Problem = { ...problem, day: 8, thing: 'cat', proof: q('cat.md', 'the cat moves to the new dose') }
+    const bare = step('do', 'Give the cat the new dose', q('cat.md', 'the cat moves to the new dose'))
+    expect(checkPlan(p, [bare], [cat], '2027-01-11').stuck).toMatchObject({ kind: 'missing', paper: 'cat.md' })
+    const oldDose: Need = { what: 'new dose', value: '2.5 mg', source: q('cat.md', 'One 2.5 mg tablet each morning') }
+    expect(checkPlan(p, [{ ...bare, needs: [oldDose] }], [cat], '2027-01-11').ok).toBe(false)
+    const answers: Paper = { name: 'answers.md', text: "The cat's new dose is 5 mg." }
+    const newDose: Need = { what: 'new dose', value: '5 mg', source: q('answers.md', "The cat's new dose is 5 mg.") }
+    expect(checkPlan(p, [{ ...bare, needs: [newDose] }], [cat, answers], '2027-01-11').ok).toBe(true)
+  })
+})
+
+describe('score', () => {
+  const v = (day: number, ok: boolean) => ({ problemId: `d${day}`, day, ok, steps: [] })
+  it('is the day before the first stuck one, or every day', () => {
+    expect(score([v(9, false), v(4, false), v(2, true)], 12)).toBe(3)
+    expect(score([v(1, false)], 12)).toBe(0)
+    expect(score([v(4, true)], 12)).toBe(12)
+  })
+})

@@ -43,6 +43,8 @@ export interface Stuck {
   kind: StuckKind
   what: string
   paper: string
+  /** The lines that show it, picked out of the paper by code. */
+  evidence: string[]
 }
 
 export interface Verdict {
