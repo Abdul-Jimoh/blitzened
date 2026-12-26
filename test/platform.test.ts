@@ -43,7 +43,7 @@ describe('what the two Sprites did when probed', () => {
   })
 
   it('names no organisation or connection', () => {
-    expect(text).not.toMatch(/abdulqadir|gateway\/|sprites\.app/i)
+    expect(text).not.toMatch(/gateway\/|sprites\.app|fly\.io\/dashboard/i)
     expect(text).not.toMatch(/: "[A-Za-z0-9_-]{22}"/)
   })
 })
