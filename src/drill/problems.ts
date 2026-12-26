@@ -1,6 +1,6 @@
 import { checkProblem } from '../core/check'
 import { allDates, dateOfDay, dayOfDate } from '../core/dates'
-import { linesOf, paperNamed } from '../core/text'
+import { findQuote, hasWord, linesOf, paperNamed } from '../core/text'
 import type { Cost, Paper, Problem } from '../core/types'
 import type { Model } from '../model/model'
 import { askTwice, showPapers, WHO_YOU_ARE } from './ask'
@@ -70,8 +70,10 @@ List every job that somebody must do on one of these days, going by the papers. 
 For each job:
 - day: the day it has to be done. If something can only be done from or on a certain day, use that day. For a job that repeats, list it once, on the first day it comes up.
 - title: the job in one short sentence.
-- thing: one or two words for what it is about, copied from the quote.
+- thing: what the job is about, as one word that is in the quote itself. Not the title of the paper, unless the quote contains it.
 - proof: the paper and the line that shows the job is real, with its date if the paper gives one.
+
+Go through the papers one at a time so that none is skipped. List a job even if it looks as though it can't be done, or its paper is out of date: whether it can be done is tried later.
 
 Leave out anything that needs nobody: bills that leave the bank by themselves, things the home no longer has, things that belong to somebody else, and things already done. Don't invent breakdowns or emergencies. List a job once, even if several papers mention it.`
 }
@@ -88,19 +90,31 @@ function settleDay(raw: RawProblem, house: House, papers: Paper[]): number {
   return inWindow.length === 1 && !inWindow.includes(raw.day) ? inWindow[0]! : raw.day
 }
 
+/** A mistake worth sending back: a quote that isn't there, or a thing the quoted line doesn't mention. */
+function mislabelled(raw: RawProblem, papers: Paper[]): string | null {
+  const paper = paperNamed(papers, raw.proof.paper)
+  if (!paper || !findQuote(papers, raw.proof)) return `- "${raw.title}": the quote is not in ${raw.proof.paper} word for word`
+  if (!linesOf(paper, raw.proof.quote).some((l) => hasWord(l, raw.thing))) return `- "${raw.title}": the thing "${raw.thing}" is not a word in its quote`
+  return null
+}
+
 export interface Found { problems: Problem[]; dropped: { problem: Problem; reason: string }[] }
 
 export async function findProblems(model: Model, house: House, papers: Paper[], cost: Cost): Promise<Found> {
   const found: Found = { problems: basics(house.days), dropped: [] }
   if (papers.length === 0) return found
+  let lastReadable: RawProblem[] | null = null
   const raw = await askTwice(model, { key: 'problems', system: WHO_YOU_ARE, user: prompt(house, papers), schema: SCHEMA, maxTokens: 6_000 }, cost, (value) => {
     const list = (value as { problems?: RawProblem[] }).problems
     if (!Array.isArray(list)) throw new Error('there is no list of problems')
     for (const p of list) {
       if (!Number.isInteger(p.day) || typeof p.title !== 'string' || typeof p.thing !== 'string' || typeof p.proof?.paper !== 'string' || typeof p.proof.quote !== 'string') throw new Error('a problem has a part missing')
     }
+    lastReadable = list
+    const wrong = list.flatMap((p) => mislabelled(p, papers) ?? [])
+    if (wrong.length > 0) throw new Error(`these jobs have a mistake in them:\n${wrong.join('\n')}`)
     return list
-  })
+  }) ?? lastReadable
   if (!raw) throw new Error('the stand-in could not list the problems')
   for (const r of raw) {
     const day = settleDay(r, house, papers)

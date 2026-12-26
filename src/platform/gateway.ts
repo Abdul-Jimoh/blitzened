@@ -16,7 +16,7 @@ interface GatewayList {
 }
 
 export async function gatewayList(): Promise<GatewayList> {
-  const res = await fetch(`${GATEWAY}/list`, { signal: AbortSignal.timeout(15_000) })
+  const res = await viaGateway(`${GATEWAY}/list`, {}, { safeToRepeat: true })
   if (!res.ok) throw new Error(`gateway list: ${res.status}`)
   return (await res.json()) as GatewayList
 }
@@ -28,7 +28,20 @@ function matches(c: Connection, service: ServiceName): boolean {
   return c.provider === 'custom_api' && name.includes(service)
 }
 
-export async function serviceUrl(service: ServiceName): Promise<string> {
+const known = new Map<ServiceName, Promise<string>>()
+
+/** Looked up once per process: asking before every call made drills fail when the gateway was busy. */
+export function serviceUrl(service: ServiceName): Promise<string> {
+  let url = known.get(service)
+  if (!url) {
+    url = findService(service)
+    known.set(service, url)
+    url.catch(() => known.delete(service))
+  }
+  return url
+}
+
+async function findService(service: ServiceName): Promise<string> {
   const { connections } = await gatewayList()
   const found = connections.find((c) => matches(c, service))
   if (!found) throw new Error(`no ${service} connector is open to this Sprite`)
@@ -37,17 +50,22 @@ export async function serviceUrl(service: ServiceName): Promise<string> {
 
 const WAITS_MS = [2_000, 4_000, 8_000, 16_000, 30_000]
 
+export interface Retry {
+  waits?: number[]
+  /** Repeats any server error or rate limit, not only the gateway's own. Only for calls that change nothing. */
+  safeToRepeat?: boolean
+}
+
 /**
  * After about an hour idle, the first Box call can fail while the gateway renews its sign-in, then recover in seconds.
- * Only the gateway's own errors are retried: the request never reached the service, so nothing can happen twice.
+ * By default only the gateway's own errors are retried: the request never reached the service, so nothing happens twice.
  */
-export async function viaGateway(url: string, init?: RequestInit, waits: number[] = WAITS_MS): Promise<Response> {
+export async function viaGateway(url: string, init?: RequestInit, { waits = WAITS_MS, safeToRepeat = false }: Retry = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, init)
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(90_000) })
     const wait = waits[attempt]
-    if (res.status < 500 || wait === undefined) return res
-    const body = await res.clone().text()
-    if (!body.includes('gateway error')) return res
+    if (wait === undefined || (res.status < 500 && res.status !== 429)) return res
+    if (!safeToRepeat && !(res.status >= 500 && (await res.clone().text()).includes('gateway error'))) return res
     await new Promise((resolve) => setTimeout(resolve, wait))
   }
 }

@@ -51,6 +51,17 @@ describe('a drill on the sample house', () => {
     expect(r.cost.usd).toBeCloseTo(model.asked.length * 0.0004)
   })
 
+  it('sends a mislabelled job back once, and never bends the check for it', async () => {
+    const base = json<Recording>('recorded', 'sample-house.json')
+    const good = base['problems']![0]!
+    const bad = { ...good, text: good.text.replace('"thing": "Payment"', '"thing": "Winter bill"') }
+    expect(bad.text).not.toBe(good.text)
+    const fixed = await drill(new RecordedModel({ ...base, problems: [bad, good] }))
+    expect(fixed.daysCoped).toBe(3)
+    const stubborn = await drill(new RecordedModel({ ...base, problems: [bad, bad] }))
+    expect(stubborn.dropped.map((d) => d.reason)).toContain('its proof does not mention "Winter bill"')
+  })
+
   it('is stuck with no proof after two malformed replies', async () => {
     const bad = { text: '{"steps": 4}', inputTokens: 1, outputTokens: 1, usd: 0 }
     const model = new RecordedModel({ ...json<Recording>('recorded', 'sample-house.json'), 'steps:d2-bins': [bad, bad] })

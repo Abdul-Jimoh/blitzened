@@ -19,6 +19,8 @@ export interface DrillOptions {
   earlier?: Problem[]
   /** Tries only these problems. */
   only?: string[]
+  /** Called as each problem is settled, in whatever order they finish. */
+  onVerdict?: (verdict: Verdict) => void
 }
 
 async function inTurn<T, R>(items: T[], work: (item: T) => Promise<R>): Promise<R[]> {
@@ -43,7 +45,9 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
 
   const verdicts = await inTurn(problems, async (problem): Promise<Verdict> => {
     const steps = await planSteps(model, house, problem, papers, cost)
-    return checkPlan(problem, steps ?? [], papers, dateOfDay(house.startDate, problem.day), assumed)
+    const verdict = checkPlan(problem, steps ?? [], papers, dateOfDay(house.startDate, problem.day), assumed)
+    options.onVerdict?.(verdict)
+    return verdict
   })
 
   return {

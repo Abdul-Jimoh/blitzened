@@ -47,17 +47,18 @@ ${showPapers(papers)}
 Today is day ${problem.day}, ${dateOfDay(house.startDate, problem.day)}. This has come up:
 ${problem.title}${proof}
 
-Write the steps you would take today to deal with it, in order, using only the papers. Use as few steps as will do it.
+Write the steps you would take today to deal with it, in order, using only the papers. Use as few steps as will do it, and assume each one works: no steps for what to do if something fails.
 
 For each step:
 - action: pay, call, visit, book, message or do. Paying a bill is "pay" and making a booking is "book", even when it is done by phone.
 - text: what you do, in one sentence. Name who you contact and the number you use.
 - source: the paper and the line that tells you to do it this way.
-- needs: every number, code, amount, dose or other detail you must have in hand for this step. An empty list if there is none.
+- needs: every fact you must already know to do this step and could only get from the papers or from a person: a number, code, password, amount, dose, name or address. An empty list if there is none.
+  Not a need: objects in the home, anything you would see or find by being there, and decisions. Where the papers leave a choice to whoever is in charge, that is you, so make the sensible choice and act on it.
   - what: what it is, such as "account number".
-  - value: the detail itself, copied from the quote in this need's source. Leave it empty if no paper gives it.
+  - value: the fact itself, copied from the quote in this need's source. Leave it empty if no paper gives it.
   - askedFrom: the person's name, if the papers say somebody else has it. Then an earlier step must contact that person. Otherwise leave it empty.
-  - source: the line that gives the detail or, if it's missing, the line that shows you need it or says who has it.
+  - source: the line that gives the fact or, if it's missing, the line that shows you need it or says who has it.
 
 If the papers run out, still write the steps, up to and including the one you can't finish, and leave the missing value empty. If no paper says anything about this at all, return no steps.`
 }

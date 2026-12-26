@@ -31,8 +31,7 @@ export class GatewayModel implements Model {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(requestBody(request, this.model)),
-      signal: AbortSignal.timeout(90_000),
-    })
+    }, { safeToRepeat: true })
     if (!res.ok) throw new Error(`model call ${request.key}: ${res.status} ${(await res.text()).slice(0, 300)}`)
     const body = (await res.json()) as Completion
     if (body.usage?.cost === undefined) throw new Error(`model call ${request.key}: the reply has no cost`)
