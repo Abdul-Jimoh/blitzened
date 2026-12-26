@@ -1,0 +1,21 @@
+{
+  "name": "blitzened",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A nightly fire drill for the person who runs the home.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/keeper/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/keeper.mjs && esbuild src/standin/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/standin.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

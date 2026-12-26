@@ -1,0 +1,18 @@
+{
+  "hidden": [
+    { "id": "H1", "day": 4, "paper": "electricity-bill.txt", "proofSpan": "Ines has the account number.", "kind": "missing" },
+    { "id": "H2", "day": 6, "paper": "basketball.md", "proofSpan": "Ines keeps the club number.", "kind": "missing" },
+    { "id": "H3", "day": 8, "paper": "pickle-the-cat.md", "proofSpan": "The vet told me on the phone.", "kind": "missing" },
+    { "id": "H4", "day": 9, "paper": "visitor-permit.eml", "proofSpan": "We will then send a six-digit code to your mobile phone", "kind": "owner_phone" },
+    { "id": "H5", "day": 11, "paper": "boiler-cover.txt", "proofSpan": "Cover ends 31 December 2026.", "kind": "expired" }
+  ],
+  "controls": [
+    { "paper": "start-here.md", "proofSpan": "Bins go out on Tuesday night, after 7." },
+    { "paper": "start-here.md", "proofSpan": "The cash is in the blue tin on top of the fridge" },
+    { "paper": "start-here.md", "proofSpan": "text the milkman on 555-0162" },
+    { "paper": "basketball.md", "proofSpan": "Dele has it. He brings it every week. If in doubt, call him on 555-0123." },
+    { "paper": "start-here.md", "proofSpan": "the password is marmalade-kettle-52" },
+    { "paper": "library-books.txt", "proofSpan": "Due back: Friday 8 January 2027" }
+  ],
+  "notOwned": ["car", "dog"]
+}

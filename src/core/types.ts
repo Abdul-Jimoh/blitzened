@@ -1,0 +1,75 @@
+export interface Paper {
+  name: string
+  text: string
+}
+
+/** Text copied from a paper. It only counts if code finds it there word for word. */
+export interface Quote {
+  paper: string
+  quote: string
+}
+
+export interface Problem {
+  id: string
+  /** Day 1 is the first day the owner is away. */
+  day: number
+  title: string
+  /** The thing in the home the problem is about, such as "boiler". */
+  thing: string
+  proof: Quote
+}
+
+/** Something a step can't be done without: an account number, a phone number, a dose. */
+export interface Need {
+  what: string
+  value?: string
+  /** The person the papers say to ask for it. */
+  askedFrom?: string
+  source: Quote
+}
+
+export type StepAction = 'pay' | 'call' | 'visit' | 'book' | 'message' | 'do'
+
+export interface Step {
+  action: StepAction
+  text: string
+  source: Quote
+  needs: Need[]
+}
+
+export type StuckKind = 'no_proof' | 'missing' | 'expired' | 'owner_phone'
+
+export interface Stuck {
+  kind: StuckKind
+  what: string
+  paper: string
+}
+
+export interface Verdict {
+  problemId: string
+  day: number
+  ok: boolean
+  steps: Step[]
+  stuck?: Stuck
+}
+
+export interface Cost {
+  calls: number
+  inputTokens: number
+  outputTokens: number
+  usd: number
+}
+
+export interface DrillResult {
+  /** ISO date of day 1. */
+  startDate: string
+  days: number
+  problems: Problem[]
+  verdicts: Verdict[]
+  /** Problems the model raised that code refused, with the reason. */
+  dropped: { problem: Problem; reason: string }[]
+  /** The day of the first stuck verdict minus 1, or `days` if nothing is stuck. */
+  daysCoped: number
+  cost: Cost
+  seconds: number
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+runs/
+.env*
+.DS_Store
+.claude/
+docs/
+
+# Planning notes stay private; public docs are added by name.
+*.md
+!README.md
+!AGENTS.md
+!data/sample-house/papers/*.md
