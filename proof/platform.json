@@ -1,0 +1,44 @@
+{
+  "takenAt": "2026-12-26T22:11:56.039Z",
+  "keeper": {
+    "node": "v26.10.0",
+    "box": {
+      "create": 201,
+      "upload": 201,
+      "list": 200,
+      "listed": true,
+      "download": 200,
+      "bytesMatch": true
+    },
+    "speech": {
+      "status": 200,
+      "transcript": "The account number is on the Marmalade jar.",
+      "word": "marmalade"
+    },
+    "model": {
+      "status": 200,
+      "usd": 0.000005
+    },
+    "keysFound": 0
+  },
+  "restoreMethod": "sprite-env sprite restore, run on the keeper",
+  "restoreSeconds": 2,
+  "standin": {
+    "node": "v26.10.0",
+    "open": 1,
+    "restricted": [
+      "box",
+      "deepgram"
+    ],
+    "box": 403,
+    "model": {
+      "status": 200,
+      "usd": 0.000005
+    },
+    "exampleOrg": "blocked",
+    "keysFound": 0
+  },
+  "markerLeft": true,
+  "markerGone": true,
+  "exampleOrgAfterRestore": "blocked"
+}
