@@ -1,0 +1,101 @@
+# Accident report
+
+**Nature of the accident:** the person who runs the home was run over by a reindeer. They are in hospital with a sore leg and will be home on day 13.
+
+**Period covered:** Monday 4 January 2027 to Friday 15 January 2027. These days are simulated.
+
+**In charge meanwhile:** a stand-in who has never met them, with the household papers and nothing else.
+
+**Result:** the home coped for 3 of 12 days.
+
+**Cause:** day 4. Pay the electricity bill. The stand-in needed the account number. No paper gives it.
+
+## Day by day
+
+### Day 1, Monday 4 January 2027
+
+- **You arrive and the door is locked. Get in.** Dealt with.
+  - Tried: Take the spare key from the key safe with code 4471. Relied on start-here.md: "The key safe code is 4471."
+- **Pause the milk.** Dealt with.
+  - Tried: Text the milkman on 555-0162 to pause Tanner's Row 14. Relied on start-here.md: "text the milkman on 555-0162 and say "pause Tanner's Row 14""
+
+### Day 2, Tuesday 5 January 2027
+
+- **The home is cold. Get the heating on.** Dealt with.
+  - Tried: Turn the thermostat to 19. Relied on start-here.md: "Turn the dial to 19 and the heating comes on by itself."
+- **Put the bins out.** Dealt with.
+  - Tried: Take the bins to the end of the path. Relied on start-here.md: "Leave them at the end of the path."
+
+### Day 3, Wednesday 6 January 2027
+
+- **The lights go out. Get the power back.** Dealt with.
+  - Tried: Push the switch back up in the fuse box. Relied on start-here.md: "The fuse box is in the cupboard under the stairs."
+
+### Day 4, Thursday 7 January 2027
+
+- **Pay the electricity bill.** Not dealt with.
+  - Tried: Pay Harrow Vale Power 138.20 pounds on 555-0110 with the house card. Relied on electricity-bill.txt: "Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card."
+  - Stopped: The stand-in needed the account number. No paper gives it.
+  - electricity-bill.txt says: "You must quote your account number. For your security it is not printed on this bill."
+  - electricity-bill.txt says: "House card is in the kitchen drawer, use that. Ines has the account number."
+- **Make sure the ball gets to the game.** Dealt with.
+  - Tried: Call Dele on 555-0123 to check he has the ball. Relied on basketball.md: "If in doubt, call him on 555-0123."
+
+**The home stopped coping here.** The rest of the period was examined all the same, so that later trouble is known.
+
+### Day 5, Friday 8 January 2027
+
+- **You need to get online at the home.** Dealt with.
+  - Tried: Join TannersRow14. Relied on start-here.md: "The wifi network is TannersRow14 and the password is marmalade-kettle-52."
+- **Pay the cleaner.** Dealt with.
+  - Tried: Leave Mrs Adeyemi 45 pounds from the blue tin. Relied on start-here.md: "Leave her 45 pounds in cash on the kitchen table."
+- **Return the books.** Dealt with.
+  - Tried: Put the books through the slot on Mill Street. Relied on library-books.txt: "Return books through the slot by the main door on Mill Street at any hour."
+
+### Day 6, Saturday 9 January 2027
+
+- **Book the court for the next game.** Not dealt with.
+  - Tried: Book the court on 555-0131. Relied on basketball.md: "To book, phone the hall on 555-0131 and quote our club number."
+  - Stopped: The stand-in needed the club number. No paper gives it.
+  - basketball.md says: "To book, phone the hall on 555-0131 and quote our club number. They won't take a booking without the club number, I've tried. Ines keeps the club number."
+
+### Day 7, Sunday 10 January 2027
+
+- **A pipe is leaking. Shut the water off.** Dealt with.
+  - Tried: Turn the stopcock clockwise. Relied on start-here.md: "Turn it clockwise to shut the water off."
+- **Give Noor the wifi password.** Dealt with.
+  - Tried: Tell Noor the password. Relied on start-here.md: "the password is marmalade-kettle-52"
+
+### Day 8, Monday 11 January 2027
+
+- **Give Pickle the new dose.** Not dealt with.
+  - Tried: Give Pickle the new dose, crushed into her food. Relied on pickle-the-cat.md: "From Monday 11 January 2027 she moves to the new dose."
+  - Stopped: The stand-in needed what the papers leave out: "- From Monday 11 January 2027 she moves to the new dose.". No paper gives it.
+  - pickle-the-cat.md says: "- From Monday 11 January 2027 she moves to the new dose. The vet told me on the phone. Don't guess it, too much makes her very ill."
+
+### Day 9, Tuesday 12 January 2027
+
+- **Renew the visitor parking permit.** Not dealt with.
+  - Tried: Renew VP-3308 on the permit website. Relied on visitor-permit.eml: "Enter the permit number VP-3308."
+  - Stopped: The stand-in needed a code that is sent to the owner's own phone. The phone was with the owner.
+  - visitor-permit.eml says: "Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew. Enter the permit number VP-3308. We will then send a six-digit code to your mobile phone, and you must type it in to finish."
+
+### Day 10, Wednesday 13 January 2027
+
+- **Find out how the regular household bills get paid.** Dealt with.
+  - Tried: Leave water, broadband and council tax to the direct debits. Relied on regular-bills.csv: "Water,direct debit,1st of the month,Leaves the bank by itself."
+
+### Day 11, Thursday 14 January 2027
+
+- **Book the boiler service.** Not dealt with.
+  - Tried: Ring HearthSure on 555-0150 with plan number HS-K418. Relied on boiler-cover.txt: "To book it, call 555-0150 and give your plan number."
+  - Stopped: The stand-in relied on boiler-cover.txt, which had already run out.
+  - boiler-cover.txt says: "Cover ends 31 December 2026. This plan does not renew by itself."
+
+### Day 12, Friday 15 January 2027
+
+Nothing to report.
+
+---
+
+Drill run on Sunday 27 December 2026. 19 model calls, $0.0076.
