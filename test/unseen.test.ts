@@ -1,8 +1,9 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dateOfDay } from '../src/core/dates'
 import { readHouse } from '../scripts/score-runs'
+import { markUnseen, type UnseenMark } from '../scripts/unseen'
 
 const names = readdirSync(join(import.meta.dirname, '..', 'data')).filter((n) => n.startsWith('unseen-'))
 
@@ -25,5 +26,19 @@ describe.each(names)('%s, written by another company’s model', (name) => {
   })
   it('never says that anything is hidden or a test', () => {
     for (const p of papers) expect(p.text).not.toMatch(/\b(?:hidden|planted|answer key|fire drill)\b/i)
+  })
+})
+
+describe('the drills on unseen houses, marked again', () => {
+  const runs = markUnseen()
+  it('match the published summary', () => {
+    const { runs: published } = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'proof', 'unseen.json'), 'utf8')) as { runs: UnseenMark[] }
+    expect(runs).toEqual(published)
+  })
+  it('got the count right in at least 9 of the 10 drills on the two last houses', () => {
+    const last = runs.filter((r) => ['unseen-7', 'unseen-8'].includes(r.house))
+    expect(last).toHaveLength(10)
+    expect(new Set(last.map((r) => r.promptVersion)).size).toBe(1)
+    expect(last.filter((r) => r.daysCoped === r.rightCount).length).toBeGreaterThanOrEqual(9)
   })
 })

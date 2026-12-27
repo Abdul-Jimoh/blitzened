@@ -24,6 +24,10 @@ describe('the make-or-break test, marked again from the raw replies', () => {
     expect(s.invented).toEqual([])
   })
 
+  it.each(scores)('$runId says the home coped for 3 days, which is right', (s) => {
+    expect(s.daysCoped).toBe(3)
+  })
+
   it.each(scores)('$runId cost under 10 cents and took under 5 minutes', (s) => {
     expect(s.usd).toBeGreaterThan(0)
     expect(s.usd).toBeLessThan(0.1)

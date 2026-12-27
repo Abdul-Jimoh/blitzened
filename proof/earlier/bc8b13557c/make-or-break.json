@@ -1,0 +1,78 @@
+{
+ "house": "sample-house",
+ "passMark": "each drill: at least 4 of 5 found, at most 1 false alarm, nothing invented",
+ "passed": true,
+ "runs": [
+  {
+   "runId": "2026-12-27-085908853",
+   "promptVersion": "bc8b13557c",
+   "found": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "missed": [],
+   "falseAlarms": [
+    "d1-milk"
+   ],
+   "invented": [],
+   "daysCoped": 0,
+   "seconds": 44.3,
+   "usd": 0.01929,
+   "connectors": {
+    "boxReads": 19,
+    "boxUploads": 1,
+    "modelCalls": 20,
+    "failed": 0
+   }
+  },
+  {
+   "runId": "2026-12-27-090000990",
+   "promptVersion": "bc8b13557c",
+   "found": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "missed": [],
+   "falseAlarms": [],
+   "invented": [],
+   "daysCoped": 3,
+   "seconds": 47.2,
+   "usd": 0.0199,
+   "connectors": {
+    "boxReads": 19,
+    "boxUploads": 1,
+    "modelCalls": 20,
+    "failed": 0
+   }
+  },
+  {
+   "runId": "2026-12-27-090054403",
+   "promptVersion": "bc8b13557c",
+   "found": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "missed": [],
+   "falseAlarms": [],
+   "invented": [],
+   "daysCoped": 3,
+   "seconds": 46.7,
+   "usd": 0.0195,
+   "connectors": {
+    "boxReads": 19,
+    "boxUploads": 1,
+    "modelCalls": 20,
+    "failed": 0
+   }
+  }
+ ]
+}

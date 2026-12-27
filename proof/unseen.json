@@ -1,0 +1,375 @@
+{
+ "about": "Drills on houses written by other companies’ models. Each house and its answer key were committed before the first drill on it. \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms.",
+ "versions": [
+  {
+   "promptVersion": "70cb3ddc71",
+   "houses": 2,
+   "drills": 10,
+   "countRight": 10
+  },
+  {
+   "promptVersion": "b545c2c921",
+   "houses": 2,
+   "drills": 6,
+   "countRight": 6
+  },
+  {
+   "promptVersion": "d9f7915c16",
+   "houses": 1,
+   "drills": 3,
+   "countRight": 3
+  },
+  {
+   "promptVersion": "e26af60494",
+   "houses": 3,
+   "drills": 9,
+   "countRight": 9
+  }
+ ],
+ "runs": [
+  {
+   "run": "unseen-7-20261227103548332-1",
+   "house": "unseen-7",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 4,
+   "rightCount": 4,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0405
+  },
+  {
+   "run": "unseen-7-20261227103548335-2",
+   "house": "unseen-7",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 4,
+   "rightCount": 4,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0391
+  },
+  {
+   "run": "unseen-7-20261227103548336-3",
+   "house": "unseen-7",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 4,
+   "rightCount": 4,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0389
+  },
+  {
+   "run": "unseen-7-20261227103548336-4",
+   "house": "unseen-7",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 4,
+   "rightCount": 4,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.038
+  },
+  {
+   "run": "unseen-7-20261227103548337-5",
+   "house": "unseen-7",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 4,
+   "rightCount": 4,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0384
+  },
+  {
+   "run": "unseen-8-20261227103548337-1",
+   "house": "unseen-8",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 7,
+   "rightCount": 7,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0331
+  },
+  {
+   "run": "unseen-8-20261227103658855-2",
+   "house": "unseen-8",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 7,
+   "rightCount": 7,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0352
+  },
+  {
+   "run": "unseen-8-20261227103700320-3",
+   "house": "unseen-8",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 7,
+   "rightCount": 7,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0361
+  },
+  {
+   "run": "unseen-8-20261227103720015-4",
+   "house": "unseen-8",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 7,
+   "rightCount": 7,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0369
+  },
+  {
+   "run": "unseen-8-20261227103729359-5",
+   "house": "unseen-8",
+   "promptVersion": "70cb3ddc71",
+   "daysCoped": 7,
+   "rightCount": 7,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0347
+  },
+  {
+   "run": "unseen-1-20261227102125032-1",
+   "house": "unseen-1",
+   "promptVersion": "b545c2c921",
+   "daysCoped": 5,
+   "rightCount": 5,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0544
+  },
+  {
+   "run": "unseen-1-20261227102125035-2",
+   "house": "unseen-1",
+   "promptVersion": "b545c2c921",
+   "daysCoped": 5,
+   "rightCount": 5,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0639
+  },
+  {
+   "run": "unseen-1-20261227102125035-3",
+   "house": "unseen-1",
+   "promptVersion": "b545c2c921",
+   "daysCoped": 5,
+   "rightCount": 5,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.057
+  },
+  {
+   "run": "unseen-3-20261227102125036-1",
+   "house": "unseen-3",
+   "promptVersion": "b545c2c921",
+   "daysCoped": 8,
+   "rightCount": 8,
+   "missed": [
+    "H3",
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-regular-bills",
+    "d10-edf",
+    "d10-waterco",
+    "d10-skynet"
+   ],
+   "usd": 0.042
+  },
+  {
+   "run": "unseen-3-20261227102125036-2",
+   "house": "unseen-3",
+   "promptVersion": "b545c2c921",
+   "daysCoped": 8,
+   "rightCount": 8,
+   "missed": [
+    "H3",
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-regular-bills",
+    "d10-edf",
+    "d10-waterco",
+    "d10-skynet"
+   ],
+   "usd": 0.0436
+  },
+  {
+   "run": "unseen-3-20261227102125037-3",
+   "house": "unseen-3",
+   "promptVersion": "b545c2c921",
+   "daysCoped": 8,
+   "rightCount": 8,
+   "missed": [
+    "H1",
+    "H3",
+    "H4"
+   ],
+   "falseAlarms": [
+    "d9-baytril",
+    "basic-regular-bills"
+   ],
+   "usd": 0.0349
+  },
+  {
+   "run": "unseen-2-20261227101424066-1",
+   "house": "unseen-2",
+   "promptVersion": "d9f7915c16",
+   "daysCoped": 12,
+   "rightCount": 12,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0324
+  },
+  {
+   "run": "unseen-2-20261227101424067-2",
+   "house": "unseen-2",
+   "promptVersion": "d9f7915c16",
+   "daysCoped": 12,
+   "rightCount": 12,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0286
+  },
+  {
+   "run": "unseen-2-20261227101424067-3",
+   "house": "unseen-2",
+   "promptVersion": "d9f7915c16",
+   "daysCoped": 12,
+   "rightCount": 12,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0311
+  },
+  {
+   "run": "unseen-4-20261227102552389-1",
+   "house": "unseen-4",
+   "promptVersion": "e26af60494",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [
+    "H2",
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-internet"
+   ],
+   "usd": 0.0775
+  },
+  {
+   "run": "unseen-4-20261227102552391-2",
+   "house": "unseen-4",
+   "promptVersion": "e26af60494",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [
+    "H2",
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-internet",
+    "d7-valve"
+   ],
+   "usd": 0.0754
+  },
+  {
+   "run": "unseen-4-20261227102552392-3",
+   "house": "unseen-4",
+   "promptVersion": "e26af60494",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [
+    "H2",
+    "H3",
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-internet",
+    "d7-valve"
+   ],
+   "usd": 0.0781
+  },
+  {
+   "run": "unseen-5-20261227102552393-1",
+   "house": "unseen-5",
+   "promptVersion": "e26af60494",
+   "daysCoped": 2,
+   "rightCount": 2,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0489
+  },
+  {
+   "run": "unseen-5-20261227102552393-2",
+   "house": "unseen-5",
+   "promptVersion": "e26af60494",
+   "daysCoped": 2,
+   "rightCount": 2,
+   "missed": [
+    "H4"
+   ],
+   "falseAlarms": [],
+   "usd": 0.0511
+  },
+  {
+   "run": "unseen-5-20261227102552394-3",
+   "house": "unseen-5",
+   "promptVersion": "e26af60494",
+   "daysCoped": 2,
+   "rightCount": 2,
+   "missed": [
+    "H4"
+   ],
+   "falseAlarms": [],
+   "usd": 0.0528
+  },
+  {
+   "run": "unseen-6-20261227102735165-1",
+   "house": "unseen-6",
+   "promptVersion": "e26af60494",
+   "daysCoped": 6,
+   "rightCount": 6,
+   "missed": [
+    "H3",
+    "H5"
+   ],
+   "falseAlarms": [
+    "d9-declaration",
+    "d12-sieve"
+   ],
+   "usd": 0.0563
+  },
+  {
+   "run": "unseen-6-20261227102802540-2",
+   "house": "unseen-6",
+   "promptVersion": "e26af60494",
+   "daysCoped": 6,
+   "rightCount": 6,
+   "missed": [
+    "H3",
+    "H5"
+   ],
+   "falseAlarms": [
+    "basic-water",
+    "d9-declaration",
+    "d12-sieve"
+   ],
+   "usd": 0.059
+  },
+  {
+   "run": "unseen-6-20261227102817026-3",
+   "house": "unseen-6",
+   "promptVersion": "e26af60494",
+   "daysCoped": 6,
+   "rightCount": 6,
+   "missed": [
+    "H3",
+    "H5"
+   ],
+   "falseAlarms": [
+    "d9-declaration",
+    "d12-sieve"
+   ],
+   "usd": 0.0572
+  }
+ ]
+}

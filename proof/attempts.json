@@ -1,11 +1,168 @@
 {
  "about": "Every live attempt on the first sample house, including the ones that went badly. The early runs went straight to the stand-in, without Box or the wipe, while the prompts were being written. Only the official runs count as the test.",
  "attempts": [
-  { "date": "2026-12-26", "kind": "early", "promptVersion": "draft 1", "runs": [{ "found": 4, "falseAlarms": 0, "daysCoped": 5 }], "note": "The bill was thrown out for a label that its quote did not contain, so the score was too high." },
-  { "date": "2026-12-26", "kind": "early", "promptVersion": "draft 2", "runs": [{ "found": 5, "falseAlarms": 1, "daysCoped": 0 }, { "found": 5, "falseAlarms": 1, "daysCoped": 0 }, { "found": 5, "falseAlarms": 0, "daysCoped": 3 }], "note": "Mislabelled jobs are sent back once. False alarms about who drinks the milk." },
-  { "date": "2026-12-26", "kind": "early", "promptVersion": "draft 3", "runs": [{ "found": 5, "falseAlarms": 2, "daysCoped": 0 }, { "found": 5, "falseAlarms": 2, "daysCoped": 0 }, { "found": 5, "falseAlarms": 2, "daysCoped": 1 }], "note": "Counting objects as things you need made it worse, so it was undone." },
-  { "date": "2026-12-26", "kind": "early", "promptVersion": "bc8b13557c", "runs": [{ "found": 5, "falseAlarms": 0, "daysCoped": 3 }, { "found": 5, "falseAlarms": 0, "daysCoped": 3 }, { "found": 5, "falseAlarms": 0, "daysCoped": 3 }, { "found": 5, "falseAlarms": 0, "daysCoped": 3 }], "note": "Only facts count as needs. A fifth run stopped on a 502 from the gateway, which is now retried." },
-  { "date": "2026-12-27", "kind": "official", "promptVersion": "bc8b13557c", "runs": [], "note": "Three tries never started: a sleeping Sprite refuses to be wiped. No model was called. The keeper now wakes it first." },
-  { "date": "2026-12-27", "kind": "official", "promptVersion": "bc8b13557c", "runs": [{ "found": 5, "falseAlarms": 1, "daysCoped": 0 }, { "found": 5, "falseAlarms": 0, "daysCoped": 3 }, { "found": 5, "falseAlarms": 0, "daysCoped": 3 }], "note": "Passed. The first run's one false alarm, about the milk, came on day 1 and took its score to 0; the right score is 3." }
+  {
+   "date": "2026-12-26",
+   "kind": "early",
+   "promptVersion": "draft 1",
+   "runs": [
+    {
+     "found": 4,
+     "falseAlarms": 0,
+     "daysCoped": 5
+    }
+   ],
+   "note": "The bill was thrown out for a label that its quote did not contain, so the score was too high."
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "early",
+   "promptVersion": "draft 2",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 1,
+     "daysCoped": 0
+    },
+    {
+     "found": 5,
+     "falseAlarms": 1,
+     "daysCoped": 0
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    }
+   ],
+   "note": "Mislabelled jobs are sent back once. False alarms about who drinks the milk."
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "early",
+   "promptVersion": "draft 3",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 2,
+     "daysCoped": 0
+    },
+    {
+     "found": 5,
+     "falseAlarms": 2,
+     "daysCoped": 0
+    },
+    {
+     "found": 5,
+     "falseAlarms": 2,
+     "daysCoped": 1
+    }
+   ],
+   "note": "Counting objects as things you need made it worse, so it was undone."
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "early",
+   "promptVersion": "bc8b13557c",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    }
+   ],
+   "note": "Only facts count as needs. A fifth run stopped on a 502 from the gateway, which is now retried."
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "official",
+   "promptVersion": "bc8b13557c",
+   "runs": [],
+   "note": "Three tries never started: a sleeping Sprite refuses to be wiped. No model was called. The keeper now wakes it first."
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "official",
+   "promptVersion": "bc8b13557c",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 1,
+     "daysCoped": 0
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    }
+   ],
+   "note": "Passed. The first run's one false alarm, about the milk, came on day 1 and took its score to 0; the right score is 3."
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "official",
+   "promptVersion": "70cb3ddc71",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 1,
+     "daysCoped": 0
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    }
+   ],
+   "note": "Code now reads the day, and stuck jobs are tried again. One run called the daily tablet unfinished because later mornings were still to come. The stand-in was given a way to say that."
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "official",
+   "promptVersion": "c289e550e5",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    }
+   ],
+   "note": "Passed, with the right count in all three. These are the runs in proof/drills."
+  }
  ]
 }
