@@ -1,5 +1,5 @@
 {
- "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they are not part of the final check.",
+ "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses.",
  "through": [
   "Claude Code 2.1.352 on the builder's own Claude plan, claude-haiku-5-5, effort medium"
  ],
@@ -26,6 +26,16 @@
    "falseAlarms": 0
   },
   {
+   "house": "unseen-11",
+   "drills": 5,
+   "countRight": 5,
+   "rightAtTheTime": 1,
+   "right": 4,
+   "coped": "4 4 4 4 4",
+   "found": "23 of 25",
+   "falseAlarms": 0
+  },
+  {
    "house": "unseen-12",
    "drills": 1,
    "countRight": 1,
@@ -34,6 +44,16 @@
    "coped": "6",
    "found": "5 of 5",
    "falseAlarms": 0
+  },
+  {
+   "house": "unseen-13",
+   "drills": 5,
+   "countRight": 5,
+   "rightAtTheTime": 5,
+   "right": 5,
+   "coped": "5 5 5 5 5",
+   "found": "19 of 25",
+   "falseAlarms": 6
   },
   {
    "house": "unseen-9",
@@ -136,6 +156,65 @@
    "calls": 34
   },
   {
+   "run": "unseen-11-20261227230201991-1",
+   "house": "unseen-11",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 4,
+   "rightCount": 4,
+   "saidThen": 3,
+   "seconds": 242.2,
+   "calls": 31
+  },
+  {
+   "run": "unseen-11-20261227230852827-2",
+   "house": "unseen-11",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 4,
+   "rightCount": 4,
+   "saidThen": 3,
+   "seconds": 219.1,
+   "calls": 31
+  },
+  {
+   "run": "unseen-11-20261227231601620-3",
+   "house": "unseen-11",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [],
+   "daysCoped": 4,
+   "rightCount": 4,
+   "saidThen": 3,
+   "seconds": 244,
+   "calls": 32
+  },
+  {
+   "run": "unseen-11-20261227232310669-4",
+   "house": "unseen-11",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [],
+   "daysCoped": 4,
+   "rightCount": 4,
+   "saidThen": 3,
+   "seconds": 204.1,
+   "calls": 30
+  },
+  {
+   "run": "unseen-11-20261227233002008-5",
+   "house": "unseen-11",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 4,
+   "rightCount": 4,
+   "seconds": 220.6,
+   "calls": 31
+  },
+  {
    "run": "unseen-12-20261227195430725-1",
    "house": "unseen-12",
    "planted": 5,
@@ -146,6 +225,72 @@
    "saidThen": 7,
    "seconds": 141.7,
    "calls": 28
+  },
+  {
+   "run": "unseen-13-20261227230604237-1",
+   "house": "unseen-13",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d7-lunch",
+    "d12-library"
+   ],
+   "daysCoped": 5,
+   "rightCount": 5,
+   "seconds": 168.6,
+   "calls": 33
+  },
+  {
+   "run": "unseen-13-20261227231231929-2",
+   "house": "unseen-13",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d7-ellie"
+   ],
+   "daysCoped": 5,
+   "rightCount": 5,
+   "seconds": 209.7,
+   "calls": 31
+  },
+  {
+   "run": "unseen-13-20261227232005643-3",
+   "house": "unseen-13",
+   "planted": 5,
+   "found": 3,
+   "falseAlarms": [
+    "d7-lunch"
+   ],
+   "daysCoped": 5,
+   "rightCount": 5,
+   "seconds": 185,
+   "calls": 30
+  },
+  {
+   "run": "unseen-13-20261227232634772-4",
+   "house": "unseen-13",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d7-lunch"
+   ],
+   "daysCoped": 5,
+   "rightCount": 5,
+   "seconds": 207.2,
+   "calls": 33
+  },
+  {
+   "run": "unseen-13-20261227233342574-5",
+   "house": "unseen-13",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d7-lunch"
+   ],
+   "daysCoped": 5,
+   "rightCount": 5,
+   "seconds": 190.7,
+   "calls": 29
   },
   {
    "run": "unseen-9-20261227192941647-1",

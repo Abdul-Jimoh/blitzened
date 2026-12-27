@@ -69,7 +69,11 @@ const HOLDS = (name: string) => new RegExp(`\\b${name}\\s+(?:has|keeps|knows|hol
 const PLACE = /\b(?:street|road|lane|row|avenue|close|drive|square|court|way|terrace|crescent|hill|next door|address|opposite|across|corner|flat|apartment|upstairs|downstairs|floor|cellar|basement|attic|loft|shed|garage|yard|garden|gate|porch|hall|cupboard|kitchen|number \d+)\b/i
 /** Parts of a home and its land. Going to one of these needs no address, whatever the papers say. */
 const AT_HOME = /\b(?:pitch|pitches|field|meadow|paddock|stables?|barn|greenhouse|conservatory|outhouse|workshop|studio|annexe|allotment|orchard|pond|patio|terrace|driveway|(?:front|back|side) door|doorstep|landing|hallway|pantry|larder|utility room|\w*room|study|nursery|coop|hutch|kennel|hives?)\b/i
-const NAMED_PLACE = /\b[A-Z][\w'&]+ (?:[A-Z][\w'&]+ )?(?:Library|School|Surgery|Hall|Pool|Centre|Center|Dental|Clinic|Station|Park|Church|Depot|Vets?|Pharmacy|Hospital|Post Office|Kennels|Cattery|Nursery|Garage|Market|Museum|Club)\b/
+/** Kinds of place that are open to the public, so that their name is enough to find them. */
+const PUBLIC_PLACE = 'Library|School|Academy|College|University|Surgery|Practice|Infirmary|Hall|Pool|Centre|Center|Dental|Dentists?|Opticians?|Clinic|Station|Park|Church|Chapel|Cathedral|Mosque|Temple|Synagogue|Depot|Vets?|Pharmacy|Chemist|Hospital|Office|Council|Bank|Kennels|Cattery|Nursery|Garage|Motors|Market|Supermarket|Stores?|Shop|Bakery|Butchers?|Cleaners|Laundry|Hire|Hotel|Caf[eé]|Restaurant|Theatre|Cinema|Gallery|Museum|Gym|Club|Stadium|Airport|Marina'
+const NAMED_PLACE = new RegExp(`\\b[A-Z][\\w'&]+ (?:[A-Z][\\w'&]+ )?(?:${PUBLIC_PLACE})(?![\\w])`)
+const WHERE_IT_IS = /\b(?:address|location)\b/i
+const PRIVATE_ADDRESS = /\b(?:e-?mail|web|postal|forwarding|delivery|new|home)\s+(?:address|location)\b|\bnew address\b/i
 const MONEY = /(?:[£$€]\s?\d)|\b\d+[.,]\d{2}\b(?![./-]\d)|\b\d+(?:[.,]\d{2})?\s?(?:pounds|dollars|euros|gbp|usd|eur)\b/i
 const PAY_ROUTE = /\b(?:cash|card|direct debit|bank transfer|cheque|check|online|sort code)\b/i
 
@@ -166,6 +170,12 @@ function met(need: Need, index: number, plan: Plan): boolean {
   return writtenDown(need, plan) || askable(need, index, plan)
 }
 
+/** The address of a public place that a visit names, such as Greenfield Vets. Anybody can look that up, so it is never what stops a job. */
+function canLookUp(what: string, step: Step): boolean {
+  if (step.action !== 'visit' || !WHERE_IT_IS.test(what) || PRIVATE_ADDRESS.test(what)) return false
+  return NAMED_PLACE.test(what) || (/^(?:the |its )?(?:address|location)$/i.test(what.trim()) && NAMED_PLACE.test(step.text))
+}
+
 function stuck(kind: StuckKind, what: string, paper: string, evidence: string[]): Stuck {
   return { kind, what, paper, evidence: [...new Set(evidence.map(normalise))] }
 }
@@ -257,7 +267,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   }
 
   for (const need of step.needs) {
-    if (met(need, index, plan)) continue
+    if (met(need, index, plan) || canLookUp(need.what, step)) continue
     const from = paperNamed(papers, need.source.paper)
     const lines = from && findQuote(papers, need.source) ? linesOf(from, need.source.quote) : linesOf(paper, step.source.quote)
     return stuck('missing', withThe(need.what), (from ?? paper).name, lines)
@@ -283,7 +293,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   if (step.action === 'book' && numbers.length === 0 && phoneNumbers(section).length === 0 && !/\w\.\w{2,}\/\w/.test(section)) {
     return stuck('missing', 'a way to book', paper.name, linesOf(paper, step.source.quote))
   }
-  if (step.action === 'visit' && !PLACE.test(section) && !NAMED_PLACE.test(section) && !AT_HOME.test(step.text) && !has(/address|where|place|location/i)) {
+  if (step.action === 'visit' && !PLACE.test(section) && !NAMED_PLACE.test(`${step.text}\n${linesOf(paper, step.source.quote).join('\n')}`) && !AT_HOME.test(step.text) && !has(/address|where|place|location/i)) {
     return stuck('missing', 'the address', paper.name, linesOf(paper, step.source.quote))
   }
   return null
@@ -336,6 +346,6 @@ export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date
     if (s) return verdict(s)
   }
   const left = unwritten(problem, plan)
-  if (left || !stoppedBy || !findQuote(papers, stoppedBy.source)) return verdict(left)
+  if (left || !stoppedBy || !findQuote(papers, stoppedBy.source) || steps.some((s) => canLookUp(stoppedBy.what, s))) return verdict(left)
   return verdict(stuck('missing', withThe(stoppedBy.what), stoppedBy.source.paper, linesOf(paperNamed(papers, stoppedBy.source.paper)!, stoppedBy.source.quote)))
 }

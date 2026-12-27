@@ -278,6 +278,29 @@ describe('plans', () => {
     expect(plan('Go to Pitch 2 and welcome Martin and Ruth Bell.').ok).toBe(true)
     expect(plan('Go to the Bell family and welcome them.').stuck?.what).toBe('the address')
   })
+  describe('a public place with a name of its own', () => {
+    const trip: Paper = { name: 'trip.eml', text: 'Hand in at Hollins Academy reception, 08:00-16:00; deadline Thu 17 Aug.\nJasper has a check at Greenfield Vets at 09:30.\nTake the cake to Ines for the party.' }
+    const go = (text: string, quote: string, needs: string[] = [], stoppedBy?: string) => {
+      const source = q('trip.eml', quote)
+      return checkPlan(problem, [step('visit', text, source, needs.map((what) => ({ what, source })))], [trip], DAY4, stoppedBy ? { stoppedBy: { what: stoppedBy, source } } : {})
+    }
+    const school = 'Hand in at Hollins Academy reception, 08:00-16:00; deadline Thu 17 Aug.'
+    const vets = 'Jasper has a check at Greenfield Vets at 09:30.'
+    it('needs no address, because anybody can look it up', () => {
+      expect(go('Hand the form in at Hollins Academy reception.', school).ok).toBe(true)
+    })
+    it('needs none when the stand-in lists the address as missing either', () => {
+      expect(go('Hand the form in at Hollins Academy reception.', school, ['Hollins Academy reception address']).ok).toBe(true)
+      expect(go('Take Jasper to Greenfield Vets.', vets, ['address']).ok).toBe(true)
+      expect(go('Take Jasper to Greenfield Vets.', vets, [], 'the address of Greenfield Vets').ok).toBe(true)
+    })
+    it('still stops for anything else that is missing there, and for where a person lives', () => {
+      expect(go('Take Jasper to Greenfield Vets.', vets, ["Jasper's microchip number"]).ok).toBe(false)
+      expect(go('Take Jasper to Greenfield Vets.', vets, ['the new address of Greenfield Vets']).ok).toBe(false)
+      expect(go('Take the cake from Greenfield Vets to Ines.', 'Take the cake to Ines for the party.', ["Ines's address"]).ok).toBe(false)
+      expect(go('Take the cake to Ines.', 'Take the cake to Ines for the party.').stuck?.what).toBe('the address')
+    })
+  })
   it('needs a phone number to call, an address to visit and an amount to pay', () => {
     const vague: Paper = { name: 'v.md', text: 'Ring the plumber if it leaks. Collect the parcel from the depot. Pay the window cleaner.' }
     const p: Problem = { ...problem, thing: 'parcel', proof: q('v.md', 'Collect the parcel from the depot.') }

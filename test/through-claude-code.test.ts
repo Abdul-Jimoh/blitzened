@@ -19,4 +19,10 @@ describe('drills through Claude Code, marked again from the raw replies', () => 
     expect(official.length).toBeGreaterThanOrEqual(3)
     for (const m of official) expect([m.daysCoped, m.found]).toEqual([3, 5])
   })
+  it('keep the first final check as it was: six of ten right when run, against a bar of nine', () => {
+    const check = marks.filter((m) => ['unseen-11', 'unseen-13'].includes(m.house))
+    expect(check).toHaveLength(10)
+    expect(check.filter((m) => (m.saidThen ?? m.daysCoped) === m.rightCount)).toHaveLength(6)
+    expect(check.filter((m) => m.daysCoped === m.rightCount)).toHaveLength(10)
+  })
 })
