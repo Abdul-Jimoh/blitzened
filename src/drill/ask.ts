@@ -32,6 +32,8 @@ export async function askTwice<T>(model: Model, request: ModelRequest, cost: Cos
     cost.inputTokens += reply.inputTokens
     cost.outputTokens += reply.outputTokens
     cost.usd += reply.usd
+    if (reply.cachedTokens) cost.cachedTokens = (cost.cachedTokens ?? 0) + reply.cachedTokens
+    if (reply.cacheWriteTokens) cost.cacheWriteTokens = (cost.cacheWriteTokens ?? 0) + reply.cacheWriteTokens
     try {
       return read(JSON.parse(reply.text))
     } catch (e) {

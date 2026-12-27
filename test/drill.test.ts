@@ -5,7 +5,8 @@ import { type AnswerKey, grade } from '../src/core/score'
 import type { DrillResult, Paper } from '../src/core/types'
 import type { House } from '../src/drill/problems'
 import { runDrill } from '../src/drill/run'
-import { GatewayModel } from '../src/model/gateway'
+import { GatewayModel, requestBody } from '../src/model/gateway'
+import type { ModelRequest } from '../src/model/model'
 import { RecordedModel, type Recording } from '../src/model/recorded'
 
 const at = (...path: string[]) => join(import.meta.dirname, ...path)
@@ -169,6 +170,33 @@ describe('what the stand-in is told', () => {
     const model = recorded('sample-house')
     await drill(model)
     for (const { system, user } of model.asked) expect(`${system}${user}`).not.toMatch(/hidden|planted|proofSpan|\bH[1-5]\b/i)
+  })
+  it('is sent the same words whether or not the papers are cached', async () => {
+    const model = recorded('sample-house')
+    await drill(model)
+    const steps = model.asked.filter((a) => a.key.startsWith('steps:'))
+    expect(new Set(steps.map((a) => a.shared)).size).toBe(1)
+    for (const request of steps) {
+      const { messages } = requestBody(request, 'm') as { messages: { content: string | { text: string; cache_control?: object }[] }[] }
+      const parts = messages[1]!.content as { text: string; cache_control?: object }[]
+      expect(parts.map((p) => p.text).join('')).toBe(request.user)
+      expect(parts.map((p) => 'cache_control' in p)).toEqual([true, false])
+    }
+  })
+  it('finishes the first job before it starts the others, so the papers are in the cache by then', async () => {
+    const model = recorded('sample-house')
+    let running = 0
+    const together: number[] = []
+    await drill(Object.assign(Object.create(model) as RecordedModel, {
+      ask: async (request: ModelRequest) => {
+        if (request.key.startsWith('steps:')) together.push(++running)
+        await new Promise((resolve) => setTimeout(resolve, 1))
+        if (request.key.startsWith('steps:')) running--
+        return model.ask(request)
+      },
+    }))
+    expect(together.slice(0, 2)).toEqual([1, 1])
+    expect(Math.max(...together)).toBe(4)
   })
   it('refuses a house too big for the price to hold', async () => {
     await expect(runDrill({ house, papers: [{ name: 'big.txt', text: 'x'.repeat(60_001) }], model: new RecordedModel({}) })).rejects.toThrow('at most')

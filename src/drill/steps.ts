@@ -46,12 +46,15 @@ export const STEPS_SCHEMA = {
   },
 }
 
-export function stepsPrompt(house: House, problem: Problem, papers: Paper[]): string {
-  const proof = problem.basic ? '' : `\nThe papers show it here, in ${problem.proof.paper}: "${problem.proof.quote}"`
-  return `You are in charge of the home for these days:
+/** The same for every job, so it comes first and is paid for once. */
+const sharedPart = (house: House, papers: Paper[]): string => `You are in charge of the home for these days:
 ${calendar(house)}
 
-${showPapers(papers)}
+${showPapers(papers)}`
+
+export function stepsPrompt(house: House, problem: Problem, papers: Paper[]): string {
+  const proof = problem.basic ? '' : `\nThe papers show it here, in ${problem.proof.paper}: "${problem.proof.quote}"`
+  return `${sharedPart(house, papers)}
 
 Today is day ${problem.day}, ${dateOfDay(house.startDate, problem.day)}. This has come up:
 ${problem.title}${proof}
@@ -92,7 +95,7 @@ export interface Planned { steps: Step[]; stoppedBy?: StoppedBy }
 export async function planSteps(model: Model, house: House, problem: Problem, papers: Paper[], cost: Cost): Promise<Planned | null> {
   if (papers.length === 0) return { steps: [] }
   let lastReadable: Planned | null = null
-  const planned = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: stepsPrompt(house, problem, papers), schema: STEPS_SCHEMA, maxTokens: MAX_TOKENS.steps }, cost, (value) => {
+  const planned = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: stepsPrompt(house, problem, papers), shared: sharedPart(house, papers), schema: STEPS_SCHEMA, maxTokens: MAX_TOKENS.steps }, cost, (value) => {
     const { steps: raw, outcome, stoppedBy } = value as { steps?: RawStep[]; outcome?: string; stoppedBy?: StoppedBy }
     if (!Array.isArray(raw)) throw new Error('there is no list of steps')
     if (outcome === STOPPED && (!stoppedBy?.what || !isQuote(stoppedBy.source))) throw new Error('you stopped short, but stoppedBy does not say what stops you')

@@ -69,6 +69,9 @@ export interface Cost {
   calls: number
   inputTokens: number
   outputTokens: number
+  /** Input read from the cache, at a tenth of the price, and input put there. Missing on runs from before the cache. */
+  cachedTokens?: number
+  cacheWriteTokens?: number
   usd: number
 }
 

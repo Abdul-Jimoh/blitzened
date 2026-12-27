@@ -59,7 +59,7 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
   const problems = found.problems.filter((p) => !options.only || options.only.includes(p.id)).sort((a, b) => a.day - b.day)
   const papers = assumed ? [...options.papers, assumedPaper(assumed)] : options.papers
 
-  const verdicts = await inTurn(problems, async (problem): Promise<Verdict> => {
+  const tryJob = async (problem: Problem): Promise<Verdict> => {
     const failed: Verdict[] = []
     let verdict: Verdict
     // One plan that passes the checks shows the papers are enough. One that fails may only be a clumsy plan.
@@ -77,7 +77,10 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
     const settled = verdict.ok ? verdict : mostAgreed(failed)
     options.onVerdict?.(settled)
     return settled
-  })
+  }
+  // The papers are cached by the first job's reply, so the others wait for it instead of each paying full price.
+  const [first, ...others] = problems
+  const verdicts = first ? [await tryJob(first), ...await inTurn(others, tryJob)] : []
 
   return {
     promptVersion: promptVersion(),
