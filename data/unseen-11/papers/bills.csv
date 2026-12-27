@@ -1,0 +1,5 @@
+payee,amount_gbp,due,how_paid
+Council tax,212.00,1st of each month,standing order from current account
+Fenwick Fibre broadband,29.99,5th of each month,standing order from current account
+Carrow Insurance,46.10,14th of each month,standing order from current account
+Northmere Energy,142.60,23/08/2028,NOT SET UP - new payee needs a code (see bank-reply.txt)

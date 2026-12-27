@@ -1,0 +1,122 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a taxi driver and their teenage daughter, a tortoise, a pond with koi and a downstairs lodger",
+  "editedBeforeUse": [
+    "In house-guide.md, the neighbour next door had the key to the grating, so it could be had by knocking and was no gap. Now 'Derek' has it, and no paper says who he is."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 5,
+      "paper": "fenwick-broadband.eml",
+      "proofSpan": "Activation code WELCOME28 valid until 17/08/2028",
+      "kind": "expired"
+    },
+    {
+      "id": "H2",
+      "day": 7,
+      "paper": "house-guide.md",
+      "proofSpan": "The grating needs the key, which Derek has.",
+      "kind": "missing"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "riverside-vets.eml",
+      "proofSpan": "Microchip number (15 digits) required before the check-up can be confirmed.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "bank-reply.txt",
+      "proofSpan": "A one-time code is sent by text to the account holder's mobile to add a new payee.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "northmere-energy.eml",
+      "proofSpan": "The portal asks for the gas meter serial number before it accepts a reading.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Key safe by the back gate, code 4419, holds the spare front-door key and the lodger's key."
+    },
+    {
+      "paper": "heating-and-lights.txt",
+      "proofSpan": "Boiler is a Halden 30 combi on the kitchen wall; switch it to ON."
+    },
+    {
+      "paper": "heating-and-lights.txt",
+      "proofSpan": "Programmer in the hall cupboard set to 06:30-08:30 and 17:00-21:00."
+    },
+    {
+      "paper": "heating-and-lights.txt",
+      "proofSpan": "Garden and pond lights run on a shed timer: off at 23:00, on at 20:30."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Blue bin collected Thu 17 Aug and Thu 31 Aug (fortnightly)."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Put out at the kerb by 07:00; the bin lives by the side gate."
+    },
+    {
+      "paper": "blue-folder.txt",
+      "proofSpan": "Form already signed by the parent on 2 Aug, in the blue folder."
+    },
+    {
+      "paper": "hollins-trip.eml",
+      "proofSpan": "Hand in at Hollins Academy reception, 08:00-16:00; deadline Thu 17 Aug."
+    },
+    {
+      "paper": "tortoise-gordon.md",
+      "proofSpan": "Soak 20 minutes in a plastic tub of water at 28-30 C kept under the kitchen sink."
+    },
+    {
+      "paper": "tortoise-gordon.md",
+      "proofSpan": "Weigh on the kitchen scale and write the weight in the green tortoise log."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Sunita Rao, 555-0188, comes Mon 21 Aug 09:00-12:00 and has her own key."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Pay her £60 from the envelope in the kitchen drawer."
+    },
+    {
+      "paper": "westbrook-dental.eml",
+      "proofSpan": "Westbrook Dental Practice, 555-0149, appointment Mon 21 Aug 15:30, reference WB-44182."
+    },
+    {
+      "paper": "pond.txt",
+      "proofSpan": "Switch the pump off at the socket in the garden shed."
+    },
+    {
+      "paper": "pond.txt",
+      "proofSpan": "Open the filter box lid, rinse the sponge in pond water (never tap water), refit, switch the pump back on."
+    },
+    {
+      "paper": "blue-folder.txt",
+      "proofSpan": "Ferris Tool Hire, 12 Canal Road, open 08:00-17:00 Thu 24 Aug."
+    },
+    {
+      "paper": "blue-folder.txt",
+      "proofSpan": "Post first class to Licensing Office, Civic Centre, Marsh Road before the 17:30 collection on Fri 25 Aug."
+    },
+    {
+      "paper": "bills.csv",
+      "proofSpan": "Council tax,212.00,1st of each month,standing order from current account"
+    }
+  ],
+  "notOwned": [
+    "landline",
+    "ladder"
+  ]
+}

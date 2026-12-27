@@ -1,0 +1,18 @@
+HEATING AND LIGHTS
+Niamh, August 2028
+
+Boiler is a Halden 30 combi on the kitchen wall; switch it to ON.
+Switch it on Tue 15 Aug, it has been off all summer.
+Programmer in the hall cupboard set to 06:30-08:30 and 17:00-21:00.
+Don't touch the programmer, it's right.
+
+Pressure gauge should read 1.2 bar; top up with the filling loop under the boiler.
+ - gauge is on the front of the boiler, under the clear screen
+ - filling loop: two levers underneath. Open them a little at a time, watch the gauge, close them when it reads 1.2 bar
+ - if it reads over 1.5 bar, close both levers and leave it
+
+LIGHTS
+Garden and pond lights run on a shed timer: off at 23:00, on at 20:30.
+The timer is the grey box on the shelf in the shed. Leave it alone, it works.
+If the hall lights fail, reset the switch labelled Hall on the consumer unit under the stairs.
+(Consumer unit is the grey metal box under the stairs, lid on the left.)

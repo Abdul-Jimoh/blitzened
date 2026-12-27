@@ -1,0 +1,5 @@
+Wed 9 Aug. Tried to add Northmere Energy as a new payee in the app so I could pay the gas bill. The screen said:
+
+A one-time code is sent by text to the account holder's mobile to add a new payee.
+
+Code goes to my mobile. Can't do it from the laptop.
