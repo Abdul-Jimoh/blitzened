@@ -1,0 +1,55 @@
+{
+  "writtenBy": "openai/gpt-6.2-sol",
+  "home": "a student house share where one very organised person runs everything",
+  "hidden": [],
+  "controls": [
+    {
+      "paper": "start.txt",
+      "proofSpan": "Thursday, 15 April 2027, 18:00 — Bring the dry milk bottles in from the doorstep, rinse them and stand them upside down in the rack by the kitchen sink."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Friday, 16 April 2027\",07:00,\"Put the grey wheelie bin marked 27 at the front kerb with its handle facing the house. Collection starts at 07:30.\""
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Saturday, 17 April 2027\",08:30,\"Wheel the grey bin back through the unlatched side gate and park it on the paving square beside the back step.\""
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Sunday, 18 April 2027\",10:00,\"Water the two spider plants on the landing with 150 mL each. Use the clear measuring jug on the kitchen draining board; empty the saucers into the kitchen sink after ten minutes.\""
+    },
+    {
+      "paper": "veg.eml",
+      "proofSpan": "Monday, 19 April 2027, 13:00 — Bring in the green veg crate from the front doorstep, put the carrots and greens in the fridge's bottom drawer and the potatoes and onions in the wicker basket under the counter. Stack the empty crate beside the front door."
+    },
+    {
+      "paper": "return.txt",
+      "proofSpan": "Tuesday, 20 April 2027, 16:30 — Take the blue sewing-kit pouch S-048 from the HOUSE wire tray and deposit it in the exterior returns hatch to the left of the library entrance at 8 Plover Square."
+    },
+    {
+      "paper": "hinge.eml",
+      "proofSpan": "Thursday, 22 April 2027, 09:45 — Move the pans out of the cupboard immediately left of the sink onto the kitchen table. At 10:00 admit Orla Venn from Rook Joinery for job RJ-204, sign the completion slip at the end and put our copy in the HOUSE wire tray."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Friday, 23 April 2027\",17:00,\"Move the envelope marked APRIL RENT – PAID from the HOUSE wire tray into the Rent pocket of the blue binder. It is a receipt, not a bill.\""
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Saturday, 24 April 2027\",11:00,\"Put the folded clean tea towels from the utility shelf into the shallow drawer directly below the kettle.\""
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Sunday, 25 April 2027\",09:30,\"Read the freezer thermometer clipped inside the top drawer and write the reading in the Sunday box on the sheet clipped to the freezer door. Pencil on the clip.\""
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "\"Monday, 26 April 2027\",07:45,\"Put the empty green Merewick Veg crate on the front doorstep with the label facing the street. Pickup starts at 08:00; leave it outside for the driver.\""
+    }
+  ],
+  "notOwned": [
+    "dryer",
+    "bicycle"
+  ]
+}

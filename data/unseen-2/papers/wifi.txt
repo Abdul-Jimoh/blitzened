@@ -1,0 +1,7 @@
+Internet / kitchen laptop
+
+Monday, 19 April 2027, 09:00 — Connect the kitchen laptop to the house Wi-Fi and open the service page.
+
+The silver laptop and its charger are in the bottom kitchen dresser cupboard. Plug in at the socket above the dresser, open the lid and press the power button at top right. Select the local user House and enter PIN 381462.
+
+The router is the flat black box on the top hall shelf. Its plug is tagged ROUTER; the wall switch should be up for off and down for on. Put it down and leave it there. Give the router two minutes. On the laptop, use the network icon at bottom right, select Larchwick27 and enter Kettle-Sill-27-Teal exactly as written, including the hyphens. Open the browser and type https://larchwick-fibre.example in the address bar. The provider's service page is public; there's no account sign-in for this.

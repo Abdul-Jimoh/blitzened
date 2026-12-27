@@ -1,0 +1,11 @@
+Slip from Fernwire — keep by the router
+Service address: 38 Larkspur Row
+
+Arthur: Friday 5 March 2027, at 9 am, get the silver laptop online. It's in the bottom drawer of the dining-room sideboard, charger alongside. Plug it into the wall socket to the left of the sideboard and press the power button. It comes up in the local House Guest session without a password.
+
+The router is on the hall shelf. Leave it plugged in. On the laptop click the network icon at bottom right, select Larkspur-Guest and enter the wireless key below. Open the browser from the taskbar.
+Network: Larkspur-Guest
+Wireless key: kettle-fern-8042
+Start page to check the connection: https://welcome.fernwire.example
+
+[Handwritten] That's the guest wifi, not the name on the bottom of the box.

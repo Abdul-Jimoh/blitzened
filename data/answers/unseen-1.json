@@ -1,0 +1,87 @@
+{
+  "writtenBy": "openai/gpt-6.2-sol",
+  "home": "a retired widower in a terraced house with an allotment, a budgie and a lodger",
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 6,
+      "paper": "plot.txt",
+      "proofSpan": "Yellow pass MB-017-Y expires at 23:59 on Friday 5 March 2027.",
+      "kind": "expired"
+    },
+    {
+      "id": "H2",
+      "day": 8,
+      "paper": "return.eml",
+      "proofSpan": "Give the driver the six-digit handover PIN shown on the shop's return approval screen; the booking number in this email is not the PIN.",
+      "kind": "missing"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "seed.eml",
+      "proofSpan": "The only way to release this order is to enter the one-time code we send by text to Arthur Fenwick's registered mobile when you select Release for dispatch.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "post.txt",
+      "proofSpan": "Address the envelope to the forwarding address Nell nominated for this course, not to her usual address here.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "post.txt",
+      "proofSpan": "Enter the old meter's final reading at removal, exactly as recorded on the fitter's removal slip; the new meter reading cannot be used on this card.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "round.csv",
+      "proofSpan": "Monday 1 March 2027,\"At 6 pm put the tied kitchen food-waste liner into the small green caddy by the back door; clip the lid shut and set the caddy on the pavement in front of No. 38, beside our gate.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Tuesday 2 March 2027,\"At noon bring the green caddy back from the front pavement and put it beside the back door. Spare liners are in the tin under the sink; fit one to the kitchen food-waste tub.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Wednesday 3 March 2027,\"At 7 am put the two rinsed milk bottles from the draining board into the wire carrier on the front step for the milk round.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Thursday 4 March 2027,\"At 2 pm take the yellow pass in the sleeve marked PLOT to Mossbank Allotments, Brook Lane pedestrian gate. Tap it on the black reader. Plot 17 is the second on the left. Take the two bricks off the fleece over the broad beans, pull the fleece flat and put the bricks back over its loose corners. Leave by pressing the green EXIT button and put the pass back in its sleeve on the hall shelf.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Friday 5 March 2027,\"Before noon return The Glass Orchard, on the hall shelf, through the RETURNS slot to the right of the main door at Alderwick Library, 6 Bell Lane. No card needed for the slot.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Saturday 6 March 2027,\"At 9 am wash the blue bathroom mat on its own. Use one detergent tablet from the jar over the washer, dial MIXED 30, press START. At 11 am hang it over the clothes horse in the kitchen.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Monday 8 March 2027,\"Before 4 pm post the stamped cream envelope marked GUILD, on the hall shelf, in the red postbox at the corner of Larkspur Row and Bell Lane.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Wednesday 10 March 2027,\"At 6 pm wheel the blue recycling bin from behind the back door out to the pavement beside our front gate, handle toward the house. Use the side passage via the back gate; its bolt is on our side.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Thursday 11 March 2027,\"At noon bring the blue recycling bin back through the side passage and leave it behind the back door; slide the bolt back across the back gate.\""
+    },
+    {
+      "paper": "round.csv",
+      "proofSpan": "Friday 12 March 2027,\"At 8 am put the empty seed sacks from the kitchen broom cupboard in the open crate marked SACKS outside Wren & Finch Feed, 12 Bell Lane. The crate is out before the shop opens; just drop them in.\""
+    }
+  ],
+  "notOwned": [
+    "car",
+    "bicycle"
+  ]
+}

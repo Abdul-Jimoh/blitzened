@@ -1,0 +1,4 @@
+supplier,service,account_ref,amount_gbp,next_charge,method,funding
+Larchwick Fibre,Broadband,LF-27419,28.00,"Monday, 19 April 2027",Direct Debit,House account ending 3842
+Merewick Water,Water,MW-73106,35.60,"Tuesday, 20 April 2027",Direct Debit,House account ending 3842
+Flint Current,Electricity,FC-16852,67.40,"Friday, 23 April 2027",Direct Debit,House account ending 3842
