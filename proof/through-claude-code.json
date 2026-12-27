@@ -1,0 +1,163 @@
+{
+ "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they are not part of the final check.",
+ "through": [
+  "Claude Code 2.1.352 on the builder's own Claude plan, claude-haiku-5-5, effort medium"
+ ],
+ "promptVersion": "c289e550e5",
+ "houses": [
+  {
+   "house": "sample-house",
+   "drills": 3,
+   "countRight": 3,
+   "rightAtTheTime": 3,
+   "right": 3,
+   "coped": "3 3 3",
+   "found": "15 of 15",
+   "falseAlarms": 0
+  },
+  {
+   "house": "unseen-10",
+   "drills": 5,
+   "countRight": 5,
+   "rightAtTheTime": 5,
+   "right": 3,
+   "coped": "3 3 3 3 3",
+   "found": "24 of 25",
+   "falseAlarms": 0
+  },
+  {
+   "house": "unseen-12",
+   "drills": 1,
+   "countRight": 1,
+   "rightAtTheTime": 0,
+   "right": 6,
+   "coped": "6",
+   "found": "5 of 5",
+   "falseAlarms": 0
+  },
+  {
+   "house": "unseen-9",
+   "drills": 1,
+   "countRight": 1,
+   "rightAtTheTime": 0,
+   "right": 6,
+   "coped": "6",
+   "found": "5 of 5",
+   "falseAlarms": 0
+  }
+ ],
+ "runs": [
+  {
+   "run": "sample-house-20261227190942338-1",
+   "house": "sample-house",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 113.4,
+   "calls": 25
+  },
+  {
+   "run": "sample-house-20261227191206418-1",
+   "house": "sample-house",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 115.1,
+   "calls": 25
+  },
+  {
+   "run": "sample-house-20261227191209147-1",
+   "house": "sample-house",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 115.8,
+   "calls": 25
+  },
+  {
+   "run": "unseen-10-20261227192000339-1",
+   "house": "unseen-10",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 148.8,
+   "calls": 39
+  },
+  {
+   "run": "unseen-10-20261227192229101-2",
+   "house": "unseen-10",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 147.1,
+   "calls": 40
+  },
+  {
+   "run": "unseen-10-20261227192456169-3",
+   "house": "unseen-10",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 140.4,
+   "calls": 36
+  },
+  {
+   "run": "unseen-10-20261227192716621-4",
+   "house": "unseen-10",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 139.6,
+   "calls": 38
+  },
+  {
+   "run": "unseen-10-20261227192936188-5",
+   "house": "unseen-10",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 158.6,
+   "calls": 34
+  },
+  {
+   "run": "unseen-12-20261227195430725-1",
+   "house": "unseen-12",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 6,
+   "rightCount": 6,
+   "saidThen": 7,
+   "seconds": 141.7,
+   "calls": 28
+  },
+  {
+   "run": "unseen-9-20261227192941647-1",
+   "house": "unseen-9",
+   "planted": 5,
+   "found": 5,
+   "falseAlarms": [],
+   "daysCoped": 6,
+   "rightCount": 6,
+   "saidThen": 1,
+   "seconds": 326.3,
+   "calls": 46
+  }
+ ]
+}

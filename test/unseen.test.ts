@@ -35,7 +35,7 @@ describe('the drills on unseen houses, marked again', () => {
     const { runs: published } = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'proof', 'unseen.json'), 'utf8')) as { runs: UnseenMark[] }
     expect(runs).toEqual(published)
   })
-  it('got the count right in at least 9 of the 10 drills on the two last houses', () => {
+  it('got the count right in at least 9 of the 10 drills on the last two houses run on the Sprites', () => {
     const last = runs.filter((r) => ['unseen-7', 'unseen-8'].includes(r.house))
     expect(last).toHaveLength(10)
     expect(new Set(last.map((r) => r.promptVersion)).size).toBe(1)

@@ -163,6 +163,36 @@
     }
    ],
    "note": "Passed, with the right count in all three. These are the runs in proof/drills."
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "through Claude Code",
+   "promptVersion": "c289e550e5",
+   "runs": [
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    },
+    {
+     "found": 5,
+     "falseAlarms": 0,
+     "daysCoped": 3
+    }
+   ],
+   "note": "The same drill on the builder's computer through Claude Code, on the builder's own Claude plan, to see whether it scores the same that way. It does. No Box, Sprite or wipe. The files are in proof/through-claude-code."
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "stopped",
+   "promptVersion": "c289e550e5",
+   "runs": [],
+   "note": "Drills on two unseen houses through OpenRouter stopped when its credit ran out. One had finished, with the right count; it is in proof/unseen. The rest were run through Claude Code."
   }
  ]
 }

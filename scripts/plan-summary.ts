@@ -1,0 +1,40 @@
+/** Marks every drill run through Claude Code from its raw replies and writes proof/through-claude-code.json. Usage: npm run plan-summary */
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { type AnswerKey, grade } from '../src/core/score'
+import type { DrillResult } from '../src/core/types'
+import { promptVersion } from '../src/drill/version'
+import { runDrill } from '../src/drill/run'
+import { RecordedModel, type Recording } from '../src/model/recorded'
+import { readHouse } from './score-runs'
+import { rightCount } from './unseen'
+
+const ROOT = join(import.meta.dirname, '..')
+
+export interface PlanRun { runId: string; through: string; result: DrillResult; recording: Recording }
+export interface PlanMark { run: string; house: string; planted: number; found: number; falseAlarms: string[]; daysCoped: number; /** What the drill said when it ran, if a check was changed since. */ saidThen?: number; rightCount: number; seconds: number; calls: number }
+
+export const readPlanRuns = (): PlanRun[] => {
+  const folder = join(ROOT, 'proof', 'through-claude-code', promptVersion())
+  return readdirSync(folder).sort().map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8')) as PlanRun)
+}
+
+export async function markPlanRun({ runId, result, recording }: PlanRun): Promise<PlanMark> {
+  const house = runId.replace(/-\d{17}-\d+$/, '')
+  const { house: dates, papers, key }: { key: AnswerKey } & ReturnType<typeof readHouse> = readHouse(house)
+  const again = await runDrill({ house: dates, papers, model: new RecordedModel(recording, { repeat: true }) })
+  const marks = grade(again, key)
+  return { run: runId, house, planted: key.hidden.length, found: marks.found.length, falseAlarms: marks.falseAlarms, daysCoped: again.daysCoped, rightCount: rightCount(key, dates.days), ...(result.daysCoped === again.daysCoped ? {} : { saidThen: result.daysCoped }), seconds: result.seconds, calls: result.cost.calls }
+}
+
+if (process.argv[1]?.endsWith('plan-summary.mjs')) {
+  const saved = readPlanRuns()
+  const runs = await Promise.all(saved.map(markPlanRun))
+  const houses = [...new Set(runs.map((r) => r.house))].map((house) => {
+    const own = runs.filter((r) => r.house === house)
+    return { house, drills: own.length, countRight: own.filter((r) => r.daysCoped === r.rightCount).length, rightAtTheTime: own.filter((r) => (r.saidThen ?? r.daysCoped) === r.rightCount).length, right: own[0]!.rightCount, coped: own.map((r) => r.daysCoped).join(' '), found: `${own.reduce((n, r) => n + r.found, 0)} of ${own.reduce((n, r) => n + r.planted, 0)}`, falseAlarms: own.reduce((n, r) => n + r.falseAlarms.length, 0) }
+  })
+  const about = 'Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they are not part of the final check.'
+  writeFileSync(join(ROOT, 'proof', 'through-claude-code.json'), `${JSON.stringify({ about, through: [...new Set(saved.map((r) => r.through))], promptVersion: promptVersion(), houses, runs }, null, 1)}\n`)
+  console.table(houses)
+}

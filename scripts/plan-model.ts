@@ -10,7 +10,7 @@ import type { Model, ModelReply, ModelRequest } from '../src/model/model'
 
 export const PLAN_MODEL = 'claude-haiku-5-5'
 export const EFFORT = 'medium'
-const TIMEOUT_MS = 280_000
+const TIMEOUT_MS = 1_200_000
 
 export interface PlanUse { fiveHour: number; week: number }
 
@@ -55,7 +55,7 @@ export class PlanModel implements Model {
     return reply
   }
 
-  private run({ system, user, schema, maxTokens }: ModelRequest): Promise<string> {
+  private run({ key, system, user, schema, maxTokens }: ModelRequest): Promise<string> {
     // A key or another session's settings in the environment would change who pays or how it runs.
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:ANTHROPIC|CLAUDE)/.test(name)))
     const args = ['-p', '--model', this.model, '--effort', EFFORT, '--system-prompt', system, '--tools', '', '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence', '--json-schema', JSON.stringify(schema.schema), '--output-format', 'stream-json', '--verbose']
@@ -66,7 +66,7 @@ export class PlanModel implements Model {
       child.stdout.on('data', (d: Buffer) => { out += d })
       child.stderr.on('data', (d: Buffer) => { err += d })
       child.on('error', reject)
-      child.on('close', (code) => (out.includes('"type":"result"') ? resolve(out) : reject(new Error(`Claude Code ended with ${code}: ${err.slice(0, 300)}`))))
+      child.on('close', (code) => (out.includes('"type":"result"') ? resolve(out) : reject(new Error(`Claude Code ended with ${code} on ${key}: ${err.slice(0, 300)}`))))
       child.stdin.end(user)
     })
   }

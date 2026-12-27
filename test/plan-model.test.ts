@@ -67,7 +67,7 @@ describe('the live product', () => {
     for (const program of ['keeper', 'standin']) {
       const file = join(out, `${program}.mjs`)
       execFileSync(join(root, 'node_modules', '.bin', 'esbuild'), [join(root, 'src', program, 'main.ts'), '--bundle', '--platform=node', '--format=esm', `--outfile=${file}`, '--log-level=error'])
-      expect(readFileSync(file, 'utf8')).not.toMatch(/claude-haiku-5-5|setting-sources|spawn\(['"]claude|scripts\/plan/)
+      expect(readFileSync(file, 'utf8')).not.toMatch(/setting-sources|rate_limit_event|stream-json|spawn\(['"]claude|scripts\/plan/)
     }
   })
 })

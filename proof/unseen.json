@@ -1,29 +1,47 @@
 {
- "about": "Drills on houses written by other companies’ models. Each house and its answer key were committed before the first drill on it. \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms.",
+ "about": "Drills on houses that a model wrote from a short brief: other companies’ models for unseen-1 to unseen-10, Claude Haiku through Claude Code for the later ones. Each house and its answer key were committed before the first drill on it. \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms. Drills through Claude Code used the builder’s own Claude plan (claude-haiku-5-5, medium effort) to save the live product’s credit: same prompts, checks and score, but no Box, Sprite or wipe, and nothing charged by the token.",
  "versions": [
   {
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "houses": 2,
    "drills": 10,
    "countRight": 10
   },
   {
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "houses": 2,
    "drills": 6,
    "countRight": 6
   },
   {
+   "promptVersion": "c289e550e5",
+   "through": "OpenRouter, on the Sprites",
+   "houses": 1,
+   "drills": 1,
+   "countRight": 1
+  },
+  {
    "promptVersion": "d9f7915c16",
+   "through": "OpenRouter, on the Sprites",
    "houses": 1,
    "drills": 3,
    "countRight": 3
   },
   {
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "houses": 3,
    "drills": 9,
    "countRight": 9
+  },
+  {
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "houses": 3,
+   "drills": 7,
+   "countRight": 5
   }
  ],
  "runs": [
@@ -31,6 +49,7 @@
    "run": "unseen-7-20261227103548332-1",
    "house": "unseen-7",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 4,
    "rightCount": 4,
    "missed": [],
@@ -41,6 +60,7 @@
    "run": "unseen-7-20261227103548335-2",
    "house": "unseen-7",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 4,
    "rightCount": 4,
    "missed": [],
@@ -51,6 +71,7 @@
    "run": "unseen-7-20261227103548336-3",
    "house": "unseen-7",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 4,
    "rightCount": 4,
    "missed": [],
@@ -61,6 +82,7 @@
    "run": "unseen-7-20261227103548336-4",
    "house": "unseen-7",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 4,
    "rightCount": 4,
    "missed": [],
@@ -71,6 +93,7 @@
    "run": "unseen-7-20261227103548337-5",
    "house": "unseen-7",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 4,
    "rightCount": 4,
    "missed": [],
@@ -81,6 +104,7 @@
    "run": "unseen-8-20261227103548337-1",
    "house": "unseen-8",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 7,
    "rightCount": 7,
    "missed": [],
@@ -91,6 +115,7 @@
    "run": "unseen-8-20261227103658855-2",
    "house": "unseen-8",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 7,
    "rightCount": 7,
    "missed": [],
@@ -101,6 +126,7 @@
    "run": "unseen-8-20261227103700320-3",
    "house": "unseen-8",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 7,
    "rightCount": 7,
    "missed": [],
@@ -111,6 +137,7 @@
    "run": "unseen-8-20261227103720015-4",
    "house": "unseen-8",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 7,
    "rightCount": 7,
    "missed": [],
@@ -121,6 +148,7 @@
    "run": "unseen-8-20261227103729359-5",
    "house": "unseen-8",
    "promptVersion": "70cb3ddc71",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 7,
    "rightCount": 7,
    "missed": [],
@@ -131,6 +159,7 @@
    "run": "unseen-1-20261227102125032-1",
    "house": "unseen-1",
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 5,
    "rightCount": 5,
    "missed": [],
@@ -141,6 +170,7 @@
    "run": "unseen-1-20261227102125035-2",
    "house": "unseen-1",
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 5,
    "rightCount": 5,
    "missed": [],
@@ -151,6 +181,7 @@
    "run": "unseen-1-20261227102125035-3",
    "house": "unseen-1",
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 5,
    "rightCount": 5,
    "missed": [],
@@ -161,6 +192,7 @@
    "run": "unseen-3-20261227102125036-1",
    "house": "unseen-3",
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 8,
    "rightCount": 8,
    "missed": [
@@ -179,6 +211,7 @@
    "run": "unseen-3-20261227102125036-2",
    "house": "unseen-3",
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 8,
    "rightCount": 8,
    "missed": [
@@ -197,6 +230,7 @@
    "run": "unseen-3-20261227102125037-3",
    "house": "unseen-3",
    "promptVersion": "b545c2c921",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 8,
    "rightCount": 8,
    "missed": [
@@ -211,9 +245,21 @@
    "usd": 0.0349
   },
   {
+   "run": "unseen-10-20261227190611630-2",
+   "house": "unseen-10",
+   "promptVersion": "c289e550e5",
+   "through": "OpenRouter, on the Sprites",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0.0257
+  },
+  {
    "run": "unseen-2-20261227101424066-1",
    "house": "unseen-2",
    "promptVersion": "d9f7915c16",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 12,
    "rightCount": 12,
    "missed": [],
@@ -224,6 +270,7 @@
    "run": "unseen-2-20261227101424067-2",
    "house": "unseen-2",
    "promptVersion": "d9f7915c16",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 12,
    "rightCount": 12,
    "missed": [],
@@ -234,6 +281,7 @@
    "run": "unseen-2-20261227101424067-3",
    "house": "unseen-2",
    "promptVersion": "d9f7915c16",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 12,
    "rightCount": 12,
    "missed": [],
@@ -244,6 +292,7 @@
    "run": "unseen-4-20261227102552389-1",
    "house": "unseen-4",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 3,
    "rightCount": 3,
    "missed": [
@@ -259,6 +308,7 @@
    "run": "unseen-4-20261227102552391-2",
    "house": "unseen-4",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 3,
    "rightCount": 3,
    "missed": [
@@ -275,6 +325,7 @@
    "run": "unseen-4-20261227102552392-3",
    "house": "unseen-4",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 3,
    "rightCount": 3,
    "missed": [
@@ -292,6 +343,7 @@
    "run": "unseen-5-20261227102552393-1",
    "house": "unseen-5",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 2,
    "rightCount": 2,
    "missed": [],
@@ -302,6 +354,7 @@
    "run": "unseen-5-20261227102552393-2",
    "house": "unseen-5",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 2,
    "rightCount": 2,
    "missed": [
@@ -314,6 +367,7 @@
    "run": "unseen-5-20261227102552394-3",
    "house": "unseen-5",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 2,
    "rightCount": 2,
    "missed": [
@@ -326,6 +380,7 @@
    "run": "unseen-6-20261227102735165-1",
    "house": "unseen-6",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 6,
    "rightCount": 6,
    "missed": [
@@ -342,6 +397,7 @@
    "run": "unseen-6-20261227102802540-2",
    "house": "unseen-6",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 6,
    "rightCount": 6,
    "missed": [
@@ -359,6 +415,7 @@
    "run": "unseen-6-20261227102817026-3",
    "house": "unseen-6",
    "promptVersion": "e26af60494",
+   "through": "OpenRouter, on the Sprites",
    "daysCoped": 6,
    "rightCount": 6,
    "missed": [
@@ -370,6 +427,90 @@
     "d12-sieve"
    ],
    "usd": 0.0572
+  },
+  {
+   "run": "unseen-10-20261227192000339-1",
+   "house": "unseen-10",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-10-20261227192229101-2",
+   "house": "unseen-10",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-10-20261227192456169-3",
+   "house": "unseen-10",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-10-20261227192716621-4",
+   "house": "unseen-10",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-10-20261227192936188-5",
+   "house": "unseen-10",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [
+    "H2"
+   ],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-12-20261227195430725-1",
+   "house": "unseen-12",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 7,
+   "rightCount": 6,
+   "missed": [
+    "H1"
+   ],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-9-20261227192941647-1",
+   "house": "unseen-9",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 1,
+   "rightCount": 6,
+   "missed": [],
+   "falseAlarms": [
+    "d2-bell",
+    "d4-mercer"
+   ],
+   "usd": 0
   }
  ]
 }

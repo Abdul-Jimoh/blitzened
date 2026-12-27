@@ -22,8 +22,12 @@ for (let i = 1; i <= Number(count); i++) {
     const { house, papers } = readHouse(name)
     const model = new RecordingModel(plan)
     const runId = `${name}-${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}-${i}`
-    const result = await runDrill({ house, papers, model })
-    writeFileSync(join(out, `${runId}.json`), JSON.stringify({ runId, through, result, recording: model.recording }))
-    console.log(`${runId}: coped ${result.daysCoped}, ${result.verdicts.filter((v) => !v.ok).map((v) => v.problemId).join(' ')}, ${result.seconds}s, ${result.cost.calls} calls, plan at ${JSON.stringify(plan.use)}`)
+    try {
+      const result = await runDrill({ house, papers, model })
+      writeFileSync(join(out, `${runId}.json`), JSON.stringify({ runId, through, result, recording: model.recording }))
+      console.log(`${runId}: coped ${result.daysCoped}, ${result.verdicts.filter((v) => !v.ok).map((v) => v.problemId).join(' ')}, ${result.seconds}s, ${result.cost.calls} calls, plan at ${JSON.stringify(plan.use)}`)
+    } catch (e) {
+      console.log(`${runId}: FAILED ${(e as Error).message}`)
+    }
   }
 }
