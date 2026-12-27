@@ -1,0 +1,87 @@
+{
+  "writtenBy": "openai/gpt-6.1-terra",
+  "home": "a piano teacher with a lodger, two guinea pigs and a leaky conservatory",
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 4,
+      "paper": "scores.txt",
+      "proofSpan": "Thursday 9 March, 11 am: hand the signed score inside the black wall lockbox in the music room to the courier from Quill Dispatch. Open the box with its four-digit combination; the courier collects only at 11 and cannot open it.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 6,
+      "paper": "hay.eml",
+      "proofSpan": "COLLECTION TICKET H37 — one prepaid hay bale — valid through Friday 10 March 2028.",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 8,
+      "paper": "refund.eml",
+      "proofSpan": "The refund can only be submitted after entering a one-time code sent to Mara's personal phone, which she has taken away; there is no other refund method.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H4",
+      "day": 9,
+      "paper": "tuner.eml",
+      "proofSpan": "I'll be at 16 Alder Lane at 10 am on Tuesday 14 March 2028. Please tell me the exact A4 frequency in hertz that you want for this piano; I didn't record your choice and won't start without it. The £80 fee was prepaid.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "return.eml",
+      "proofSpan": "Bring the boxed pedal marked RETURN from the hall bench to Vale Music Shop, 8 Elm Road, at 2 pm on Friday 17 March 2028. At the counter you must give the six-digit return PIN you chose when registering the return; the counter cannot reset it or accept the parcel without it. This return is accepted only at that appointment.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "week.csv",
+      "proofSpan": "Monday 6 March,At 11 am take the parcel marked MUSIC from the hall bench and hand it to Neri in the kitchen"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Tuesday 7 March,Before 7 am put the green recycling bin at the front kerb with its handle towards the road; bring it back beside the gate at 6 pm"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Wednesday 8 March,At 4 pm take the book in the brown envelope marked Lio to Lio Fern at 18 Alder Lane; he is expecting it"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Friday 10 March,At 9 am put the sealed compost bag from the shed on the conservatory shelf"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Saturday 11 March,At 10 am give the fern in the sitting-room window 200 ml of tap water using the measuring jug in the kitchen"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Sunday 12 March,At 4 pm give Neri the cake in the fridge marked NERI"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Monday 13 March,At 8 am bring the two milk bottles from the insulated front-door crate into the fridge"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Wednesday 15 March,At 10 am put the clean blue guest towel from the airing cupboard on the downstairs bathroom rail"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Thursday 16 March,At 9 am give the basil on the kitchen sill 150 ml of tap water using the measuring jug"
+    },
+    {
+      "paper": "week.csv",
+      "proofSpan": "Friday 17 March,Before 3 pm post the stamped letter marked POST from the hall bench in the red postbox at the corner of Alder Lane and Elm Road"
+    }
+  ],
+  "notOwned": [
+    "cat",
+    "bicycle"
+  ]
+}

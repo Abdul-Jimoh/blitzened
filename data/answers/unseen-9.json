@@ -1,0 +1,99 @@
+{
+  "writtenBy": "google/gemini-helium",
+  "home": "a retired couple who run a small campsite field beside their house and keep a donkey",
+  "editedBeforeUse": [
+    "Line breaks had been written as \" | \" in every paper, and were put back.",
+    "In hay-order.eml, 14 May 2028 was called a Thursday. It is a Sunday."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 7,
+      "paper": "utilities.txt",
+      "proofSpan": "Arthur never wrote down the shed padlock code.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 8,
+      "paper": "tip-permit.txt",
+      "proofSpan": "Valid dates: 1 May 2027 to 30 April 2028 (EXPIRED after 30 April 2028 - barrier staff refuse entry for campsite brush and trailers without an in-date permit, and no same-day renewals are issued)",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "clover-care.txt",
+      "proofSpan": "Top hay-meadow gate padlock: Brenda mailed the new 4-digit code on a postcard to her sister Jean in Devon after the chain was cut in March.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "bank-alert.eml",
+      "proofSpan": "every online login and manual transfer over £100 sends a 6-digit SMS one-time passcode solely to Arthur's registered mobile 555-0194; there is no email, landline, cheque book, or Saturday branch alternative.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H5",
+      "day": 11,
+      "paper": "kitchen-sheet.md",
+      "proofSpan": "Brenda keeps that code on a laminated card inside her everyday handbag.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "kitchen-sheet.md",
+      "proofSpan": "Back porch key safe code is 4827 (turn dial right to clear, push silver lever down) and the brass back-door key sits inside."
+    },
+    {
+      "paper": "utilities.txt",
+      "proofSpan": "HEATING (needed cool days such as Friday 19 May 2028): Oil boiler lives inside the utility room; flip the red mains rocker switch ON, press BOOST 1HR on the Honeywell timer (or turn the dial to CONT), and set the hallway thermostat to 20 C."
+    },
+    {
+      "paper": "utilities.txt",
+      "proofSpan": "The wide red switch is main power and downstairs lights are labelled DWN LTS - B6; reset by pushing fully DOWN then firmly UP."
+    },
+    {
+      "paper": "utilities.txt",
+      "proofSpan": "Network name is Brookside-Home and the Wi-Fi password is Clover2028!Hay (also printed on the underside label)."
+    },
+    {
+      "paper": "clover-care.txt",
+      "proofSpan": "DAILY FEED (08:00 and 17:30): Give 1 level red scoop of coarse donkey mix from the grey bin inside the tack porch, plus half a haynet of meadow hay soaked for 20 minutes in the blue tub before hanging on the ring beside the trough."
+    },
+    {
+      "paper": "clover-care.txt",
+      "proofSpan": "WEEKLY HOOF & SALT CHECK (every Sunday morning - 21 May and 28 May 2028): The curved hoof pick hangs on the nail right beside the feed bin; brush dried mud off all four frogs and check the mineral salt block in the white corner bucket is at least fist-sized (spare block sits on the shelf above the tack trunk)."
+    },
+    {
+      "paper": "bins-post.txt",
+      "proofSpan": "GREEN RECYCLING WHEELIE BIN: Put at the end of the drive every Thursday evening (18 May and 25 May 2028) before 21:00 for Friday morning 07:00 collection."
+    },
+    {
+      "paper": "bins-post.txt",
+      "proofSpan": "GREENHOUSE TOMATOES: Water all 8 tomato pots inside the glass greenhouse every Tuesday and Friday (19 May, 23 May, and 26 May 2028), splitting 1 full green watering can from the rain butt across the pots, and prop the roof vent pin to notch 2 after 09:00."
+    },
+    {
+      "paper": "hay-order.eml",
+      "proofSpan": "Our van will deliver on Saturday 20 May 2028 between 10:00 and 12:00: 6 small bales meadow hay and 1 bag (20 kg) Hi-Fi Lite donkey feed."
+    },
+    {
+      "paper": "rug-return.eml",
+      "proofSpan": "Please drop off the taped wrong-size rug box (REF: RG-440219, sitting on the hall chair) at Alderbridge Post Office on the High Street next to the bakery (open Monday to Friday 09:00-17:00) on Monday 22 May 2028 before 16:30."
+    },
+    {
+      "paper": "farrier-appt.eml",
+      "proofSpan": "[pen note by Brenda: £55 cash already put in blue zipped pouch marked FARRIER inside bottom left desk drawer]"
+    },
+    {
+      "paper": "bookings.csv",
+      "proofSpan": "2,Bell (Martin & Ruth),Campervan,2028-05-19,2028-05-22,Yes,42.00 Cash,Folder #2,Hook-up key hook 2; write receipt book #2 and put cash in envelope BELL in loaf-box tin"
+    }
+  ],
+  "notOwned": [
+    "chickens",
+    "sheep"
+  ]
+}
