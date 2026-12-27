@@ -8,8 +8,6 @@ import type { Call } from './calls'
 import { drillOn, type StandinDoor, waitUntilHealthy } from './standin'
 
 const ROOT = 'Blitzened'
-/** A whole drill costs about 3 cents. */
-export const DRILL_LIMITS: Limits = { usd: 0.1, backupUsd: 0.1 }
 const PAPER = /\.(?:md|txt|csv|eml)$/i
 
 export async function seed(box: Box, house: House, papers: Paper[], say: (line: string) => void, root = ROOT): Promise<void> {
@@ -29,7 +27,7 @@ export async function papersFrom(box: Box, root = ROOT): Promise<{ house: House;
 export interface Drilled { runId: string; reportName: string; result: DrillResult; spent: Spent; recording?: Recording; calls?: Call[] }
 
 /** Wipes the stand-in, hands it the papers, and files its report beside them. */
-export async function drill(box: Box, standin: StandinDoor, say: (line: string) => void, options: { record?: boolean; now?: Date; root?: string; limits?: Limits } = {}): Promise<Drilled> {
+export async function drill(box: Box, standin: StandinDoor, say: (line: string) => void, options: { limits: Limits; record?: boolean; now?: Date; root?: string }): Promise<Drilled> {
   const now = options.now ?? new Date()
   const root = options.root ?? ROOT
   // A sleeping Sprite can't be restored, and at night it is always asleep. The first request wakes it.
@@ -39,7 +37,7 @@ export async function drill(box: Box, standin: StandinDoor, say: (line: string) 
   say('the stand-in is wiped and ready')
   const { house, papers } = await papersFrom(box, root)
   say(`handing over ${papers.length} papers`)
-  const { result, spent, recording, calls } = await drillOn(standin, { papers, ...house, limits: options.limits ?? DRILL_LIMITS, ...(options.record ? { record: true } : {}) }, (line) => {
+  const { result, spent, recording, calls } = await drillOn(standin, { papers, ...house, limits: options.limits, ...(options.record ? { record: true } : {}) }, (line) => {
     if (line.type === 'progress') say(`day ${line.day}: ${line.problem} ${line.ok ? 'ok' : 'STUCK'}`)
   })
   const date = now.toISOString().slice(0, 10)

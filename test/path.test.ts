@@ -76,6 +76,8 @@ async function fakeBox(events: string[]) {
   return { base, items, reports: () => items.filter((i) => i.type === 'file' && /^\d{4}-/.test(i.name)) }
 }
 
+const limits = { usd: 0.1, backupUsd: 0 }
+
 async function setUp(model: () => Model = () => new RecordedModel(recording, { repeat: true })) {
   const events: string[] = []
   const logs: string[] = []
@@ -93,7 +95,7 @@ async function setUp(model: () => Model = () => new RecordedModel(recording, { r
 describe('from Box to the stand-in and back', () => {
   it('wipes the stand-in before any paper is read or sent', async () => {
     const { events, box, standin } = await setUp()
-    await drill(box, standin, () => {})
+    await drill(box, standin, () => {}, { limits })
     expect(events.slice(0, 2)).toEqual(['stand-in GET /health', 'wipe'])
     expect(events.indexOf('stand-in POST /drill')).toBeGreaterThan(events.findIndex((e) => e.includes('/content')))
   })
@@ -105,7 +107,7 @@ describe('from Box to the stand-in and back', () => {
     const restore = async () => {
       if (!awake) throw new Error('Sprite not running.')
     }
-    await expect(drill(box, { ...standin, restore }, () => {})).resolves.toMatchObject({ result: { daysCoped: 3 } })
+    await expect(drill(box, { ...standin, restore }, () => {}, { limits })).resolves.toMatchObject({ result: { daysCoped: 3 } })
   })
 
   it('keeps a second house apart from the first', async () => {
@@ -113,12 +115,12 @@ describe('from Box to the stand-in and back', () => {
     await seed(box, house, papers.slice(0, 2), () => {}, 'Another house')
     expect((await papersFrom(box, 'Another house')).papers).toHaveLength(2)
     expect((await papersFrom(box)).papers).toHaveLength(papers.length)
-    await expect(drill(box, { ...standin, url: 'http://127.0.0.1:1', healthTimeoutMs: 0 }, () => {}, { root: 'Another house' })).rejects.toThrow('did not answer')
+    await expect(drill(box, { ...standin, url: 'http://127.0.0.1:1', healthTimeoutMs: 0 }, () => {}, { limits, root: 'Another house' })).rejects.toThrow('did not answer')
   })
 
   it('files a report in Box that names day 4', async () => {
     const { fake, box, standin } = await setUp()
-    const done = await drill(box, standin, () => {}, { now: new Date('2026-12-27T02:03:04.005Z') })
+    const done = await drill(box, standin, () => {}, { limits, now: new Date('2026-12-27T02:03:04.005Z') })
     expect(done.reportName).toBe('2026-12-27-020304005.md')
     const [filed] = fake.reports()
     expect(filed?.name).toBe(done.reportName)
@@ -145,19 +147,19 @@ describe('from Box to the stand-in and back', () => {
     }
     const s = await setUp(() => dying)
     server = s.server
-    await expect(drill(s.box, s.standin, () => {})).rejects.toThrow('stopped before the drill was finished')
+    await expect(drill(s.box, s.standin, () => {}, { limits })).rejects.toThrow('stopped before the drill was finished')
     expect(s.fake.reports()).toHaveLength(0)
   })
 
   it('files nothing if the drill itself fails', async () => {
     const { fake, box, standin } = await setUp(() => new RecordedModel({}))
-    await expect(drill(box, standin, () => {})).rejects.toThrow('the drill failed on the stand-in')
+    await expect(drill(box, standin, () => {}, { limits })).rejects.toThrow('the drill failed on the stand-in')
     expect(fake.reports()).toHaveLength(0)
   })
 
   it('logs no paper text on the stand-in, and no ids in the keeper’s call log', async () => {
     const { logs, calls, box, standin } = await setUp()
-    await drill(box, standin, () => {})
+    await drill(box, standin, () => {}, { limits })
     const lines = papers.flatMap((p) => p.text.split('\n')).map((l) => l.trim()).filter((l) => l.length > 8)
     expect(logs.length).toBeGreaterThan(1)
     for (const l of lines) expect(logs.join('\n')).not.toContain(l)
@@ -171,7 +173,7 @@ describe('from Box to the stand-in and back', () => {
   it('logs no paper text when a drill fails with some of it in the error', async () => {
     const secret = 'The key safe code is 4471.'
     const { logs, box, standin } = await setUp(() => ({ ask: async () => { throw new Error(`could not read: ${secret}`) } }))
-    await expect(drill(box, standin, () => {})).rejects.toThrow('the drill failed on the stand-in')
+    await expect(drill(box, standin, () => {}, { limits })).rejects.toThrow('the drill failed on the stand-in')
     expect(logs.at(-1)).toMatch(/^drill failed/)
     expect(logs.join('\n')).not.toContain('4471')
   })
