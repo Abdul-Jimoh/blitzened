@@ -1,0 +1,8 @@
+Worcester Bosch boiler in the utility room.
+
+Heating ON:
+- press green button, display shows "Heating ON"
+- hall thermostat to 19
+- if pressure < 1.0 bar, top up via grey loop under boiler
+
+Red flashing light: call Pete on 555-0134
