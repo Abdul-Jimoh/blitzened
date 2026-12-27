@@ -1,0 +1,13 @@
+BRIGHTWATER POWER - ELECTRICITY BILL
+Account: 7712 0045 8
+Supply address: 22 Kiln Street
+Bill date: 28 March 2029
+Usage 1 Jan to 25 Mar 2029: 1,840 kWh
+Amount due: £96.45
+Payment due: 18 April 2029
+
+Electricity is paid by hand through the supplier's online portal, not by direct debit.
+Pay online at https://pay.brightwater-power.example
+A six-digit code is texted to the mobile number on the account before any payment.
+
+Supplier emergency line: 555-0190

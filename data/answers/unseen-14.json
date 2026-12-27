@@ -1,0 +1,111 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a widowed bus driver with two foster children, a rabbit, a night-time oxygen machine and a shared driveway",
+  "editedBeforeUse": [
+    "In texts-and-cards.txt, the parcel message was dated 19 January, after the owner had left. It is now dated 12 January and says the parcel will be ready on the 19th.",
+    "In texts-and-cards.txt, the pharmacy message was dated 19 January too. Now 12 January."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 8,
+      "paper": "bills-january.txt",
+      "proofSpan": "Reading line 555-0199 accepts readings only after the caller gives the 6-digit security PIN.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 9,
+      "paper": "breathe-easy-oxygen.txt",
+      "proofSpan": "Prescription card (kept in the bureau): Valid until 21/01/2029",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 10,
+      "paper": "bills-january.txt",
+      "proofSpan": "One-time codes are sent by text to the mobile registered to Desmond, ending 0166.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "school-trip.eml",
+      "proofSpan": "You will need the login Desmond set up in September to pay through the system.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "eastside-hire.txt",
+      "proofSpan": "Returns are accepted only against the hire agreement number.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "desmond-house.md",
+      "proofSpan": "Key safe is on the side gate post. Code 2817."
+    },
+    {
+      "paper": "desmond-house.md",
+      "proofSpan": "Shared driveway gate code 1190. Label is on the gate post, on the right as you face it."
+    },
+    {
+      "paper": "desmond-house.md",
+      "proofSpan": "Black bin (general waste) goes out every Thursday."
+    },
+    {
+      "paper": "desmond-house.md",
+      "proofSpan": "Blue bin (recycling) goes out every other Thursday. This week is 25 Jan."
+    },
+    {
+      "paper": "desmond-house.md",
+      "proofSpan": "Vet: Hollins Vets, 14 Mill Lane, Dr Amara Osei, Tue 23 Jan 9:15. Fee £42 paid by card at the desk. My card is in the blue purse in the bureau drawer."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "Heating switch is at the back of the boiler, bottom right. Must be set to ON."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "Thermostat in the hall is set to 19. Leave it there."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "If a whole circuit has gone dead, the RCD (large switch on the left) has tripped: push it back to ON."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "Turn it clockwise until it stops. That shuts the whole house off."
+    },
+    {
+      "paper": "swimming-membership.eml",
+      "proofSpan": "Tomas is booked into the junior swimming lesson on Tuesday 16 January 2029, 16:30-17:15, at Riverside Leisure Centre, Ardent Road."
+    },
+    {
+      "paper": "brightline-broadband.txt",
+      "proofSpan": "Router: in the hall cupboard. Wi-Fi network name and password are on the sticker on the router's side."
+    },
+    {
+      "paper": "joanna-pell-visit.eml",
+      "proofSpan": "Confirming my visit on Saturday 20 January 2029 at 10:30am for the supervision visit for Tomas and Lily."
+    },
+    {
+      "paper": "greenfield-order.txt",
+      "proofSpan": "Delivery: Sunday 21 January 2029, between 9am and 1pm"
+    },
+    {
+      "paper": "texts-and-cards.txt",
+      "proofSpan": "Corner Post: your parcel 77291044 will be ready to collect on Friday 19 January at 21 Harrow Street. Open 8am-6pm Mon-Sat. Bring the parcel number and the 4-digit code from your collection card."
+    },
+    {
+      "paper": "texts-and-cards.txt",
+      "proofSpan": "Greenway Pharmacy: repeat order 40217 is ready Wed 24 Jan. Collect on the day, no ID needed. 9 Mill Road, 555-0163."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

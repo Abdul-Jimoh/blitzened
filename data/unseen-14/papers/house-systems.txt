@@ -1,0 +1,26 @@
+HOUSE SYSTEMS: boiler, fuse board, water
+(typed up by D. Hale some time ago. Keep with the other papers.)
+
+BOILER
+Boiler is in the kitchen cupboard, left of the sink. Lift the door, it sticks.
+Heating switch is at the back of the boiler, bottom right. Must be set to ON.
+Thermostat in the hall is set to 19. Leave it there.
+Programme: 06:30-08:30 and 16:00-22:00 every day.
+Pressure gauge is on the front. When cold it should read between 1 and 1.5 bar.
+If the pressure gauge reads below 1 bar, use the filling loop under the boiler. Open the two taps, watch the gauge rise to 1.5, close the taps.
+If the boiler shows a fault code, press the reset button on the front panel once.
+Last service 04/09/2028 by Pat Rourke, Gas Safe. Certificate is in the bureau drawer.
+
+FUSE BOARD (consumer unit)
+In the cupboard under the stairs. Catch is at the top.
+Big switch on the left is the RCD.
+If a whole circuit has gone dead, the RCD (large switch on the left) has tripped: push it back to ON.
+If it trips again, unplug everything on that circuit and ring Ferris Electrical on 555-0155. Gary Ferris does our work.
+Spare bulbs: kitchen drawer by the sink.
+
+MAINS WATER STOPCOCK
+Metal box by the shared driveway gate, low down, with a lift-off lid.
+The box key is the square-headed key on the hook inside the cupboard under the stairs. Take it with you.
+Turn it clockwise until it stops. That shuts the whole house off.
+Kitchen sink stopcock under the sink is for single-tap work only. It does not stop the whole house.
+[in pen, later] Turn back anticlockwise to get water again.

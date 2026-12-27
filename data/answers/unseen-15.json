@@ -1,0 +1,182 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a couple who run a small bakery stall from home, with a baby, a lurcher and a grandfather who visits for his dialysis lifts",
+  "editedBeforeUse": [
+    "In house-sheet.md, the gate code was with the neighbour next door, so it could be had by knocking and was no gap. The paper no longer says where he lives.",
+    "In house-sheet.md, a line was added to say who bakes the loaves and where they are, or the delivery on day 2 could not be done.",
+    "In house-sheet.md, the login for the bank app was not given, so the flour could not be paid for on day 8.",
+    "In hollin-vets.eml, the prescription had no day. Now Tuesday 17 April, the day in the key.",
+    "In eastgate-market.eml, the stall fee had no day. Now Friday 20 April, the day in the key."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 4,
+      "paper": "house-sheet.md",
+      "proofSpan": "Gate code: ask Mr Lindqvist, he has it.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 6,
+      "paper": "eastside-pass.txt",
+      "proofSpan": "Pass valid until: 11/04/2029",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "house-sheet.md",
+      "proofSpan": "Repeat reference is on the card in Ruth's purse.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "brightwater-bill.txt",
+      "proofSpan": "A six-digit code is texted to the mobile number on the account before any payment.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "house-sheet.md",
+      "proofSpan": "Stallholder ref is on my lanyard.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Front door key is in the key safe by the back gate, code 2684."
+    },
+    {
+      "paper": "greenvale-boiler.txt",
+      "proofSpan": "Set the hall thermostat to 19."
+    },
+    {
+      "paper": "greenvale-boiler.txt",
+      "proofSpan": "Pressure gauge target is 1.2 bar; top up from the red filling loop under the boiler."
+    },
+    {
+      "paper": "greenvale-boiler.txt",
+      "proofSpan": "Boiler manual is in the same cupboard."
+    },
+    {
+      "paper": "ferris-orders.csv",
+      "proofSpan": "Tuesday,Ferris Café,14 Mill Row,Dawn,555-0148,40,6:30 am"
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Van keys are on the hook by the back door."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Café deliveries are Tuesday and Friday."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Consumer unit is in the hall cupboard."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "If the main switch or an RCD is down, push it back up; press the RCD test button once a month."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Supplier emergency line is 555-0190."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Blue box is in the cupboard above the fridge. That's Nell's worming stuff."
+    },
+    {
+      "paper": "hollin-vets.eml",
+      "proofSpan": "Vetwormer: one tablet per 10 kg."
+    },
+    {
+      "paper": "hollin-vets.eml",
+      "proofSpan": "Nell weighs 24 kg, so give 2 tablets."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Router is on the shelf in the study. Wi-Fi name and password are on the sticker underneath it."
+    },
+    {
+      "paper": "lanview-bill.txt",
+      "proofSpan": "Account number: 40-882731"
+    },
+    {
+      "paper": "hallam-HM-2291.txt",
+      "proofSpan": "Hallam Mill order line is 555-0177."
+    },
+    {
+      "paper": "hallam-HM-2291.txt",
+      "proofSpan": "Standard order: 12 x 25 kg strong white and 4 x 25 kg wholemeal."
+    },
+    {
+      "paper": "hallam-HM-2291.txt",
+      "proofSpan": "Order must be in before noon on Friday for Monday delivery."
+    },
+    {
+      "paper": "hallam-HM-2291.txt",
+      "proofSpan": "Pay to sort code 20-45-17, account 60182934, reference HM-2291."
+    },
+    {
+      "paper": "hallam-HM-2291.txt",
+      "proofSpan": "Amount due: £412.60, due 16 April."
+    },
+    {
+      "paper": "eastgate-market.eml",
+      "proofSpan": "The market runs 8 am to 2 pm."
+    },
+    {
+      "paper": "eastgate-market.eml",
+      "proofSpan": "Your pitch for Saturday 14 April is B14, next to the fruit stall."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Gazebo and table are in the shed."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Main stopcock is under the kitchen sink, a lever tap. Turn it a quarter turn clockwise to shut off."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "Water company emergency line is 555-0166."
+    },
+    {
+      "paper": "bin-calendar.csv",
+      "proofSpan": "16/04/2029,Monday,yes,no,Sunday 15 April night"
+    },
+    {
+      "paper": "riverside-clinic.eml",
+      "proofSpan": "Appointment: Tuesday 17 April 2029, 9:40 am"
+    },
+    {
+      "paper": "riverside-clinic.eml",
+      "proofSpan": "Please check in 15 minutes before your appointment time."
+    },
+    {
+      "paper": "riverside-clinic.eml",
+      "proofSpan": "Please bring the red book from the changing bag."
+    },
+    {
+      "paper": "oduya-loan.txt",
+      "proofSpan": "Contact: 555-0129"
+    },
+    {
+      "paper": "oduya-loan.txt",
+      "proofSpan": "Form needs a signature from the yard manager on return."
+    },
+    {
+      "paper": "house-sheet.md",
+      "proofSpan": "The bank app is on the study laptop, and its login is taped inside the lid."
+    }
+  ],
+  "notOwned": [
+    "landline",
+    "ladder"
+  ]
+}
