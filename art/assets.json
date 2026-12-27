@@ -1,0 +1,35 @@
+{
+ "source": "https://polyhaven.com, licence CC0",
+ "size": "1k",
+ "models": [
+  "painted_wooden_nightstand",
+  "dining_chair_02",
+  "modern_arm_chair_01",
+  "wicker_basket_01",
+  "potted_plant_04",
+  "vintage_suitcase",
+  "cardboard_box_01",
+  "ornate_mirror_01",
+  "painted_wooden_cabinet",
+  "wooden_bucket_01",
+  "book_encyclopedia_set_01",
+  "vintage_electric_kettle",
+  "rubber_boots",
+  "side_table_01",
+  "brass_pot_01",
+  "wooden_stool_01",
+  "tea_set_01"
+ ],
+ "textures": [
+  "white_plaster_rough_01",
+  "white_rough_plaster",
+  "oak_wood_planks",
+  "oak_veneer_01",
+  "rough_linen",
+  "square_tiled_wall",
+  "plastered_wall_04",
+  "wool_boucle",
+  "roof_planks",
+  "interior_tiles"
+ ]
+}
