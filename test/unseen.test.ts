@@ -7,7 +7,7 @@ import { markUnseen, type UnseenMark } from '../scripts/unseen'
 
 const names = readdirSync(join(import.meta.dirname, '..', 'data')).filter((n) => n.startsWith('unseen-'))
 
-describe.each(names)('%s, written by another company’s model', (name) => {
+describe.each(names)('%s, written by a model from a short brief', (name) => {
   const { house, papers, key } = readHouse(name)
 
   it('has every line of the answer key word for word', () => {

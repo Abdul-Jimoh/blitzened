@@ -1,9 +1,10 @@
 /**
- * Asks a model from another company to write a house for testing, with its answer key. Runs on the keeper.
+ * Asks a model to write a house for testing, with its answer key. Another company's model runs on the keeper, Claude on the builder's computer.
  * The brief below says what a drill is, and nothing about how the stand-in is prompted or how its plans are checked.
  * Usage: node write-house.mjs <model> <start date> <first gap day, or "none"> <a few words about the home>
  */
 import { GatewayModel } from '../src/model/gateway'
+import { PlanModel } from './plan-model'
 
 const [model = '', startDate = '', firstGap = '', about = ''] = process.argv.slice(2)
 const text = { type: 'string' }
@@ -58,5 +59,37 @@ Rules:
 - In "solvable", give at least eight lines that let the ordinary jobs be done.
 Before you answer, go through every job day by day as the newcomer and make sure that only the gaps stop you.`
 
-const reply = await new GatewayModel(undefined, model, 280_000).ask({ key: 'house', system: 'You write realistic test material and follow the brief exactly.', user: brief, schema: { name: 'house', schema }, maxTokens: 30_000 })
+const SYSTEM = 'You write realistic test material and follow the brief exactly.'
+
+/** A smaller model loses its way when it has to think up the days and write the papers at once, so it lists the days first. */
+const outline = {
+  name: 'outline',
+  schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['jobs'],
+    properties: {
+      jobs: {
+        type: 'array',
+        items: { type: 'object', additionalProperties: false, required: ['day', 'job', 'facts', 'gap'], properties: { day: { type: 'integer' }, job: text, facts: text, gap: { type: 'string', enum: ['none', 'missing', 'expired', 'owner_phone'] } } },
+      },
+    },
+  },
+}
+
+async function throughClaude(): Promise<{ text: string; usd: number }> {
+  const writer = new PlanModel(undefined, model)
+  const list = await writer.ask({ key: 'outline', system: SYSTEM, schema: outline, maxTokens: 30_000, user: `${brief}
+
+Don't write the papers yet. First list the jobs of the 12 days, 14 to 20 of them, and nothing else. For each: the day; the job in a few words; the facts the papers will give for it (for a gap: what is missing, expired or sent to the phone, and why there is no way round it); and whether it is a gap.` })
+  const written = await writer.ask({ key: 'house', system: SYSTEM, schema: { name: 'house', schema }, maxTokens: 40_000, user: `${brief}
+
+These are the jobs you settled on. Write the papers from them and don't change the days, the facts or the gaps:
+${(JSON.parse(list.text) as { jobs: { day: number; job: string; facts: string; gap: string }[] }).jobs.map((j) => `- Day ${j.day}: ${j.job}. ${j.gap === 'none' ? 'Can be done.' : `GAP (${j.gap}).`} ${j.facts}`).join('\n')}` })
+  return written
+}
+
+// A bare Claude name goes through the builder's own plan, on the builder's computer.
+const reply = model.startsWith('claude-') ? await throughClaude()
+  : await new GatewayModel(undefined, model, 280_000).ask({ key: 'house', system: SYSTEM, user: brief, schema: { name: 'house', schema }, maxTokens: 30_000 })
 console.log(`HOUSE${JSON.stringify({ model, startDate, firstGap, about, usd: reply.usd, ...JSON.parse(reply.text) })}`)

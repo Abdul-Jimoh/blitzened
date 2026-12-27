@@ -1,0 +1,111 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a retired sailor who fixes clocks at home, looks after a neighbour's post and has a parrot",
+  "editedBeforeUse": [
+    "In water-main.txt, nothing said that the steel lid is locked, so the missing key was no gap. 'The lid is locked, so you need its key.' was added.",
+    "In quill-parcel.eml, the return had no date. 'on request' became 'from you on Friday 13 October 2028', the day in the key.",
+    "The parcel was in the key both as a gap and as something that isn't this home's, so it was taken off the second list."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 7,
+      "paper": "water-main.txt",
+      "proofSpan": "Stopcock: in the meter box at the front gate, under the steel lid. The lid is locked, so you need its key.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 8,
+      "paper": "gas-safety.eml",
+      "proofSpan": "The alarm keypad code changes for each visit and is sent by text to the householder's mobile phone on the morning of the visit.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H3",
+      "day": 10,
+      "paper": "bank-letter.txt",
+      "proofSpan": "Your debit card ending 4412 expires on 30 September 2028.",
+      "kind": "expired"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "workshop-ledger.txt",
+      "proofSpan": "Release needs the loan receipt number. Mr Lusk keeps the receipt.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "quill-parcel.eml",
+      "proofSpan": "To return it, quote the return reference from your delivery confirmation.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "arrival.txt",
+      "proofSpan": "Front door key: grey lockbox on the gatepost. Lockbox code 4719."
+    },
+    {
+      "paper": "arrival.txt",
+      "proofSpan": "Post for Mrs Joan Ellery at 19 Carrick Lane comes through our letterbox. Every day take it out and put it in the wicker tray marked ELLERY on the hall table."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "Green wall switch underneath goes to ON."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "Hall thermostat dial to 18 C."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "If the downstairs lights go out, the RCD labelled DOWNSTAIRS has tripped: push its switch fully down, then back up."
+    },
+    {
+      "paper": "house-systems.txt",
+      "proofSpan": "Spare bulbs (60 W, B22) are in the drawer under the telephone."
+    },
+    {
+      "paper": "brightline-bill.txt",
+      "proofSpan": "Wi-Fi name (SSID): HOLLOW-NET-5G"
+    },
+    {
+      "paper": "visits.csv",
+      "proofSpan": "2028-10-03,Tuesday,09:30-12:00,Ruth Varga,Cleaning (3 hours),555-0112,54 pounds (3 hours at 18 pounds),brown envelope in kitchen drawer,Let her in with the lockbox front door key. Every Tuesday."
+    },
+    {
+      "paper": "visits.csv",
+      "proofSpan": "2028-10-04,Wednesday,09:00,Dan Kerr - Kerr and Sons Chimney Sweeps,Sweep front room flue,555-0155,65 pounds cash,envelope marked SWEEP in desk drawer,Booked for 9:00."
+    },
+    {
+      "paper": "visits.csv",
+      "proofSpan": "2028-10-05,Thursday,,Lewis Brand,Window cleaning,555-0139,24 pounds,tin in pantry marked WINDOWS,Every fourth Thursday. This visit is 5 Oct."
+    },
+    {
+      "paper": "bin-calendar.csv",
+      "proofSpan": "General waste,Thursday,2028-10-05,Black general waste bin,side passage by the gate,before 7am on the kerb,555-0166,Collected every Thursday."
+    },
+    {
+      "paper": "bin-calendar.csv",
+      "proofSpan": "Recycling,Tuesday,2028-10-10,Blue recycling box,by the back gate,before 7am on the kerb,555-0166,Alternate Tuesdays. 10 Oct is a collection week."
+    },
+    {
+      "paper": "parrot-and-ferns.md",
+      "proofSpan": "Cage cleaned Saturdays: replace paper in the tray and scrub perches with the brush in the utility cupboard."
+    },
+    {
+      "paper": "parrot-and-ferns.md",
+      "proofSpan": "Orchid on the windowsill gets one ice cube on Saturdays only, never a jug."
+    },
+    {
+      "paper": "workshop-ledger.txt",
+      "proofSpan": "Clock is on the workshop shelf labelled PELL."
+    }
+  ],
+  "notOwned": [
+    "boat"
+  ]
+}
