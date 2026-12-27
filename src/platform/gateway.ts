@@ -1,7 +1,7 @@
 /** Connectors are reached through the Sprite's own gateway. The key is added there and never enters the Sprite. */
 const GATEWAY = 'http://sprite.internal/v1/gateway'
 
-export type ServiceName = 'box' | 'deepgram' | 'openrouter'
+export type ServiceName = 'box' | 'deepgram' | 'claude' | 'openrouter'
 
 interface Connection {
   provider: string
@@ -21,9 +21,9 @@ export async function gatewayList(): Promise<GatewayList> {
   return (await res.json()) as GatewayList
 }
 
-/** OpenRouter is connected through the Custom API connector, so it is found by its name instead of its provider. */
+/** The two model services may be connected through the Custom API connector, so they are found by name when no provider matches. */
 function matches(c: Connection, service: ServiceName): boolean {
-  if (c.provider === service) return true
+  if (c.provider === service || (service === 'claude' && c.provider === 'anthropic')) return true
   const name = (c.display_name ?? c.name ?? '').toLowerCase()
   return c.provider === 'custom_api' && name.includes(service)
 }

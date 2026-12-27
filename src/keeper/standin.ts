@@ -1,4 +1,5 @@
 import type { DrillResult } from '../core/types'
+import type { Spent } from '../model/live'
 import type { Recording } from '../model/recorded'
 import type { Call } from './calls'
 import type { DrillLine, DrillRequest } from '../standin/server'
@@ -20,7 +21,14 @@ export async function waitUntilHealthy({ url, healthTimeoutMs = 60_000 }: Standi
   }
 }
 
-export interface DrillReply { result: DrillResult; recording?: Recording; calls?: Call[] }
+export interface DrillReply { result: DrillResult; spent: Spent; recording?: Recording; calls?: Call[] }
+
+/** The drill failed, but the stand-in could still say what it had spent. */
+export class DrillFailed extends Error {
+  constructor(message: string, readonly spent: Spent) {
+    super(`the drill failed on the stand-in: ${message}`)
+  }
+}
 
 function stopped(cause?: unknown): never {
   throw new Error('the stand-in stopped before the drill was finished', { cause })
@@ -35,8 +43,8 @@ export async function drillOn({ url }: StandinDoor, request: DrillRequest, onLin
     if (!text.trim()) return
     const line = JSON.parse(text) as DrillLine
     onLine(line)
-    if (line.type === 'error') throw new Error(`the drill failed on the stand-in: ${line.message}`)
-    if (line.type === 'result') replies.push({ result: line.result, ...(line.recording ? { recording: line.recording } : {}), ...(line.calls ? { calls: line.calls } : {}) })
+    if (line.type === 'error') throw new DrillFailed(line.message, line.spent)
+    if (line.type === 'result') replies.push({ result: line.result, spent: line.spent, ...(line.recording ? { recording: line.recording } : {}), ...(line.calls ? { calls: line.calls } : {}) })
   }
   let rest = ''
   try {
@@ -47,7 +55,7 @@ export async function drillOn({ url }: StandinDoor, request: DrillRequest, onLin
       lines.forEach(read)
     }
   } catch (e) {
-    if ((e as Error).message.startsWith('the drill failed')) throw e
+    if (e instanceof DrillFailed) throw e
     stopped(e)
   }
   const reply = replies[0]

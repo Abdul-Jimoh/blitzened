@@ -1,5 +1,5 @@
 import { serviceUrl, viaGateway } from '../platform/gateway'
-import type { Model, ModelReply, ModelRequest } from './model'
+import { type Model, ModelError, type ModelReply, type ModelRequest } from './model'
 
 export const HAIKU = 'anthropic/claude-haiku-5.5'
 
@@ -32,7 +32,7 @@ interface Completion {
   usage?: { prompt_tokens: number; completion_tokens: number; cost?: number; prompt_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number } }
 }
 
-/** OpenRouter through the Sprite's connector. The key is added outside the Sprite, so none is sent from here. */
+/** OpenRouter through the Sprite's connector: the live product's backup. The key is added outside the Sprite, so none is sent from here. */
 export class GatewayModel implements Model {
   constructor(private readonly onStatus: (status: number) => void = () => {}, private readonly model: string = HAIKU, private readonly timeoutMs?: number) {}
 
@@ -41,11 +41,13 @@ export class GatewayModel implements Model {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(requestBody(request, this.model)),
-    }, { safeToRepeat: true, ...(this.timeoutMs ? { timeoutMs: this.timeoutMs } : {}) })
+    }, { waits: [], ...(this.timeoutMs ? { timeoutMs: this.timeoutMs } : {}) }).catch((e: Error) => {
+      throw new ModelError(`model call ${request.key}: ${e.name}`)
+    })
     this.onStatus(res.status)
-    if (!res.ok) throw new Error(`model call ${request.key}: ${res.status} ${(await res.text()).slice(0, 300)}`)
+    if (!res.ok) throw new ModelError(`model call ${request.key}: ${res.status} ${(await res.text()).slice(0, 300)}`, res.status)
     const body = (await res.json()) as Completion
-    if (body.usage?.cost === undefined) throw new Error(`model call ${request.key}: the reply has no cost`)
+    if (body.usage?.cost === undefined) throw new ModelError(`model call ${request.key}: the reply has no cost`)
     return {
       text: body.choices?.[0]?.message?.content ?? '',
       inputTokens: body.usage.prompt_tokens,

@@ -60,7 +60,7 @@ export async function scoreRun(run: Run, name: string): Promise<RunScore> {
     connectors: {
       boxReads: good.filter((c) => c.provider === 'box' && c.method === 'GET').length,
       boxUploads: good.filter((c) => c.provider === 'box' && c.path.startsWith('/upload/')).length,
-      modelCalls: good.filter((c) => c.provider === 'openrouter').length,
+      modelCalls: good.filter((c) => c.provider === 'claude' || c.provider === 'openrouter').length,
       failed: run.calls.length - good.length,
     },
   }

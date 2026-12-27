@@ -81,7 +81,7 @@ async function setUp(model: () => Model = () => new RecordedModel(recording, { r
   const logs: string[] = []
   const calls: Call[] = []
   const fake = await fakeBox(events)
-  const server = standinServer(model, (line) => logs.push(line))
+  const server = standinServer(() => ({ model: model(), spent: () => ({ usd: 0.01, backupUsd: 0 }) }), (line) => logs.push(line))
   server.on('request', (req) => events.push(`stand-in ${req.method} ${req.url}`))
   const standin = { url: await listen(server), restore: async () => void events.push('wipe') }
   const box = new Box(fake.base, (c) => calls.push(c), { waits: [0] })
@@ -189,6 +189,10 @@ describe('from Box to the stand-in and back', () => {
   it('refuses anything that is not a drill', async () => {
     const { standin } = await setUp()
     expect((await fetch(`${standin.url}/drill`, { method: 'POST', body: '{"papers":"all"}' })).status).toBe(400)
+    // Without a limit on what it may cost, or with one that is far too high, it isn't a drill either.
+    for (const limits of [undefined, { usd: 5, backupUsd: 0 }, { usd: -1, backupUsd: 0 }]) {
+      expect((await fetch(`${standin.url}/drill`, { method: 'POST', body: JSON.stringify({ papers, ...house, limits }) })).status).toBe(400)
+    }
     expect((await fetch(`${standin.url}/papers`)).status).toBe(404)
   })
 })
