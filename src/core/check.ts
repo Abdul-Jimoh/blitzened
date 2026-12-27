@@ -67,6 +67,8 @@ const NOT_A_PHONE = /\b(?:account|club|plan|policy|permit|member(?:ship)?|custom
 const UNWRITTEN = /\b(?:told me (?:on|over|by) the phone|told me in person|in my head|only i know|don't guess|ask me)\b/i
 const HOLDS = (name: string) => new RegExp(`\\b${name}\\s+(?:has|keeps|knows|holds|looks after)\\b`, 'i')
 const PLACE = /\b(?:street|road|lane|row|avenue|close|drive|square|court|way|terrace|crescent|hill|next door|address|opposite|across|corner|flat|apartment|upstairs|downstairs|floor|cellar|basement|attic|loft|shed|garage|yard|garden|gate|porch|hall|cupboard|kitchen|number \d+)\b/i
+/** Parts of a home and its land. Going to one of these needs no address, whatever the papers say. */
+const AT_HOME = /\b(?:pitch|pitches|field|meadow|paddock|stables?|barn|greenhouse|conservatory|outhouse|workshop|studio|annexe|allotment|orchard|pond|patio|terrace|driveway|(?:front|back|side) door|doorstep|landing|hallway|pantry|larder|utility room|\w*room|study|nursery|coop|hutch|kennel|hives?)\b/i
 const NAMED_PLACE = /\b[A-Z][\w'&]+ (?:[A-Z][\w'&]+ )?(?:Library|School|Surgery|Hall|Pool|Centre|Center|Dental|Clinic|Station|Park|Church|Depot|Vets?|Pharmacy|Hospital|Post Office|Kennels|Cattery|Nursery|Garage|Market|Museum|Club)\b/
 const MONEY = /(?:[£$€]\s?\d)|\b\d+[.,]\d{2}\b(?![./-]\d)|\b\d+(?:[.,]\d{2})?\s?(?:pounds|dollars|euros|gbp|usd|eur)\b/i
 const PAY_ROUTE = /\b(?:cash|card|direct debit|bank transfer|cheque|check|online|sort code)\b/i
@@ -258,7 +260,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   if (step.action === 'book' && numbers.length === 0 && phoneNumbers(section).length === 0 && !/\w\.\w{2,}\/\w/.test(section)) {
     return stuck('missing', 'a way to book', paper.name, linesOf(paper, step.source.quote))
   }
-  if (step.action === 'visit' && !PLACE.test(section) && !NAMED_PLACE.test(section) && !has(/address|where|place|location/i)) {
+  if (step.action === 'visit' && !PLACE.test(section) && !NAMED_PLACE.test(section) && !AT_HOME.test(step.text) && !has(/address|where|place|location/i)) {
     return stuck('missing', 'the address', paper.name, linesOf(paper, step.source.quote))
   }
   return null

@@ -250,6 +250,13 @@ describe('plans', () => {
     expect(checkPlan(p, [step('call', 'Call Dele on 555-0123', q('game.md', 'If in doubt, call him on 555-0123.'))], [game], DAY4).ok).toBe(true)
     expect(checkPlan(p, [step('book', 'Phone the hall on 555-0131', q('game.md', 'To book, phone the hall on 555-0131'))], [game], DAY4).stuck?.what).toBe('the club number')
   })
+  it('needs no address for a place on the home’s own land', () => {
+    const bookings: Paper = { name: 'bookings.csv', text: 'Pitch,Guests,Arrive\n2,Bell (Martin & Ruth),2028-05-19' }
+    const p: Problem = { ...problem, thing: 'Bell', proof: q('bookings.csv', '2,Bell (Martin & Ruth),2028-05-19') }
+    const plan = (text: string) => checkPlan(p, [step('visit', text, q('bookings.csv', '2,Bell (Martin & Ruth),2028-05-19'))], [bookings], DAY4)
+    expect(plan('Go to Pitch 2 and welcome Martin and Ruth Bell.').ok).toBe(true)
+    expect(plan('Go to the Bell family and welcome them.').stuck?.what).toBe('the address')
+  })
   it('needs a phone number to call, an address to visit and an amount to pay', () => {
     const vague: Paper = { name: 'v.md', text: 'Ring the plumber if it leaks. Collect the parcel from the depot. Pay the window cleaner.' }
     const p: Problem = { ...problem, thing: 'parcel', proof: q('v.md', 'Collect the parcel from the depot.') }
