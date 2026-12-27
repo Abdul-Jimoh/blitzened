@@ -24,7 +24,7 @@ interface Completion {
 
 /** OpenRouter through the Sprite's connector. The key is added outside the Sprite, so none is sent from here. */
 export class GatewayModel implements Model {
-  constructor(private readonly model: string = HAIKU) {}
+  constructor(private readonly onStatus: (status: number) => void = () => {}, private readonly model: string = HAIKU) {}
 
   async ask(request: ModelRequest): Promise<ModelReply> {
     const res = await viaGateway(`${await serviceUrl('openrouter')}/v1/chat/completions`, {
@@ -32,6 +32,7 @@ export class GatewayModel implements Model {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(requestBody(request, this.model)),
     }, { safeToRepeat: true })
+    this.onStatus(res.status)
     if (!res.ok) throw new Error(`model call ${request.key}: ${res.status} ${(await res.text()).slice(0, 300)}`)
     const body = (await res.json()) as Completion
     if (body.usage?.cost === undefined) throw new Error(`model call ${request.key}: the reply has no cost`)

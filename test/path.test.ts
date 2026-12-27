@@ -7,7 +7,7 @@ import type { Paper } from '../src/core/types'
 import type { House } from '../src/drill/problems'
 import { Box } from '../src/keeper/box'
 import type { Call } from '../src/keeper/calls'
-import { drill, seed } from '../src/keeper/commands'
+import { drill, papersFrom, seed } from '../src/keeper/commands'
 import type { Model } from '../src/model/model'
 import { RecordedModel, type Recording } from '../src/model/recorded'
 import { standinServer } from '../src/standin/server'
@@ -94,8 +94,26 @@ describe('from Box to the stand-in and back', () => {
   it('wipes the stand-in before any paper is read or sent', async () => {
     const { events, box, standin } = await setUp()
     await drill(box, standin, () => {})
-    expect(events[0]).toBe('wipe')
+    expect(events.slice(0, 2)).toEqual(['stand-in GET /health', 'wipe'])
     expect(events.indexOf('stand-in POST /drill')).toBeGreaterThan(events.findIndex((e) => e.includes('/content')))
+  })
+
+  it('wakes a sleeping stand-in before the wipe, which a sleeping Sprite refuses', async () => {
+    const { box, standin, server } = await setUp()
+    let awake = false
+    server.on('request', () => (awake = true))
+    const restore = async () => {
+      if (!awake) throw new Error('Sprite not running.')
+    }
+    await expect(drill(box, { ...standin, restore }, () => {})).resolves.toMatchObject({ result: { daysCoped: 3 } })
+  })
+
+  it('keeps a second house apart from the first', async () => {
+    const { box, standin } = await setUp()
+    await seed(box, house, papers.slice(0, 2), () => {}, 'Another house')
+    expect((await papersFrom(box, 'Another house')).papers).toHaveLength(2)
+    expect((await papersFrom(box)).papers).toHaveLength(papers.length)
+    await expect(drill(box, { ...standin, url: 'http://127.0.0.1:1', healthTimeoutMs: 0 }, () => {}, { root: 'Another house' })).rejects.toThrow('did not answer')
   })
 
   it('files a report in Box that names day 4', async () => {

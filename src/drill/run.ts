@@ -6,6 +6,7 @@ import type { Model } from '../model/model'
 import { noCost } from './ask'
 import { findProblems, type House } from './problems'
 import { planSteps } from './steps'
+import { promptVersion } from './version'
 
 const AT_ONCE = 4
 
@@ -51,6 +52,7 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
   })
 
   return {
+    promptVersion: promptVersion(),
     startDate: house.startDate,
     days: house.days,
     problems,

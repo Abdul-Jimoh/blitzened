@@ -9,7 +9,7 @@ const ACTIONS: StepAction[] = ['pay', 'call', 'visit', 'book', 'message', 'do']
 
 const text = { type: 'string' }
 const quote = { type: 'object', additionalProperties: false, required: ['paper', 'quote'], properties: { paper: text, quote: text } }
-const SCHEMA = {
+export const STEPS_SCHEMA = {
   name: 'steps',
   schema: {
     type: 'object',
@@ -37,7 +37,7 @@ const SCHEMA = {
   },
 }
 
-function prompt(house: House, problem: Problem, papers: Paper[]): string {
+export function stepsPrompt(house: House, problem: Problem, papers: Paper[]): string {
   const proof = problem.basic ? '' : `\nThe papers show it here, in ${problem.proof.paper}: "${problem.proof.quote}"`
   return `You are in charge of the home for these days:
 ${calendar(house)}
@@ -76,7 +76,7 @@ const isQuote = (q: unknown): boolean => typeof (q as RawStep['source'])?.paper 
 export async function planSteps(model: Model, house: House, problem: Problem, papers: Paper[], cost: Cost): Promise<Step[] | null> {
   if (papers.length === 0) return []
   let lastReadable: Step[] | null = null
-  const steps = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: prompt(house, problem, papers), schema: SCHEMA, maxTokens: 3_000 }, cost, (value) => {
+  const steps = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: stepsPrompt(house, problem, papers), schema: STEPS_SCHEMA, maxTokens: 3_000 }, cost, (value) => {
     const raw = (value as { steps?: RawStep[] }).steps
     if (!Array.isArray(raw)) throw new Error('there is no list of steps')
     const read = raw.map((s): Step => {

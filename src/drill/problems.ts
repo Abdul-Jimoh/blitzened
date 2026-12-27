@@ -34,7 +34,7 @@ export function calendar(house: House): string {
 }
 
 const text = { type: 'string' }
-const SCHEMA = {
+export const PROBLEMS_SCHEMA = {
   name: 'problems',
   schema: {
     type: 'object',
@@ -59,7 +59,7 @@ const SCHEMA = {
   },
 }
 
-function prompt(house: House, papers: Paper[]): string {
+export function problemsPrompt(house: House, papers: Paper[]): string {
   return `You are in charge of the home for these days:
 ${calendar(house)}
 
@@ -104,7 +104,7 @@ export async function findProblems(model: Model, house: House, papers: Paper[], 
   const found: Found = { problems: basics(house.days), dropped: [] }
   if (papers.length === 0) return found
   let lastReadable: RawProblem[] | null = null
-  const raw = await askTwice(model, { key: 'problems', system: WHO_YOU_ARE, user: prompt(house, papers), schema: SCHEMA, maxTokens: 6_000 }, cost, (value) => {
+  const raw = await askTwice(model, { key: 'problems', system: WHO_YOU_ARE, user: problemsPrompt(house, papers), schema: PROBLEMS_SCHEMA, maxTokens: 6_000 }, cost, (value) => {
     const list = (value as { problems?: RawProblem[] }).problems
     if (!Array.isArray(list)) throw new Error('there is no list of problems')
     for (const p of list) {

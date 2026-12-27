@@ -1,5 +1,6 @@
 import type { DrillResult } from '../core/types'
 import type { Recording } from '../model/recorded'
+import type { Call } from './calls'
 import type { DrillLine, DrillRequest } from '../standin/server'
 
 export interface StandinDoor {
@@ -14,12 +15,12 @@ export async function waitUntilHealthy({ url, healthTimeoutMs = 60_000 }: Standi
   for (;;) {
     const ok = await fetch(`${url}/health`, { signal: AbortSignal.timeout(5_000) }).then((r) => r.ok, () => false)
     if (ok) return
-    if (Date.now() > until) throw new Error('the stand-in did not come back after the wipe')
+    if (Date.now() > until) throw new Error('the stand-in did not answer')
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
 }
 
-export interface DrillReply { result: DrillResult; recording?: Recording }
+export interface DrillReply { result: DrillResult; recording?: Recording; calls?: Call[] }
 
 function stopped(cause?: unknown): never {
   throw new Error('the stand-in stopped before the drill was finished', { cause })
@@ -35,7 +36,7 @@ export async function drillOn({ url }: StandinDoor, request: DrillRequest, onLin
     const line = JSON.parse(text) as DrillLine
     onLine(line)
     if (line.type === 'error') throw new Error(`the drill failed on the stand-in: ${line.message}`)
-    if (line.type === 'result') replies.push({ result: line.result, ...(line.recording ? { recording: line.recording } : {}) })
+    if (line.type === 'result') replies.push({ result: line.result, ...(line.recording ? { recording: line.recording } : {}), ...(line.calls ? { calls: line.calls } : {}) })
   }
   let rest = ''
   try {

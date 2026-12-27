@@ -5,6 +5,7 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http'
 import type { DrillResult, Paper, Problem } from '../core/types'
 import { runDrill } from '../drill/run'
+import type { Call } from '../keeper/calls'
 import type { Model } from '../model/model'
 import { type Recording, RecordingModel } from '../model/recorded'
 
@@ -25,7 +26,7 @@ export interface DrillRequest {
 export type DrillLine =
   | { type: 'started' | 'waiting' }
   | { type: 'progress'; problem: string; day: number; ok: boolean }
-  | { type: 'result'; result: DrillResult; recording?: Recording }
+  | { type: 'result'; result: DrillResult; recording?: Recording; calls?: Call[] }
   | { type: 'error'; message: string }
 
 async function readJson(req: IncomingMessage): Promise<unknown> {
@@ -47,7 +48,7 @@ function readRequest(value: unknown): DrillRequest {
 }
 
 /** `log` gets counts and ids only, never the text of a paper. */
-export function standinServer(newModel: () => Model, log: (line: string) => void): Server {
+export function standinServer(newModel: (onStatus: (status: number) => void) => Model, log: (line: string) => void): Server {
   return createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}')
@@ -71,8 +72,9 @@ export function standinServer(newModel: () => Model, log: (line: string) => void
     // Without these a long model call looks like a dead connection and gets cut off.
     const heartbeat = setInterval(() => send({ type: 'waiting' }), HEARTBEAT_MS)
     log(`drill started: ${request.papers.length} papers, ${request.days} days`)
+    const calls: Call[] = []
     try {
-      const model = new RecordingModel(newModel())
+      const model = new RecordingModel(newModel((status) => calls.push({ time: new Date().toISOString(), provider: 'openrouter', method: 'POST', path: '/v1/chat/completions', status })))
       const result = await runDrill({
         house: { startDate: request.startDate, days: request.days },
         papers: request.papers,
@@ -82,7 +84,7 @@ export function standinServer(newModel: () => Model, log: (line: string) => void
         ...(request.only ? { only: request.only } : {}),
         onVerdict: (v) => send({ type: 'progress', problem: v.problemId, day: v.day, ok: v.ok }),
       })
-      send({ type: 'result', result, ...(request.record ? { recording: model.recording } : {}) })
+      send({ type: 'result', result, ...(request.record ? { recording: model.recording, calls } : {}) })
       log(`drill finished: ${result.problems.length} problems, ${result.daysCoped} days coped, ${result.cost.calls} calls`)
     } catch (e) {
       send({ type: 'error', message: (e as Error).message })

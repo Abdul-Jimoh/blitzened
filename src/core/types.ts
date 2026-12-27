@@ -65,6 +65,8 @@ export interface Cost {
 }
 
 export interface DrillResult {
+  /** Changes whenever the prompts, their schemas or the model do. */
+  promptVersion: string
   /** ISO date of day 1. */
   startDate: string
   days: number
