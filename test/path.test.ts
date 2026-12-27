@@ -15,7 +15,7 @@ import { standinServer } from '../src/standin/server'
 const data = join(import.meta.dirname, '..', 'data', 'sample-house')
 const house = JSON.parse(readFileSync(join(data, 'house.json'), 'utf8')) as House
 const papers: Paper[] = readdirSync(join(data, 'papers')).map((name) => ({ name, text: readFileSync(join(data, 'papers', name), 'utf8') }))
-const recording = JSON.parse(readFileSync(join(import.meta.dirname, 'recorded', 'sample-house.json'), 'utf8')) as Recording
+const recording = JSON.parse(readFileSync(join(import.meta.dirname, 'handwritten', 'sample-house.json'), 'utf8')) as Recording
 
 const open: Server[] = []
 afterEach(() => {

@@ -14,7 +14,7 @@ const papersDir = at('..', 'data', 'sample-house', 'papers')
 const papers: Paper[] = readdirSync(papersDir).map((name) => ({ name, text: readFileSync(join(papersDir, name), 'utf8') }))
 const house = json<House>('..', 'data', 'sample-house', 'house.json')
 const key = json<AnswerKey>('..', 'data', 'answers', 'sample-house.json')
-const recorded = (...names: string[]) => new RecordedModel(Object.assign({}, ...names.map((n) => json<Recording>('recorded', `${n}.json`))) as Recording)
+const recorded = (...names: string[]) => new RecordedModel(Object.assign({}, ...names.map((n) => json<Recording>('handwritten', `${n}.json`))) as Recording)
 
 const drill = (model: RecordedModel, more: object = {}) => runDrill({ house, papers, model, ...more })
 const verdict = (r: DrillResult, id: string) => r.verdicts.find((v) => v.problemId === id)
@@ -52,7 +52,7 @@ describe('a drill on the sample house', () => {
   })
 
   it('sends a mislabelled job back once, and never bends the check for it', async () => {
-    const base = json<Recording>('recorded', 'sample-house.json')
+    const base = json<Recording>('handwritten', 'sample-house.json')
     const good = base['problems']![0]!
     const bad = { ...good, text: good.text.replace('"thing": "Payment"', '"thing": "Winter bill"') }
     expect(bad.text).not.toBe(good.text)
@@ -64,7 +64,7 @@ describe('a drill on the sample house', () => {
 
   it('is stuck with no proof after two malformed replies', async () => {
     const bad = { text: '{"steps": 4}', inputTokens: 1, outputTokens: 1, usd: 0 }
-    const model = new RecordedModel({ ...json<Recording>('recorded', 'sample-house.json'), 'steps:d2-bins': [bad, bad] })
+    const model = new RecordedModel({ ...json<Recording>('handwritten', 'sample-house.json'), 'steps:d2-bins': [bad, bad] })
     expect(verdict(await drill(model), 'd2-bins')?.stuck?.kind).toBe('no_proof')
   })
 })
