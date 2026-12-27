@@ -200,11 +200,11 @@ const KEY_NEEDED = /\b(?:needs?|requires?|takes|without)\s+(?:[\w'-]+\s+){1,3}?k
 const NOT_A_LOCKS = /\b(?:wireless|wi-?fi|network|product|licen[cs]e|security|encryption) key\b/i
 const KEPT = /\b(?:hooks?|pegs?|drawer|box|safe|lockbox|pot|tin|jar|bowl|shelf|tray|rack|under|behind|beside|inside|hangs?|hanging|kept|lives|(?:is|are) (?:in|on|at|with)|in the|on the|from)\b/i
 
-/** A line saying that a lock needs its key, when no paper says where that key is. "Unlock it with its key" is no plan then. */
+/** A line saying that a lock needs its key, when no paper says where that key is or which door to knock on for it. "Unlock it with its key" is no plan then. */
 function keyNowhere(block: string, step: Step, index: number, paper: Paper, plan: Plan): string | null {
   for (const sentence of sentencesOf(block)) {
     const needed = sentence.match(KEY_NEEDED)
-    if (!needed || NOT_A_LOCKS.test(sentence) || KEPT.test(needed[1]!)) continue
+    if (!needed || NOT_A_LOCKS.test(sentence) || KEPT.test(needed[1]!) || PLACE.test(needed[1]!)) continue
     if (step.needs.some((n) => hasWord(n.what, 'key') && met(n, index, plan))) continue
     const lock = meaningfulWords(sentence).filter((w) => !/^(?:keys?|locked|needs?|requires?|takes|without|its|door|open)$/.test(w))
     const found = plan.papers.some((p) => p.text.split('\n').map(normalise).flatMap(sentencesOf).some((s) =>

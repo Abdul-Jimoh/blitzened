@@ -262,6 +262,10 @@ describe('plans', () => {
       expect(shut([{ ...water, text: `${water.text}\nThe key is in the blue tin.` }]).ok).toBe(true)
       expect(shut([{ ...water, text: water.text.replace('its key', 'the key from the kitchen drawer') }]).ok).toBe(true)
     })
+    it('is fine when somebody next door has it, but not when nobody knows where that person is', () => {
+      expect(shut([{ ...water, text: water.text.replace('so you need its key', 'and needs the key, which Mr Hanlon next door has') }]).ok).toBe(true)
+      expect(shut([{ ...water, text: water.text.replace('so you need its key', 'and needs the key, which Derek has') }]).ok).toBe(false)
+    })
     it('takes no notice of the key to a wireless network', () => {
       const wifi: Paper = { name: 'water.txt', text: 'The laptop needs the wireless key below.\nTurn the handle clockwise to close.' }
       expect(shut([wifi]).ok).toBe(true)
