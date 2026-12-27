@@ -10,6 +10,10 @@ const ACTIONS: StepAction[] = ['pay', 'call', 'visit', 'book', 'message', 'do']
 /** What can count as missing. A decision or a pair of hands isn't on the list, because the stand-in brings those along. */
 const KINDS = ['phone number', 'account or reference number', 'code or password', 'amount of money', 'dose or quantity', 'name', 'address', 'where something is kept', 'date or time']
 
+/** Three answers, not yes or no: asked whether a daily job was finished, the model said no because tomorrow's turn was still to come. */
+const OUTCOMES = ['done', "today's turn is done and later days have their own", 'stopped short']
+const STOPPED = OUTCOMES[2]
+
 const text = { type: 'string' }
 const quote = { type: 'object', additionalProperties: false, required: ['paper', 'quote'], properties: { paper: text, quote: text } }
 export const STEPS_SCHEMA = {
@@ -17,7 +21,7 @@ export const STEPS_SCHEMA = {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['steps', 'finished', 'stoppedBy'],
+    required: ['steps', 'outcome', 'stoppedBy'],
     properties: {
       steps: {
         type: 'array',
@@ -36,7 +40,7 @@ export const STEPS_SCHEMA = {
           },
         },
       },
-      finished: { type: 'boolean' },
+      outcome: { type: 'string', enum: OUTCOMES },
       stoppedBy: { type: 'object', additionalProperties: false, required: ['what', 'source'], properties: { what: text, source: quote } },
     },
   },
@@ -69,8 +73,8 @@ For each step:
 If the papers run out, still write the steps, up to and including the one you can't finish, and leave the missing value empty. Return no steps only if no paper says anything about this at all.
 
 Then say how it went:
-- finished: true if these steps get the job itself done today, as the papers ask. False if they stop short of it: a fact is missing, or all you could do is put it off, cancel it, or tell somebody that it can't be done. Assume that people turn up, that things work and that objects are where the papers say.
-- stoppedBy: only if finished is false. what: the fact that is missing or the thing that stops you, in a few words. source: the paper and the line that show it. Otherwise leave all of it empty.`
+- outcome: "done" if these steps get the job itself done today, as the papers ask. For a job that comes round again, today's turn is all that counts. "stopped short" if a fact is missing, or all you could do is put it off, cancel it, or tell somebody that it can't be done. Assume that people turn up, that things work and that objects are where the papers say.
+- stoppedBy: only if you stopped short. what: the fact that is missing or the thing that stops you, in a few words. source: the paper and the line that show it. Otherwise leave all of it empty.`
 }
 
 interface RawStep {
@@ -89,9 +93,9 @@ export async function planSteps(model: Model, house: House, problem: Problem, pa
   if (papers.length === 0) return { steps: [] }
   let lastReadable: Planned | null = null
   const planned = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: stepsPrompt(house, problem, papers), schema: STEPS_SCHEMA, maxTokens: MAX_TOKENS.steps }, cost, (value) => {
-    const { steps: raw, finished, stoppedBy } = value as { steps?: RawStep[]; finished?: boolean; stoppedBy?: StoppedBy }
+    const { steps: raw, outcome, stoppedBy } = value as { steps?: RawStep[]; outcome?: string; stoppedBy?: StoppedBy }
     if (!Array.isArray(raw)) throw new Error('there is no list of steps')
-    if (finished === false && (!stoppedBy?.what || !isQuote(stoppedBy.source))) throw new Error('finished is false, but stoppedBy does not say what stops you')
+    if (outcome === STOPPED && (!stoppedBy?.what || !isQuote(stoppedBy.source))) throw new Error('you stopped short, but stoppedBy does not say what stops you')
     const steps = raw.map((s): Step => {
       if (!ACTIONS.includes(s.action) || typeof s.text !== 'string' || !isQuote(s.source) || !Array.isArray(s.needs)) throw new Error('a step has a part missing')
       return {
@@ -104,7 +108,7 @@ export async function planSteps(model: Model, house: House, problem: Problem, pa
         }),
       }
     })
-    const read: Planned = { steps, ...(finished === false && stoppedBy ? { stoppedBy } : {}) }
+    const read: Planned = { steps, ...(outcome === STOPPED && stoppedBy ? { stoppedBy } : {}) }
     lastReadable = read
     const wrong = [...steps.flatMap((s) => [s.source, ...s.needs.map((n) => n.source)]), ...(read.stoppedBy ? [read.stoppedBy.source] : [])].filter((q) => !findQuote(papers, q))
     if (wrong.length > 0) throw new Error(`these are not in the named paper word for word: ${wrong.map((q) => `"${q.quote}" (${q.paper})`).join('; ')}`)

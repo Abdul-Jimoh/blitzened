@@ -121,6 +121,7 @@ describe('a code sent to the owner, however it is put', () => {
     'You will get a text message with a PIN.',
     "We'll text you a code to confirm it's you.",
     'An OTP is sent to the phone we have on file.',
+    "The confirmation can only be submitted after entering the one-time code sent to Mara's own phone, 555-0142.",
   ])('catches "%s"', (line) => expect(sendsCodeToOwner(line)).toBe(true))
   it.each([
     'The key safe code is 4471.',

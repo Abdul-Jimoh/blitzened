@@ -32,7 +32,7 @@ export function checkProblem(problem: Problem, papers: Paper[]): ProblemCheck {
 const SENDS = /\b(?:send|sends|sending|sent|text|texts|texted|sms|receive|get)\b/i
 const ONE_TIME_CODE = /\b(?:code|passcode|pin|otp|one-time password)\b/i
 const BY_PHONE = /\b(?:mobile|phone|cell(?:phone)?|handset|sms|text message|by text)\b|\btexts? (?:you|the account holder)\b/i
-const OWNERS = /\b(?:you|your|my|owner's|account holder(?:'s)?|registered|on file|on (?:the|this) account|we (?:have|hold))\b/i
+const OWNERS = /\b(?:you|your|my|owner's|\w+'s own|\w+'s registered|exclusively to|account holder(?:'s)?|registered|on file|on (?:the|this) account|we (?:have|hold))\b/i
 
 /** "We'll text a one-time passcode to the mobile number on your account", in any of its usual wordings. */
 export function sendsCodeToOwner(line: string): boolean {

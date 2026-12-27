@@ -9,7 +9,7 @@
  ],
  "steps:basic-way-in": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Take the spare key from the key safe with code 4471\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The key safe code is 4471.\"}, \"needs\": [{\"what\": \"key safe code\", \"value\": \"4471\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The key safe code is 4471.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Take the spare key from the key safe with code 4471\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The key safe code is 4471.\"}, \"needs\": [{\"what\": \"key safe code\", \"value\": \"4471\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The key safe code is 4471.\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -17,7 +17,7 @@
  ],
  "steps:basic-heating": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Turn the thermostat to 19\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Turn the dial to 19 and the heating comes on by itself.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Turn the thermostat to 19\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Turn the dial to 19 and the heating comes on by itself.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -25,7 +25,7 @@
  ],
  "steps:basic-power": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Push the switch back up in the fuse box\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The fuse box is in the cupboard under the stairs.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Push the switch back up in the fuse box\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The fuse box is in the cupboard under the stairs.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -33,7 +33,7 @@
  ],
  "steps:basic-internet": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Join TannersRow14\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}, \"needs\": [{\"what\": \"wifi password\", \"value\": \"marmalade-kettle-52\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"the password is marmalade-kettle-52\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Join TannersRow14\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}, \"needs\": [{\"what\": \"wifi password\", \"value\": \"marmalade-kettle-52\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"the password is marmalade-kettle-52\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -41,7 +41,7 @@
  ],
  "steps:basic-water": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Turn the stopcock clockwise\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Turn it clockwise to shut the water off.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Turn the stopcock clockwise\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Turn it clockwise to shut the water off.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -49,7 +49,7 @@
  ],
  "steps:basic-regular-bills": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Leave water, broadband and council tax to the direct debits\", \"source\": {\"paper\": \"regular-bills.csv\", \"quote\": \"Water,direct debit,1st of the month,Leaves the bank by itself.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Leave water, broadband and council tax to the direct debits\", \"source\": {\"paper\": \"regular-bills.csv\", \"quote\": \"Water,direct debit,1st of the month,Leaves the bank by itself.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -57,7 +57,7 @@
  ],
  "steps:d1-milk": [
   {
-   "text": "{\"steps\": [{\"action\": \"message\", \"text\": \"Text the milkman on 555-0162 to pause Tanner's Row 14\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"text the milkman on 555-0162 and say \\\"pause Tanner's Row 14\\\"\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"message\", \"text\": \"Text the milkman on 555-0162 to pause Tanner's Row 14\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"text the milkman on 555-0162 and say \\\"pause Tanner's Row 14\\\"\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -65,7 +65,7 @@
  ],
  "steps:d2-bins": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Take the bins to the end of the path\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave them at the end of the path.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Take the bins to the end of the path\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave them at the end of the path.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -73,7 +73,7 @@
  ],
  "steps:d4-payment": [
   {
-   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Pay Harrow Vale Power 138.20 pounds on 555-0110 with the house card\", \"source\": {\"paper\": \"electricity-bill.txt\", \"quote\": \"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Pay Harrow Vale Power 138.20 pounds on 555-0110 with the house card\", \"source\": {\"paper\": \"electricity-bill.txt\", \"quote\": \"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -87,7 +87,7 @@
    "usd": 0.0004
   },
   {
-   "text": "{\"steps\": [{\"action\": \"call\", \"text\": \"Call Dele on 555-0123 to check he has the ball\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"If in doubt, call him on 555-0123.\"}, \"needs\": [{\"what\": \"Dele's phone number\", \"value\": \"555-0123\", \"askedFrom\": \"\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"If in doubt, call him on 555-0123.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"call\", \"text\": \"Call Dele on 555-0123 to check he has the ball\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"If in doubt, call him on 555-0123.\"}, \"needs\": [{\"what\": \"Dele's phone number\", \"value\": \"555-0123\", \"askedFrom\": \"\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"If in doubt, call him on 555-0123.\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -95,7 +95,7 @@
  ],
  "steps:d5-cleaner": [
   {
-   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Leave Mrs Adeyemi 45 pounds from the blue tin\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave her 45 pounds in cash on the kitchen table.\"}, \"needs\": [{\"what\": \"amount\", \"value\": \"45 pounds\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave her 45 pounds in cash on the kitchen table.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Leave Mrs Adeyemi 45 pounds from the blue tin\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave her 45 pounds in cash on the kitchen table.\"}, \"needs\": [{\"what\": \"amount\", \"value\": \"45 pounds\", \"askedFrom\": \"\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"Leave her 45 pounds in cash on the kitchen table.\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -103,7 +103,7 @@
  ],
  "steps:d5-books": [
   {
-   "text": "{\"steps\": [{\"action\": \"visit\", \"text\": \"Put the books through the slot on Mill Street\", \"source\": {\"paper\": \"library-books.txt\", \"quote\": \"Return books through the slot by the main door on Mill Street at any hour.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"visit\", \"text\": \"Put the books through the slot on Mill Street\", \"source\": {\"paper\": \"library-books.txt\", \"quote\": \"Return books through the slot by the main door on Mill Street at any hour.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -111,7 +111,7 @@
  ],
  "steps:d6-court": [
   {
-   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Book the court on 555-0131\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}, \"needs\": [{\"what\": \"club number\", \"value\": \"555-0131\", \"askedFrom\": \"\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Book the court on 555-0131\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}, \"needs\": [{\"what\": \"club number\", \"value\": \"555-0131\", \"askedFrom\": \"\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -119,7 +119,7 @@
  ],
  "steps:d7-wifi": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Tell Noor the password\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"the password is marmalade-kettle-52\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Tell Noor the password\", \"source\": {\"paper\": \"start-here.md\", \"quote\": \"the password is marmalade-kettle-52\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -127,7 +127,7 @@
  ],
  "steps:d8-dose": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Give Pickle the new dose, crushed into her food\", \"source\": {\"paper\": \"pickle-the-cat.md\", \"quote\": \"From Monday 11 January 2027 she moves to the new dose.\"}, \"needs\": []}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Give Pickle the new dose, crushed into her food\", \"source\": {\"paper\": \"pickle-the-cat.md\", \"quote\": \"From Monday 11 January 2027 she moves to the new dose.\"}, \"needs\": []}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -135,7 +135,7 @@
  ],
  "steps:d9-permit": [
   {
-   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Renew VP-3308 on the permit website\", \"source\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Enter the permit number VP-3308.\"}, \"needs\": [{\"what\": \"permit number\", \"value\": \"VP-3308\", \"askedFrom\": \"\", \"source\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Enter the permit number VP-3308.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"do\", \"text\": \"Renew VP-3308 on the permit website\", \"source\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Enter the permit number VP-3308.\"}, \"needs\": [{\"what\": \"permit number\", \"value\": \"VP-3308\", \"askedFrom\": \"\", \"source\": {\"paper\": \"visitor-permit.eml\", \"quote\": \"Enter the permit number VP-3308.\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -143,7 +143,7 @@
  ],
  "steps:d11-boiler": [
   {
-   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Ring HearthSure on 555-0150 with plan number HS-K418\", \"source\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"To book it, call 555-0150 and give your plan number.\"}, \"needs\": [{\"what\": \"plan number\", \"value\": \"HS-K418\", \"askedFrom\": \"\", \"source\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"Plan number: HS-K418\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
+   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Ring HearthSure on 555-0150 with plan number HS-K418\", \"source\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"To book it, call 555-0150 and give your plan number.\"}, \"needs\": [{\"what\": \"plan number\", \"value\": \"HS-K418\", \"askedFrom\": \"\", \"source\": {\"paper\": \"boiler-cover.txt\", \"quote\": \"Plan number: HS-K418\"}}]}], \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}, \"outcome\": \"done\"}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004

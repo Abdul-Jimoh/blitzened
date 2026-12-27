@@ -93,6 +93,20 @@ describe('a job that looks stuck', () => {
   })
 })
 
+describe('what the stand-in says about its own plan', () => {
+  const base = json<Recording>('handwritten', 'sample-house.json')
+  const bins = JSON.parse(base['steps:d2-bins']![0]!.text)
+  const says = (outcome: string) => ({ text: JSON.stringify({ ...bins, outcome, stoppedBy: { what: 'which gate', source: { paper: 'start-here.md', quote: 'Bins go out on Tuesday night, after 7.' } } }), inputTokens: 1, outputTokens: 1, usd: 0 })
+  const run = async (outcome: string) => verdict(await drill(new RecordedModel({ ...base, 'steps:d2-bins': [says(outcome)] }, { repeat: true })), 'd2-bins')
+
+  it('counts when it stops short', async () => {
+    expect((await run('stopped short'))?.stuck?.what).toBe('which gate')
+  })
+  it("does not count when a repeating job only has more turns to come", async () => {
+    expect((await run("today's turn is done and later days have their own"))?.ok).toBe(true)
+  })
+})
+
 describe('the day of a job', () => {
   const base = json<Recording>('handwritten', 'sample-house.json')
   const listing = (change: (jobs: Record<string, any>[]) => void) => {
