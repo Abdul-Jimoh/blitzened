@@ -11,3 +11,4 @@ docs/
 !README.md
 !AGENTS.md
 !data/sample-house/papers/*.md
+!data/second-house/papers/*.md

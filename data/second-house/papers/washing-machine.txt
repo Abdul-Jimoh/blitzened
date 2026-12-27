@@ -1,0 +1,10 @@
+FENWICK 700 WASHING MACHINE
+Short instructions
+
+1. Put the washing in and close the door until it clicks.
+2. Powder goes in the left-hand drawer, one scoop.
+3. Turn the dial to 40 and press START.
+
+If the door won't open at the end, wait two minutes. It unlocks by itself.
+
+(pencil) Works fine. No need to touch it unless you run out of socks.

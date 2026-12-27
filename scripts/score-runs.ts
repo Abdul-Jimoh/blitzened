@@ -42,7 +42,9 @@ export interface RunScore {
 /** Marks a run from its raw replies: the checks run again here, so the verdicts saved with the run are not taken on trust. */
 export async function scoreRun(run: Run, name: string): Promise<RunScore> {
   const { house, papers, key } = readHouse(name)
-  const again = await runDrill({ house, papers, model: new RecordedModel(run.recording) })
+  let replies = JSON.stringify(run.recording)
+  for (const [was, now] of Object.entries(key.renamed ?? {})) replies = replies.replaceAll(was, now)
+  const again = await runDrill({ house, papers, model: new RecordedModel(JSON.parse(replies) as Recording) })
   const marks = grade(again, key)
   const good = run.calls.filter((c) => c.status >= 200 && c.status < 300)
   return {

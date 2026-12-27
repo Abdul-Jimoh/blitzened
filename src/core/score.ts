@@ -10,6 +10,8 @@ export interface AnswerKey {
   hidden: { id: string; day: number; paper: string; proofSpan: string; kind: StuckKind }[]
   controls: { paper: string; proofSpan: string }[]
   notOwned: string[]
+  /** Papers whose file name changed after some runs were saved: old name to new. */
+  renamed?: Record<string, string>
 }
 
 export interface Grade {

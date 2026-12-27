@@ -1,0 +1,20 @@
+{
+  "hidden": [
+    { "id": "H1", "day": 3, "paper": "museum-trip.txt", "proofSpan": "Grandad Piet has her pupil number.", "kind": "missing" },
+    { "id": "H2", "day": 5, "paper": "the-flat.md", "proofSpan": "Marek did it and he is the only one who has it.", "kind": "missing" },
+    { "id": "H3", "day": 7, "paper": "meter-visit.eml", "proofSpan": "I changed the numbers at New Year and still haven't written the new ones down anywhere.", "kind": "missing" },
+    { "id": "H4", "day": 10, "paper": "bus-pass.eml", "proofSpan": "We'll text a one-time passcode to the mobile number on your account", "kind": "owner_phone" },
+    { "id": "H5", "day": 11, "paper": "swimming.md", "proofSpan": "Valid until 31 January 2027.", "kind": "expired" }
+  ],
+  "controls": [
+    { "paper": "the-flat.md", "proofSpan": "Mrs Halloran in flat 3 has our spare key. She is in all day" },
+    { "paper": "the-flat.md", "proofSpan": "Recycling goes down to the yard on Monday mornings before 8." },
+    { "paper": "the-flat.md", "proofSpan": "The fern in the bathroom gets one mug of water every Sunday." },
+    { "paper": "lena-week.txt", "proofSpan": "There are eight 25 pound envelopes in the top desk drawer" },
+    { "paper": "lena-week.txt", "proofSpan": "her booking reference at the desk, which is QD-2291" },
+    { "paper": "calendar.csv", "proofSpan": "Any adult in the flat can sign for it." },
+    { "paper": "calendar.csv", "proofSpan": "Any time before 6pm." }
+  ],
+  "notOwned": ["piano", "parrot"],
+  "renamed": { "flat-notes.md": "the-flat.md" }
+}
