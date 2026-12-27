@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "score": "esbuild scripts/make-or-break.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/make-or-break.mjs --log-level=warning && node dist/make-or-break.mjs",
-    "unseen": "esbuild scripts/unseen.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/unseen.mjs --log-level=warning && node dist/unseen.mjs"
+    "unseen": "esbuild scripts/unseen.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/unseen.mjs --log-level=warning && node dist/unseen.mjs",
+    "plan-drills": "esbuild scripts/plan-drills.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/plan-drills.mjs --log-level=warning && node dist/plan-drills.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
