@@ -250,6 +250,23 @@ describe('plans', () => {
     expect(checkPlan(p, [step('call', 'Call Dele on 555-0123', q('game.md', 'If in doubt, call him on 555-0123.'))], [game], DAY4).ok).toBe(true)
     expect(checkPlan(p, [step('book', 'Phone the hall on 555-0131', q('game.md', 'To book, phone the hall on 555-0131'))], [game], DAY4).stuck?.what).toBe('the club number')
   })
+  describe('a lock that needs its key', () => {
+    const water: Paper = { name: 'water.txt', text: 'Stopcock: in the meter box at the front gate, under the steel lid. The lid is locked, so you need its key.\nTurn the handle clockwise to close.' }
+    const wayIn: Paper = { name: 'way-in.txt', text: 'Front door key: grey lockbox on the gatepost. Lockbox code 4719.\nHer spare key is on the kitchen hook labelled 19.' }
+    const shut = (papers: Paper[], needs: Need[] = []) => checkPlan(problem, [step('do', 'Unlock the steel lid with its key and turn the stopcock.', q('water.txt', 'Turn the handle clockwise to close.'), needs)], papers, DAY4)
+    it('stops the job when no paper says where the key is, though other keys are written down', () => {
+      expect(shut([water, wayIn]).stuck).toMatchObject({ kind: 'missing', paper: 'water.txt', evidence: ['Stopcock: in the meter box at the front gate, under the steel lid. The lid is locked, so you need its key.'] })
+    })
+    it('is fine when any paper says where it is', () => {
+      expect(shut([water, wayIn, { name: 'hall.txt', text: 'The brass key for the meter lid hangs on the hall hook.' }]).ok).toBe(true)
+      expect(shut([{ ...water, text: `${water.text}\nThe key is in the blue tin.` }]).ok).toBe(true)
+      expect(shut([{ ...water, text: water.text.replace('its key', 'the key from the kitchen drawer') }]).ok).toBe(true)
+    })
+    it('takes no notice of the key to a wireless network', () => {
+      const wifi: Paper = { name: 'water.txt', text: 'The laptop needs the wireless key below.\nTurn the handle clockwise to close.' }
+      expect(shut([wifi]).ok).toBe(true)
+    })
+  })
   it('needs no address for a place on the home’s own land', () => {
     const bookings: Paper = { name: 'bookings.csv', text: 'Pitch,Guests,Arrive\n2,Bell (Martin & Ruth),2028-05-19' }
     const p: Problem = { ...problem, thing: 'Bell', proof: q('bookings.csv', '2,Bell (Martin & Ruth),2028-05-19') }

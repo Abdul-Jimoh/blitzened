@@ -196,6 +196,24 @@ function demandMet(demand: string, index: number, paper: Paper, plan: Plan): boo
   }))
 }
 
+const KEY_NEEDED = /\b(?:needs?|requires?|takes|without)\s+(?:[\w'-]+\s+){1,3}?key\b(.*)/i
+const NOT_A_LOCKS = /\b(?:wireless|wi-?fi|network|product|licen[cs]e|security|encryption) key\b/i
+const KEPT = /\b(?:hooks?|pegs?|drawer|box|safe|lockbox|pot|tin|jar|bowl|shelf|tray|rack|under|behind|beside|inside|hangs?|hanging|kept|lives|(?:is|are) (?:in|on|at|with)|in the|on the|from)\b/i
+
+/** A line saying that a lock needs its key, when no paper says where that key is. "Unlock it with its key" is no plan then. */
+function keyNowhere(block: string, step: Step, index: number, paper: Paper, plan: Plan): string | null {
+  for (const sentence of sentencesOf(block)) {
+    const needed = sentence.match(KEY_NEEDED)
+    if (!needed || NOT_A_LOCKS.test(sentence) || KEPT.test(needed[1]!)) continue
+    if (step.needs.some((n) => hasWord(n.what, 'key') && met(n, index, plan))) continue
+    const lock = meaningfulWords(sentence).filter((w) => !/^(?:keys?|locked|needs?|requires?|takes|without|its|door|open)$/.test(w))
+    const found = plan.papers.some((p) => p.text.split('\n').map(normalise).flatMap(sentencesOf).some((s) =>
+      s !== sentence && /\bkeys?\b/i.test(s) && KEPT.test(s) && (lock.some((w) => hasWord(s, w)) || (p.name === paper.name && /\b(?:the|its) key\b/i.test(s)))))
+    if (!found) return sentence
+  }
+  return null
+}
+
 /** When the part of the paper a quote comes from runs out. An end date above the first heading covers the whole paper. */
 function expiryFor(paper: Paper, quote: string): Expiry | null {
   const own = expiryOf({ ...paper, text: sectionWith(paper, quote) })
@@ -250,6 +268,11 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   const blocks = askingHolder ? [] : blocksFor(step, section, numbers)
   for (const demand of blocks.flatMap(demandsIn)) {
     if (!demandMet(demand, index, paper, plan)) return stuck('missing', `the ${demand}`, paper.name, linesAbout(paper, demand))
+  }
+
+  for (const block of blocks) {
+    const line = keyNowhere(block, step, index, paper, plan)
+    if (line) return stuck('missing', 'the key, or where it is kept', paper.name, linesOf(paper, line))
   }
 
   const has = (about: RegExp) => step.needs.some((n) => about.test(n.what) && met(n, index, plan))
