@@ -1,0 +1,11 @@
+BRAMLEY ESTATES LTD — PROPERTY MANAGEMENT
+Phone: 555-0160
+billing@bramleyestates.example
+https://bramleyestates.example
+Dated: Thursday, 22 April 2027
+Invoice #BE-2027-Q2
+Property: Flat 1, 14 Cedar Terrace
+Quarterly Service Charge & Sinking Fund: £185.00
+Due Date: Saturday, 22 May 2027
+Payment method: Faster Payment referencing BE-014-F1 via your bank's online portal. Direct Debit is not offered for quarterly service charges and cheques are no longer accepted.
+[biro: I pay this and all non-DD bills from the BramleyBank online portal (https://bramleybank.example, helpdesk 555-0111) on the 22nd, but logging in always sends a 6-digit SMS one-time passcode exclusively to my mobile 555-0148 — there is no app backup or phone bypass.]

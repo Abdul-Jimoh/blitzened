@@ -1,0 +1,10 @@
+BROOKHAM BOROUGH COUNCIL — HOUSEHOLD WASTE & RECYCLING E-PERMIT
+Helpline: 555-0140
+Portal: https://brookhamcouncil.example
+Permit Reference: BRC-2026-8841
+Address: Flat 1, 14 Cedar Terrace, Brookham
+Registered Vehicle: Green Estate (Bay 4)
+Valid from: Friday, 1 May 2026
+Valid until: Friday, 30 April 2027
+Status: EXPIRED — renewal required before next entry.
+Notice: Booking #TC-339 for Sunday, 16 May 2027 (10:30) does not override permit checks; the entry barrier scans the printed permit barcode automatically, expired permits are refused, and site staff cannot issue temporary passes at the gate.

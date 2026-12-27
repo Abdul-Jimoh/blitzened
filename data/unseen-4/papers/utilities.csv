@@ -1,0 +1,7 @@
+Provider,Service,Account,AmountGBP,Schedule,HowPaid,Contact
+BrightGrid Energy,Gas & Electricity,BG-442190,118.00,1st monthly,Direct Debit from BramleyBank joint account,555-0151
+Brookham Water Co,Mains Water,BW-77031,34.50,15th monthly,Direct Debit from BramleyBank joint account,555-0155
+Brookham Borough Council,Council Tax,CT-992014,162.00,1st monthly,Direct Debit from BramleyBank joint account,555-0140
+CedarNet Fibre,Broadband,CN-60218,39.00,18th monthly,Direct Debit from BramleyBank joint account,https://cedarnet.example
+Bramley Estates Ltd,Quarterly Service Charge,BE-014-F1,185.00,Saturday 22 May 2027,Manual Faster Payment via BramleyBank portal only (no Direct Debit allowed; SMS code goes to Marcus 555-0148),555-0160
+Note: All regular household bills not on Direct Debit are cleared manually on the 22nd each month via the BramleyBank online portal.

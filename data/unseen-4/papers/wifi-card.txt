@@ -1,0 +1,7 @@
+BROADBAND — CedarNet Fibre
+Provider support: 555-0126 / https://cedarnet.example
+Router location: hall bookcase behind Nora's stacking blocks.
+Network name: CedarNet-14F
+Wi-Fi password: Nora peeled off the factory sticker and Marcus changed the password last month — it is saved only in Marcus's password manager and was never written on this card.
+IMPORTANT: Do NOT press the router reset pinhole; CedarNet locks static line config after a reset and requires the account PIN (not kept in the flat).
+[biro: P.S. Don't hunt for the old laser printer either — we sold it on Gumtree back in March.]

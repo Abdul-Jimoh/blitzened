@@ -1,0 +1,83 @@
+{
+  "writtenBy": "openai/gpt-6.2-sol",
+  "home": "a beekeeping couple on a smallholding, one of whom is away at sea",
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 7,
+      "paper": "stopcock.txt",
+      "proofSpan": "Open the grey service cupboard with the four-digit combination Ellis set on its lock.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 8,
+      "paper": "release.txt",
+      "proofSpan": "Valid through close of business Monday 1 November 2027.",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "wax.eml",
+      "proofSpan": "The form requires the six-character extraction lot code from this batch’s extraction sheet before it will accept the declaration.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "guild.eml",
+      "proofSpan": "To open the renewal screen, we send a one-time code by text to the registered member’s mobile (Mara’s phone); text to that number is the only verification method.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "sieve.txt",
+      "proofSpan": "Match the number stamped on the handle to the serial on the original checkout receipt before returning the borrowed sieve.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Wednesday 27 October 2027,At 16:00 put the two empty honey crates from under the porch bench on the rack inside the shed; use the square-headed YARD key and lock up afterward."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Thursday 28 October 2027,At 18:00 put the blue recycling bin at the mouth of the gravel spur with its handle toward the road; collection is Friday morning."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Friday 29 October 2027,At 16:00 bring the emptied blue bin back to the paving beside the kitchen door."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Saturday 30 October 2027,At 09:00 set the prepaid bag marked FARROW MENDING from the hall bench in the lidded porch chest for the 09:30 courier pickup; the label is already on and no signature is needed."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Sunday 31 October 2027,At 09:00 give each of the three rosemary pots on the greenhouse bench 250 mL from the green watering can; the marked jug is on the bench and the can is full underneath it."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Monday 1 November 2027,At 08:00 put the washed milk bottles from the kitchen draining board in the wire basket outside the lane gate; the round collects the empties without a signature."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Wednesday 3 November 2027,At 08:30 put the sealed carton marked LARK JARS on the porch bench for the 09:00 driver; the prepaid return label is on the lid and the driver takes it without a signature."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Friday 5 November 2027,At 17:00 put the bag marked WINTER COATS from the bottom of the hall cupboard in the textile bank at the Cinder Lane bus turning circle; lift the flap and put the whole tied bag in."
+    },
+    {
+      "paper": "rounds.csv",
+      "proofSpan": "Sunday 7 November 2027,At 10:00 turn the kitchen compost caddy into the left wooden compost bay behind the greenhouse and cover it with one scoop of shavings from the lidded bucket beside the bay."
+    }
+  ],
+  "notOwned": [
+    "tractor",
+    "pony"
+  ]
+}
