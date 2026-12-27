@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { readReply } from '../scripts/plan-model'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { PlanModel, readReply } from '../scripts/plan-model'
 
 const root = join(import.meta.dirname, '..')
 const lines = (...all: object[]) => all.map((l) => JSON.stringify(l)).join('\n')
@@ -23,6 +23,41 @@ describe('testing through Claude Code', () => {
   })
   it('gives an empty reply when the model never kept to the schema, so that it is asked again', () => {
     expect(readReply(lines({ type: 'result', subtype: 'error_max_structured_output_retries', usage })).reply.text).toBe('')
+  })
+})
+
+describe('a call through Claude Code', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  const request = { key: 'k', system: 'who you are', user: 'the papers', schema: { name: 's', schema: { type: 'object' } }, maxTokens: 9 }
+
+  /** A stand-in for the claude command: it answers with what it was given, and says the plan is this full. */
+  function fakeClaude(fiveHour: number, week = 0.1): PlanModel {
+    const dir = mkdtempSync(join(tmpdir(), 'fake-'))
+    const limits = { type: 'rate_limit_event', rate_limit_info: { status: 'allowed', unifiedWindows: { five_hour: { utilization: fiveHour }, seven_day: { utilization: week } } } }
+    writeFileSync(join(dir, 'claude'), `#!${process.execPath}
+let user = ''
+process.stdin.on('data', (d) => { user += d }).on('end', () => {
+  console.log(${JSON.stringify(JSON.stringify(limits))})
+  console.log(JSON.stringify({ type: 'result', subtype: 'success', usage: ${JSON.stringify(usage)}, structured_output: { user, args: process.argv.slice(2), env: Object.keys(process.env), folder: require('fs').readdirSync('.') } }))
+})`)
+    chmodSync(join(dir, 'claude'), 0o755)
+    vi.stubEnv('PATH', `${dir}:${process.env.PATH}`)
+    return new PlanModel()
+  }
+
+  it('never passes on an API key, which would be charged, or another session’s settings', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'not-a-key')
+    vi.stubEnv('CLAUDE_CODE_SESSION_ID', 'another')
+    const seen = JSON.parse((await fakeClaude(0.1).ask(request)).text) as { user: string; args: string[]; env: string[]; folder: string[] }
+    expect(seen.env.filter((n) => /^(ANTHROPIC|CLAUDE)/.test(n))).toEqual(['CLAUDE_CODE_MAX_OUTPUT_TOKENS'])
+    expect(seen.user).toBe('the papers')
+    expect(seen.args).toEqual(expect.arrayContaining(['--tools', '', '--setting-sources', '--strict-mcp-config', '--no-session-persistence', 'who you are']))
+    expect(seen.folder).toEqual([])
+  })
+  it.each([['five hours', 0.8, 0.1], ['week', 0.1, 0.6]])('stops before the plan’s %s are used up', async (_, fiveHour, week) => {
+    const model = fakeClaude(fiveHour, week)
+    await model.ask(request)
+    await expect(model.ask(request)).rejects.toThrow('to leave the plan for its owner')
   })
 })
 

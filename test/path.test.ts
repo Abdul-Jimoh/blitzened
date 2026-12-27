@@ -168,6 +168,24 @@ describe('from Box to the stand-in and back', () => {
     }
   })
 
+  it('logs no paper text when a drill fails with some of it in the error', async () => {
+    const secret = 'The key safe code is 4471.'
+    const { logs, box, standin } = await setUp(() => ({ ask: async () => { throw new Error(`could not read: ${secret}`) } }))
+    await expect(drill(box, standin, () => {})).rejects.toThrow('the drill failed on the stand-in')
+    expect(logs.at(-1)).toMatch(/^drill failed/)
+    expect(logs.join('\n')).not.toContain('4471')
+  })
+
+  it('does not send a file to Box twice when Box itself fails, since the first may have been kept', async () => {
+    let writes = 0
+    const base = await listen(createServer((req, res) => {
+      if (req.method === 'POST') writes++
+      req.resume().on('end', () => res.writeHead(req.method === 'POST' ? 503 : 200, { 'content-type': 'application/json' }).end(req.method === 'POST' ? '{"error":"busy"}' : '{"entries":[],"total_count":0}'))
+    }))
+    await expect(new Box(base, () => {}, { waits: [0, 0] }).upload('0', 'a.txt', 'a')).rejects.toThrow('503')
+    expect(writes).toBe(1)
+  })
+
   it('refuses anything that is not a drill', async () => {
     const { standin } = await setUp()
     expect((await fetch(`${standin.url}/drill`, { method: 'POST', body: '{"papers":"all"}' })).status).toBe(400)
