@@ -10,7 +10,8 @@
   "scripts": {
     "build": "esbuild src/keeper/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/keeper.mjs && esbuild src/standin/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/standin.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "score": "esbuild scripts/make-or-break.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/make-or-break.mjs --log-level=warning && node dist/make-or-break.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
