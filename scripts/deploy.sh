@@ -6,6 +6,8 @@ set -euo pipefail
 KEEPER=${KEEPER:-blitzened-keeper}
 STANDIN=${STANDIN:-blitzened-standin}
 APP=/home/sprite/blitzened
+# Uploads arrive owned by root, so they are copied out of a new folder each time, not moved.
+UP=/tmp/blitzened-$(date +%s)
 cd "$(dirname "$0")/.."
 
 npm run --silent build
@@ -16,9 +18,9 @@ on() { # on <sprite> [--file src:dest]... -- <command> [args...]
 }
 
 put_standin() {
-  on "$STANDIN" --file dist/standin.mjs:/tmp/standin.mjs -- bash -c "
+  on "$STANDIN" --file "dist/standin.mjs:$UP/standin.mjs" -- bash -c "
     set -e
-    mkdir -p $APP && mv /tmp/standin.mjs $APP/
+    mkdir -p $APP && cp $UP/standin.mjs $APP/
     sprite-env services delete drill >/dev/null 2>&1 || true
     sprite-env services create drill --cmd \$(command -v node) --args $APP/standin.mjs --http-port 8080 >/dev/null
     for _ in \$(seq 40); do curl -sf -m 2 http://127.0.0.1:8080/health && exit 0; sleep 0.5; done
@@ -26,9 +28,9 @@ put_standin() {
 }
 
 put_keeper() {
-  local files=(--file dist/keeper.mjs:/tmp/bz/keeper.mjs --file data/sample-house/house.json:/tmp/bz/sample-house/house.json)
-  for f in data/sample-house/papers/*; do files+=(--file "$f:/tmp/bz/sample-house/papers/$(basename "$f")"); done
-  on "$KEEPER" "${files[@]}" -- bash -c "mkdir -p $APP && cp -R /tmp/bz/. $APP/ && rm -rf /tmp/bz && ls $APP"
+  local files=(--file "dist/keeper.mjs:$UP/keeper.mjs" --file "data/sample-house/house.json:$UP/sample-house/house.json")
+  for f in data/sample-house/papers/*; do files+=(--file "$f:$UP/sample-house/papers/$(basename "$f")"); done
+  on "$KEEPER" "${files[@]}" -- bash -c "mkdir -p $APP && rm -rf $APP/sample-house && cp -R $UP/. $APP/ && ls $APP"
 }
 
 put_keeper & keeper=$!
