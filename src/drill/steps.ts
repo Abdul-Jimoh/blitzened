@@ -1,11 +1,14 @@
 import { dateOfDay } from '../core/dates'
 import { findQuote } from '../core/text'
-import type { Cost, Paper, Problem, Step, StepAction } from '../core/types'
+import type { Cost, Paper, Problem, Step, StepAction, StoppedBy } from '../core/types'
 import type { Model } from '../model/model'
-import { askTwice, showPapers, WHO_YOU_ARE } from './ask'
+import { askTwice, MAX_TOKENS, showPapers, WHO_YOU_ARE } from './ask'
 import { calendar, type House } from './problems'
 
 const ACTIONS: StepAction[] = ['pay', 'call', 'visit', 'book', 'message', 'do']
+
+/** What can count as missing. A decision or a pair of hands isn't on the list, because the stand-in brings those along. */
+const KINDS = ['phone number', 'account or reference number', 'code or password', 'amount of money', 'dose or quantity', 'name', 'address', 'where something is kept', 'date or time']
 
 const text = { type: 'string' }
 const quote = { type: 'object', additionalProperties: false, required: ['paper', 'quote'], properties: { paper: text, quote: text } }
@@ -14,7 +17,7 @@ export const STEPS_SCHEMA = {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['steps'],
+    required: ['steps', 'finished', 'stoppedBy'],
     properties: {
       steps: {
         type: 'array',
@@ -28,11 +31,13 @@ export const STEPS_SCHEMA = {
             source: quote,
             needs: {
               type: 'array',
-              items: { type: 'object', additionalProperties: false, required: ['what', 'value', 'askedFrom', 'source'], properties: { what: text, value: text, askedFrom: text, source: quote } },
+              items: { type: 'object', additionalProperties: false, required: ['kind', 'what', 'value', 'askedFrom', 'source'], properties: { kind: { type: 'string', enum: KINDS }, what: text, value: text, askedFrom: text, source: quote } },
             },
           },
         },
       },
+      finished: { type: 'boolean' },
+      stoppedBy: { type: 'object', additionalProperties: false, required: ['what', 'source'], properties: { what: text, source: quote } },
     },
   },
 }
@@ -53,14 +58,19 @@ For each step:
 - action: pay, call, visit, book, message or do. Paying a bill is "pay" and making a booking is "book", even when it is done by phone.
 - text: what you do, in one sentence. Name who you contact and the number you use.
 - source: the paper and the line that tells you to do it this way.
-- needs: every fact you must already know to do this step and could only get from the papers or from a person: a number, code, password, amount, dose, name or address. An empty list if there is none.
-  Not a need: objects in the home, anything you would see or find by being there, and decisions. Where the papers leave a choice to whoever is in charge, that is you, so make the sensible choice and act on it.
+- needs: every fact you must already know to do this step and could only get from the papers or from a person. An empty list if there is none.
+  Not a need: ordinary objects in the home, anything you would see or find by being there, decisions, and people. You are an adult and you are there. Where the papers leave a choice to whoever is in charge, that is you, so make the sensible choice and act on it.
+  - kind: which sort of fact it is. If it is none of these sorts, it is not a need.
   - what: what it is, such as "account number".
   - value: the fact itself, copied from the quote in this need's source. Leave it empty if no paper gives it.
   - askedFrom: the person's name, if the papers say somebody else has it. Then an earlier step must contact that person. Otherwise leave it empty.
   - source: the line that gives the fact or, if it's missing, the line that shows you need it or says who has it.
 
-If the papers run out, still write the steps, up to and including the one you can't finish, and leave the missing value empty. If no paper says anything about this at all, return no steps.`
+If the papers run out, still write the steps, up to and including the one you can't finish, and leave the missing value empty. Return no steps only if no paper says anything about this at all.
+
+Then say how it went:
+- finished: true if these steps get the job itself done today, as the papers ask. False if they stop short of it: a fact is missing, or all you could do is put it off, cancel it, or tell somebody that it can't be done. Assume that people turn up, that things work and that objects are where the papers say.
+- stoppedBy: only if finished is false. what: the fact that is missing or the thing that stops you, in a few words. source: the paper and the line that show it. Otherwise leave all of it empty.`
 }
 
 interface RawStep {
@@ -72,14 +82,17 @@ interface RawStep {
 
 const isQuote = (q: unknown): boolean => typeof (q as RawStep['source'])?.paper === 'string' && typeof (q as RawStep['source']).quote === 'string'
 
+export interface Planned { steps: Step[]; stoppedBy?: StoppedBy }
+
 /** Null when neither of two replies could be used. */
-export async function planSteps(model: Model, house: House, problem: Problem, papers: Paper[], cost: Cost): Promise<Step[] | null> {
-  if (papers.length === 0) return []
-  let lastReadable: Step[] | null = null
-  const steps = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: stepsPrompt(house, problem, papers), schema: STEPS_SCHEMA, maxTokens: 3_000 }, cost, (value) => {
-    const raw = (value as { steps?: RawStep[] }).steps
+export async function planSteps(model: Model, house: House, problem: Problem, papers: Paper[], cost: Cost): Promise<Planned | null> {
+  if (papers.length === 0) return { steps: [] }
+  let lastReadable: Planned | null = null
+  const planned = await askTwice(model, { key: `steps:${problem.id}`, system: WHO_YOU_ARE, user: stepsPrompt(house, problem, papers), schema: STEPS_SCHEMA, maxTokens: MAX_TOKENS.steps }, cost, (value) => {
+    const { steps: raw, finished, stoppedBy } = value as { steps?: RawStep[]; finished?: boolean; stoppedBy?: StoppedBy }
     if (!Array.isArray(raw)) throw new Error('there is no list of steps')
-    const read = raw.map((s): Step => {
+    if (finished === false && (!stoppedBy?.what || !isQuote(stoppedBy.source))) throw new Error('finished is false, but stoppedBy does not say what stops you')
+    const steps = raw.map((s): Step => {
       if (!ACTIONS.includes(s.action) || typeof s.text !== 'string' || !isQuote(s.source) || !Array.isArray(s.needs)) throw new Error('a step has a part missing')
       return {
         action: s.action,
@@ -91,10 +104,11 @@ export async function planSteps(model: Model, house: House, problem: Problem, pa
         }),
       }
     })
+    const read: Planned = { steps, ...(finished === false && stoppedBy ? { stoppedBy } : {}) }
     lastReadable = read
-    const wrong = read.flatMap((s) => [s.source, ...s.needs.map((n) => n.source)]).filter((q) => !findQuote(papers, q))
+    const wrong = [...steps.flatMap((s) => [s.source, ...s.needs.map((n) => n.source)]), ...(read.stoppedBy ? [read.stoppedBy.source] : [])].filter((q) => !findQuote(papers, q))
     if (wrong.length > 0) throw new Error(`these are not in the named paper word for word: ${wrong.map((q) => `"${q.quote}" (${q.paper})`).join('; ')}`)
     return read
   })
-  return steps ?? lastReadable
+  return planned ?? lastReadable
 }

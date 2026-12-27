@@ -67,7 +67,8 @@ export function standinServer(newModel: (onStatus: (status: number) => void) => 
       return
     }
     res.writeHead(200, { 'content-type': 'application/x-ndjson' })
-    const send = (line: DrillLine) => res.write(`${JSON.stringify(line)}\n`)
+    // Jobs already under way when a drill fails still report in, after the reply has ended.
+    const send = (line: DrillLine) => void (res.writableEnded || res.write(`${JSON.stringify(line)}\n`))
     send({ type: 'started' })
     // Without these a long model call looks like a dead connection and gets cut off.
     const heartbeat = setInterval(() => send({ type: 'waiting' }), HEARTBEAT_MS)

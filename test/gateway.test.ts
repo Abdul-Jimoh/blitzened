@@ -28,6 +28,19 @@ describe('calls through the gateway', () => {
     expect((await viaGateway('http://x', undefined, { waits: [0, 0], safeToRepeat: true })).status).toBe(200)
     expect(fetch).toHaveBeenCalledTimes(3)
   })
+  it('tries again after a dropped connection, but only when the call changes nothing', async () => {
+    const drop = () => {
+      let n = 0
+      vi.stubGlobal('fetch', async () => {
+        if (n++ === 0) throw new TypeError('fetch failed')
+        return reply(200, 'ok')
+      })
+    }
+    drop()
+    expect((await viaGateway('http://x', undefined, { waits: [0], safeToRepeat: true })).status).toBe(200)
+    drop()
+    await expect(viaGateway('http://x', undefined, { waits: [0] })).rejects.toThrow('fetch failed')
+  })
   it('gives up in the end and returns the error', async () => {
     const fetch = answers(reply(500, 'gateway error'), reply(500, 'gateway error'))
     expect((await viaGateway('http://x', undefined, { waits: [0] })).status).toBe(500)

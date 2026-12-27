@@ -54,16 +54,24 @@ export interface Retry {
   waits?: number[]
   /** Repeats any server error or rate limit, not only the gateway's own. Only for calls that change nothing. */
   safeToRepeat?: boolean
+  timeoutMs?: number
 }
 
 /**
  * After about an hour idle, the first Box call can fail while the gateway renews its sign-in, then recover in seconds.
  * By default only the gateway's own errors are retried: the request never reached the service, so nothing happens twice.
  */
-export async function viaGateway(url: string, init?: RequestInit, { waits = WAITS_MS, safeToRepeat = false }: Retry = {}): Promise<Response> {
+export async function viaGateway(url: string, init?: RequestInit, { waits = WAITS_MS, safeToRepeat = false, timeoutMs = 90_000 }: Retry = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(90_000) })
     const wait = waits[attempt]
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) }).catch((e: Error) => {
+      if (!safeToRepeat || wait === undefined) throw e
+      return null
+    })
+    if (!res) {
+      await new Promise((resolve) => setTimeout(resolve, wait))
+      continue
+    }
     if (wait === undefined || (res.status < 500 && res.status !== 429)) return res
     if (!safeToRepeat && !(res.status >= 500 && (await res.clone().text()).includes('gateway error'))) return res
     await new Promise((resolve) => setTimeout(resolve, wait))

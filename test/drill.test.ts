@@ -14,7 +14,7 @@ const papersDir = at('..', 'data', 'sample-house', 'papers')
 const papers: Paper[] = readdirSync(papersDir).map((name) => ({ name, text: readFileSync(join(papersDir, name), 'utf8') }))
 const house = json<House>('..', 'data', 'sample-house', 'house.json')
 const key = json<AnswerKey>('..', 'data', 'answers', 'sample-house.json')
-const recorded = (...names: string[]) => new RecordedModel(Object.assign({}, ...names.map((n) => json<Recording>('handwritten', `${n}.json`))) as Recording)
+const recorded = (...names: string[]) => new RecordedModel(Object.assign({}, ...names.map((n) => json<Recording>('handwritten', `${n}.json`))) as Recording, { repeat: true })
 
 const drill = (model: RecordedModel, more: object = {}) => runDrill({ house, papers, model, ...more })
 const verdict = (r: DrillResult, id: string) => r.verdicts.find((v) => v.problemId === id)
@@ -56,16 +56,72 @@ describe('a drill on the sample house', () => {
     const good = base['problems']![0]!
     const bad = { ...good, text: good.text.replace('"thing": "Payment"', '"thing": "Winter bill"') }
     expect(bad.text).not.toBe(good.text)
-    const fixed = await drill(new RecordedModel({ ...base, problems: [bad, good] }))
+    const fixed = await drill(new RecordedModel({ ...base, problems: [bad, good] }, { repeat: true }))
     expect(fixed.daysCoped).toBe(3)
-    const stubborn = await drill(new RecordedModel({ ...base, problems: [bad, bad] }))
+    const stubborn = await drill(new RecordedModel({ ...base, problems: [bad, bad] }, { repeat: true }))
     expect(stubborn.dropped.map((d) => d.reason)).toContain('its proof does not mention "Winter bill"')
   })
 
   it('is stuck with no proof after two malformed replies', async () => {
     const bad = { text: '{"steps": 4}', inputTokens: 1, outputTokens: 1, usd: 0 }
-    const model = new RecordedModel({ ...json<Recording>('handwritten', 'sample-house.json'), 'steps:d2-bins': [bad, bad] })
+    const model = new RecordedModel({ ...json<Recording>('handwritten', 'sample-house.json'), 'steps:d2-bins': [bad, bad] }, { repeat: true })
     expect(verdict(await drill(model), 'd2-bins')?.stuck?.kind).toBe('no_proof')
+  })
+})
+
+describe('a job that looks stuck', () => {
+  const base = json<Recording>('handwritten', 'sample-house.json')
+  const reply = (steps: object[]) => ({ text: JSON.stringify({ steps }), inputTokens: 1, outputTokens: 1, usd: 0 })
+  const clumsy = reply([])
+  const good = base['steps:d2-bins']![0]!
+
+  it('is tried again, and one plan that works is enough', async () => {
+    const model = new RecordedModel({ ...base, 'steps:d2-bins': [clumsy, good] }, { repeat: true })
+    expect(verdict(await drill(model), 'd2-bins')?.ok).toBe(true)
+    expect(model.asked.filter((a) => a.key === 'steps:d2-bins')).toHaveLength(2)
+  })
+  it('counts when two tries run into the same thing, whatever a third one did', async () => {
+    const model = new RecordedModel({ ...base, 'steps:d4-payment': [clumsy, ...Array(2).fill(base['steps:d4-payment']![0]!)] }, { repeat: true })
+    expect(verdict(await drill(model), 'd4-payment')?.stuck?.what).toBe('the account number')
+    expect(model.asked.filter((a) => a.key === 'steps:d4-payment')).toHaveLength(3)
+  })
+  it('is tried only once when it works the first time', async () => {
+    const model = recorded('sample-house')
+    await drill(model)
+    expect(model.asked.filter((a) => a.key === 'steps:d2-bins')).toHaveLength(1)
+    expect(model.asked.filter((a) => a.key === 'steps:d4-payment')).toHaveLength(2)
+  })
+})
+
+describe('the day of a job', () => {
+  const base = json<Recording>('handwritten', 'sample-house.json')
+  const listing = (change: (jobs: Record<string, any>[]) => void) => {
+    const first = base['problems']![0]!
+    const list = JSON.parse(first.text)
+    change(list.problems)
+    return { ...first, text: JSON.stringify(list) }
+  }
+  const bins = (jobs: Record<string, any>[]) => jobs.find((j) => j.thing === 'Bins')!
+  const run = (...problems: Recording[string]) => drill(new RecordedModel({ ...base, problems }, { repeat: true }))
+
+  it('comes from the paper, and a day from the model is ignored', async () => {
+    const r = await run(listing((jobs) => (bins(jobs).day = 9)))
+    expect(r.problems.find((p) => p.thing === 'Bins')?.day).toBe(2)
+  })
+  it('sends back words with no day in them, and drops the job if the second go is no better', async () => {
+    const vague = listing((jobs) => (bins(jobs).when.quote = 'Leave them at the end of the path.'))
+    const r = await run(vague, vague)
+    expect(r.dropped.find((d) => d.problem.thing === 'Bins')?.reason).toBe('no day can be read in the papers for it')
+    expect((await run(vague, listing(() => {}))).problems.some((p) => p.thing === 'Bins')).toBe(true)
+  })
+  it('never counts a job that no paper dates', async () => {
+    const r = await run(listing((jobs) => jobs.push({ title: 'Renew the plan', thing: 'Plan', proof: { paper: 'boiler-cover.txt', quote: 'Plan number: HS-K418' }, when: { paper: '', quote: '' } })))
+    expect(r.dropped.find((d) => d.problem.thing === 'Plan')?.reason).toBe('no paper says when')
+    expect(r.daysCoped).toBe(3)
+  })
+  it('puts a daily job on its first morning, even if only its last day is quoted', async () => {
+    const r = await run(listing((jobs) => jobs.push({ title: 'Give the tablet', thing: 'tablet', proof: { paper: 'pickle-the-cat.md', quote: 'Thyroid tablet: one 2.5 mg tablet each morning' }, when: { paper: 'pickle-the-cat.md', quote: 'Sunday 10 January 2027' } }))).catch((e: Error) => e.message)
+    expect(r).toContain('steps:d1-tablet')
   })
 })
 

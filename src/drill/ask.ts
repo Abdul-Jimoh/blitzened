@@ -3,6 +3,9 @@ import type { Model, ModelRequest } from '../model/model'
 
 const MAX_HOUSE_BYTES = 60_000
 
+/** The model's thinking counts towards these. A busy house once used up 8,000 before its list was finished. */
+export const MAX_TOKENS = { problems: 24_000, steps: 10_000 }
+
 export function noCost(): Cost {
   return { calls: 0, inputTokens: 0, outputTokens: 0, usd: 0 }
 }

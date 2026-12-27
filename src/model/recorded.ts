@@ -7,12 +7,14 @@ export class RecordedModel implements Model {
   readonly asked: ModelRequest[] = []
   private readonly used = new Map<string, number>()
 
-  constructor(private readonly recording: Recording) {}
+  /** `repeat` gives the last reply again when a key runs out, for hand-written replies that don't list every try. */
+  constructor(private readonly recording: Recording, private readonly options: { repeat?: boolean } = {}) {}
 
   async ask(request: ModelRequest): Promise<ModelReply> {
     this.asked.push(request)
     const n = this.used.get(request.key) ?? 0
-    const reply = this.recording[request.key]?.[n]
+    const replies = this.recording[request.key]
+    const reply = replies?.[n] ?? (this.options.repeat ? replies?.at(-1) : undefined)
     if (!reply) throw new Error(`no recorded reply ${n + 1} for ${request.key}`)
     this.used.set(request.key, n + 1)
     return reply

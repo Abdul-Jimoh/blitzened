@@ -2,15 +2,15 @@ import type { Paper } from './types'
 import { normalise } from './text'
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+export const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
 const DATE_FORMS: [RegExp, (m: RegExpMatchArray) => [string, string, string]][] = [
   [/(\d{4})-(\d{2})-(\d{2})/, (m) => [m[1]!, m[2]!, m[3]!]],
   [/(\d{1,2})\/(\d{1,2})\/(\d{4})/, (m) => [m[3]!, m[2]!, m[1]!]],
-  [new RegExp(`(\\d{1,2})(?:st|nd|rd|th)? ${MONTH},? (\\d{4})`, 'i'), (m) => [m[3]!, monthNumber(m[2]!), m[1]!]],
+  [new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH},? (\\d{4})`, 'i'), (m) => [m[3]!, monthNumber(m[2]!), m[1]!]],
   [new RegExp(`${MONTH} (\\d{1,2})(?:st|nd|rd|th)?,? (\\d{4})`, 'i'), (m) => [m[3]!, monthNumber(m[1]!), m[2]!]],
 ]
 
-function monthNumber(name: string): string {
+export function monthNumber(name: string): string {
   return String(MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1)
 }
 
@@ -49,7 +49,7 @@ export function dateOfDay(startDate: string, day: number): string {
 
 export interface Expiry { date: string; line: string }
 
-const PAPER_ENDS = /\b(?:expires|expiry(?: date)?|valid until|valid to|cover ends|ends on)\b/gi
+const PAPER_ENDS = /\b(?:expires|expiry(?: date)?|valid until|valid till|valid to|valid through|cover ends|cover ended|ends on|expired(?: on)?|ran out on|lapsed on|end date)\b/gi
 const LINE_ENDS = /\b(?:up to and including|until|expires|valid to|ends on)\b/gi
 
 function endDates(line: string, wording: RegExp): string[] {

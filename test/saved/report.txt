@@ -98,4 +98,4 @@ Nothing to report.
 
 ---
 
-Drill run on Sunday 27 December 2026. 19 model calls, $0.0076.
+Drill run on Sunday 27 December 2026. 24 model calls, $0.0096.

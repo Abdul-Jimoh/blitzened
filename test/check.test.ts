@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkPlan, checkProblem, demandsIn, expiryOf, findQuote, needsOwnerPhone } from '../src/core/check'
+import { checkPlan, checkProblem, demandsIn, expiryOf, findQuote, mayBeUnrelated, needsOwnerPhone, sendsCodeToOwner } from '../src/core/check'
 import { firstDate, linePassed } from '../src/core/dates'
 import { score } from '../src/core/score'
 import type { Need, Paper, Problem, Step } from '../src/core/types'
@@ -110,6 +110,77 @@ describe('codes sent to the owner', () => {
   it('is not stuck when the same paper gives another route', () => {
     const both: Paper = { ...permit, text: `${permit.text}\nOr phone us on 555-0170.` }
     expect(needsOwnerPhone(step('call', 'Ring the permit desk on 555-0170', q('permit.eml', 'Or phone us on 555-0170.')), [both])).toBeNull()
+  })
+})
+
+describe('a code sent to the owner, however it is put', () => {
+  it.each([
+    'We will then send a six-digit code to your mobile phone, and you must type it in to finish.',
+    "3. We'll text a one-time passcode to the mobile number on your account",
+    'A verification code will be sent by SMS to the registered number.',
+    'You will get a text message with a PIN.',
+    "We'll text you a code to confirm it's you.",
+    'An OTP is sent to the phone we have on file.',
+  ])('catches "%s"', (line) => expect(sendsCodeToOwner(line)).toBe(true))
+  it.each([
+    'The key safe code is 4471.',
+    'Text the milkman on 555-0162 and quote your code.',
+    'Send the form to our office. Your phone number goes at the top.',
+    'Phone us on 555-0170 and give your PIN.',
+  ])('leaves "%s" alone', (line) => expect(sendsCodeToOwner(line)).toBe(false))
+})
+
+describe('papers that hold several things', () => {
+  const table: Paper = { name: 'jobs.csv', text: 'job,how\nCleaner,Pay 45 pounds in cash from the tin\nGym,Call 555-0101 and quote your member number\nOld alarm,Contract expired on 3 January 2026' }
+  const list: Paper = { name: 'list.md', text: '# Jobs\n\n- Cleaner: pay 45 pounds in cash from the tin.\n- Gym: to book, call 555-0101 and quote your member number.' }
+  const p: Problem = { ...problem, thing: 'Cleaner', proof: q('jobs.csv', 'Cleaner,Pay 45 pounds') }
+  it('takes a table one row at a time', () => {
+    expect(checkPlan(p, [step('pay', 'Pay the cleaner 45 pounds in cash', q('jobs.csv', 'Pay 45 pounds in cash from the tin'))], [table], DAY4).ok).toBe(true)
+    expect(checkPlan(p, [step('call', 'Call the gym on 555-0101', q('jobs.csv', 'Call 555-0101 and quote your member number'))], [table], DAY4).stuck?.what).toBe('the member number')
+  })
+  it('takes a list one bullet at a time', () => {
+    expect(checkPlan(p, [step('pay', 'Pay the cleaner 45 pounds in cash', q('list.md', 'Cleaner: pay 45 pounds in cash'))], [list], DAY4).ok).toBe(true)
+    expect(checkPlan(p, [step('book', 'Book the gym on 555-0101', q('list.md', 'Gym: to book, call 555-0101'))], [list], DAY4).stuck?.what).toBe('the member number')
+  })
+  it('lets an old line in one section spoil only that section, and one at the top spoil it all', () => {
+    const notes = (top: string): Paper => ({ name: 'n.md', text: `# House\n${top}\n\n## Alarm\nThe contract expired on 3 January 2026.\n\n## Bins\nPut the bins out by the gate.` })
+    const bins = [step('do', 'Put the bins out', q('n.md', 'Put the bins out by the gate.'))]
+    expect(checkPlan(p, bins, [notes('')], DAY4).ok).toBe(true)
+    expect(checkPlan(p, bins, [notes('Valid until 31 December 2026.')], DAY4).stuck?.kind).toBe('expired')
+  })
+  it('asks about a date that has passed only when it stands apart from the lines the plan uses', () => {
+    const jobs: Paper = { name: 'jobs.txt', text: 'Tank padlock code: 4471, valid until 1 January 2027.\n\nSweep comes at 2pm. Pay him 60 pounds in cash.' }
+    const sweep = [step('pay', 'Pay the sweep 60 pounds in cash', q('jobs.txt', 'Pay him 60 pounds in cash.'))]
+    const open = [step('do', 'Open the tank', q('jobs.txt', 'Tank padlock code: 4471'))]
+    const stuckOn = (steps: Step[]) => checkPlan(p, steps, [jobs], DAY4).stuck!
+    expect(mayBeUnrelated(stuckOn(sweep), sweep, [jobs])).toBe(true)
+    expect(mayBeUnrelated(stuckOn(open), open, [jobs])).toBe(false)
+    expect(checkPlan(p, sweep, [jobs], DAY4, { stillFine: stuckOn(sweep).evidence }).ok).toBe(true)
+  })
+  it('takes a long account number for what it is, and still refuses a phone number in its place', () => {
+    const bills: Paper = { name: 'bills.csv', text: 'payee,amount,account\nEDF,85.50,12345678\nHelp line,call 87654321,' }
+    const pay = (value: string, quote: string) => checkPlan(p, [step('pay', 'Pay EDF 85.50 by bank transfer', q('bills.csv', 'EDF,85.50,12345678'), [{ what: 'account number', value, source: q('bills.csv', quote) }, { what: 'how to pay', value: '12345678', source: q('bills.csv', 'EDF,85.50,12345678') }])], [bills], DAY4)
+    expect(pay('12345678', 'EDF,85.50,12345678').ok).toBe(true)
+    expect(pay('87654321', 'Help line,call 87654321').ok).toBe(false)
+  })
+  it('believes a plan that says it stops short, if a line in the papers shows it', () => {
+    const seeds: Paper = { name: 's.txt', text: 'Post the red seeds by 17:00. Both packets are unmarked and look alike.' }
+    const post = [step('do', 'Post the seeds', q('s.txt', 'Post the red seeds by 17:00.'))]
+    const says = (quote: string) => checkPlan(p, post, [seeds], DAY4, { stoppedBy: { what: 'which packet is red', source: q('s.txt', quote) } })
+    expect(says('Both packets are unmarked and look alike.').stuck).toMatchObject({ kind: 'missing', what: 'which packet is red' })
+    expect(says('Nobody knows which is which.').ok).toBe(true)
+  })
+  it('does not take hives for sold because a tractor was, on the same line', () => {
+    const farm: Paper = { name: 'f.md', text: 'The tractor was sold in September. The hives need a new lid on Friday.' }
+    const about = (thing: string, quote: string) => checkProblem({ ...p, thing, proof: q('f.md', quote) }, [farm]).ok
+    expect(about('hives', 'The hives need a new lid on Friday.')).toBe(true)
+    expect(about('tractor', 'The tractor was sold in September.')).toBe(false)
+  })
+  it('reads an amount written in words, but not an account number', () => {
+    const fern: Paper = { name: 'f.md', text: 'The fern gets one mug of water. Ask for the account number of the shop.' }
+    const water = (need: Need) => checkPlan(p, [step('do', 'Water the fern', q('f.md', 'The fern gets one mug of water.'), [need])], [fern], DAY4).ok
+    expect(water({ what: 'amount of water', value: 'one mug', source: q('f.md', 'The fern gets one mug of water.') })).toBe(true)
+    expect(water({ what: 'account number', value: 'the shop', source: q('f.md', 'the account number of the shop') })).toBe(false)
   })
 })
 

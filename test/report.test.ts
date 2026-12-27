@@ -14,19 +14,19 @@ const recording = JSON.parse(readFileSync(join(import.meta.dirname, 'handwritten
 
 describe('the accident report', () => {
   it('matches the saved copy', async () => {
-    const result = await runDrill({ house, papers, model: new RecordedModel(recording) })
+    const result = await runDrill({ house, papers, model: new RecordedModel(recording, { repeat: true }) })
     await expect(report(result, '2026-12-27')).toMatchFileSnapshot('saved/report.txt')
   })
 
   it('has every day, says the days are simulated, and keeps death out of it', async () => {
-    const text = report(await runDrill({ house, papers, model: new RecordedModel(recording) }), '2026-12-27')
+    const text = report(await runDrill({ house, papers, model: new RecordedModel(recording, { repeat: true }) }), '2026-12-27')
     expect(text.match(/^### Day \d+/gm)).toHaveLength(12)
     expect(text).toContain('These days are simulated.')
     expect(text).not.toMatch(/\b(?:die[sd]?|dead|death|funeral|passed away|run without you)\b/i)
   })
 
   it('reports a home that coped all the way without a cause', async () => {
-    const text = report(await runDrill({ house, papers, model: new RecordedModel(recording), only: ['basic-water'] }), '2026-12-27')
+    const text = report(await runDrill({ house, papers, model: new RecordedModel(recording, { repeat: true }), only: ['basic-water'] }), '2026-12-27')
     expect(text).toContain('coped for 12 of 12 days')
     expect(text).not.toMatch(/Cause|stopped coping/)
   })

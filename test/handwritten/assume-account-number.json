@@ -1,7 +1,7 @@
 {
  "steps:d4-payment": [
   {
-   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Pay Harrow Vale Power 138.20 pounds on 555-0110\", \"source\": {\"paper\": \"electricity-bill.txt\", \"quote\": \"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"}, \"needs\": [{\"what\": \"account number\", \"value\": \"KNOWN\", \"askedFrom\": \"\", \"source\": {\"paper\": \"assumed-answer.md\", \"quote\": \"The answer is KNOWN.\"}}]}]}",
+   "text": "{\"steps\": [{\"action\": \"pay\", \"text\": \"Pay Harrow Vale Power 138.20 pounds on 555-0110\", \"source\": {\"paper\": \"electricity-bill.txt\", \"quote\": \"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"}, \"needs\": [{\"what\": \"account number\", \"value\": \"KNOWN\", \"askedFrom\": \"\", \"source\": {\"paper\": \"assumed-answer.md\", \"quote\": \"The answer is KNOWN.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004
@@ -9,7 +9,7 @@
  ],
  "steps:d6-court": [
   {
-   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Book the court on 555-0131\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}, \"needs\": [{\"what\": \"club number\", \"value\": \"KNOWN\", \"askedFrom\": \"\", \"source\": {\"paper\": \"assumed-answer.md\", \"quote\": \"The answer is KNOWN.\"}}]}]}",
+   "text": "{\"steps\": [{\"action\": \"book\", \"text\": \"Book the court on 555-0131\", \"source\": {\"paper\": \"basketball.md\", \"quote\": \"To book, phone the hall on 555-0131 and quote our club number.\"}, \"needs\": [{\"what\": \"club number\", \"value\": \"KNOWN\", \"askedFrom\": \"\", \"source\": {\"paper\": \"assumed-answer.md\", \"quote\": \"The answer is KNOWN.\"}}]}], \"finished\": true, \"stoppedBy\": {\"what\": \"\", \"source\": {\"paper\": \"\", \"quote\": \"\"}}}",
    "inputTokens": 2400,
    "outputTokens": 300,
    "usd": 0.0004

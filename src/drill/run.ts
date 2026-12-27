@@ -1,14 +1,18 @@
-import { assumedPaper, checkPlan } from '../core/check'
+import { assumedPaper, checkPlan, mayBeUnrelated } from '../core/check'
 import { dateOfDay } from '../core/dates'
 import { score } from '../core/score'
 import type { DrillResult, Paper, Problem, Verdict } from '../core/types'
 import type { Model } from '../model/model'
 import { noCost } from './ask'
 import { findProblems, type House } from './problems'
+import { reliesOn } from './relies'
 import { planSteps } from './steps'
 import { promptVersion } from './version'
 
 const AT_ONCE = 4
+/** A home is stuck on a job when two tries run into the same thing, or when three all fail. */
+const TRIES = 3
+const ENOUGH = 2
 
 export interface DrillOptions {
   house: House
@@ -36,6 +40,17 @@ async function inTurn<T, R>(items: T[], work: (item: T) => Promise<R>): Promise<
   return results
 }
 
+const votesFor = (failed: Verdict[]): number[] => {
+  const same = (a: Verdict, b: Verdict) => a.stuck?.kind === b.stuck?.kind && a.stuck?.paper === b.stuck?.paper && a.stuck?.evidence.join() === b.stuck?.evidence.join()
+  return failed.map((v) => failed.filter((other) => same(v, other)).length)
+}
+const agreement = (failed: Verdict[]): number => Math.max(...votesFor(failed))
+
+/** The failed try whose finding came up most often; the earliest of them if that is a draw. */
+function mostAgreed(failed: Verdict[]): Verdict {
+  return failed[votesFor(failed).indexOf(agreement(failed))]!
+}
+
 export async function runDrill(options: DrillOptions): Promise<DrillResult> {
   const started = performance.now()
   const { house, model, assumed } = options
@@ -45,10 +60,23 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
   const papers = assumed ? [...options.papers, assumedPaper(assumed)] : options.papers
 
   const verdicts = await inTurn(problems, async (problem): Promise<Verdict> => {
-    const steps = await planSteps(model, house, problem, papers, cost)
-    const verdict = checkPlan(problem, steps ?? [], papers, dateOfDay(house.startDate, problem.day), assumed)
-    options.onVerdict?.(verdict)
-    return verdict
+    const failed: Verdict[] = []
+    let verdict: Verdict
+    // One plan that passes the checks shows the papers are enough. One that fails may only be a clumsy plan.
+    do {
+      const planned = await planSteps(model, house, problem, papers, cost)
+      const stillFine: string[] = []
+      const check = () => checkPlan(problem, planned?.steps ?? [], papers, dateOfDay(house.startDate, problem.day), { assumed, stillFine, stoppedBy: planned?.stoppedBy })
+      verdict = check()
+      while (verdict.stuck && mayBeUnrelated(verdict.stuck, verdict.steps, papers) && !(await reliesOn(model, problem, verdict.steps, verdict.stuck, papers, cost))) {
+        stillFine.push(...verdict.stuck.evidence)
+        verdict = check()
+      }
+      if (!verdict.ok) failed.push(verdict)
+    } while (!verdict.ok && failed.length < TRIES && agreement(failed) < ENOUGH)
+    const settled = verdict.ok ? verdict : mostAgreed(failed)
+    options.onVerdict?.(settled)
+    return settled
   })
 
   return {

@@ -76,7 +76,7 @@ async function fakeBox(events: string[]) {
   return { base, items, reports: () => items.filter((i) => i.type === 'file' && /^\d{4}-/.test(i.name)) }
 }
 
-async function setUp(model: () => Model = () => new RecordedModel(recording)) {
+async function setUp(model: () => Model = () => new RecordedModel(recording, { repeat: true })) {
   const events: string[] = []
   const logs: string[] = []
   const calls: Call[] = []
@@ -140,7 +140,7 @@ describe('from Box to the stand-in and back', () => {
     const dying: Model = {
       ask: async (request) => {
         if (++asked === 3) server?.closeAllConnections()
-        return new RecordedModel(recording).ask(request)
+        return new RecordedModel(recording, { repeat: true }).ask(request)
       },
     }
     const s = await setUp(() => dying)

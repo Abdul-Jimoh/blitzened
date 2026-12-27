@@ -12,6 +12,9 @@ export interface AnswerKey {
   notOwned: string[]
   /** Papers whose file name changed after some runs were saved: old name to new. */
   renamed?: Record<string, string>
+  writtenBy?: string
+  /** What was put right in a written house before any drill saw it. */
+  editedBeforeUse?: string[]
 }
 
 export interface Grade {

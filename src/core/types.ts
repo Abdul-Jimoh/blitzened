@@ -17,6 +17,8 @@ export interface Problem {
   /** The thing in the home the problem is about, such as "boiler". */
   thing: string
   proof: Quote
+  /** The papers' words for when it is. Code reads the day from them. */
+  when?: Quote
   /** True for what every home has to cope with. These are tested whether or not a paper mentions them. */
   basic?: true
 }
@@ -37,6 +39,12 @@ export interface Step {
   text: string
   source: Quote
   needs: Need[]
+}
+
+/** What the stand-in itself says keeps its plan from getting the job done. */
+export interface StoppedBy {
+  what: string
+  source: Quote
 }
 
 export type StuckKind = 'no_proof' | 'missing' | 'expired' | 'owner_phone'

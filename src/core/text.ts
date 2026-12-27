@@ -39,13 +39,16 @@ export function linesOf(paper: Paper, quote: string): string[] {
   return touched
 }
 
-/** Runs of lines with no blank line between them. */
+/** Runs of lines with no blank line between them. Each bullet is a block of its own; numbered steps stay together. */
 export function blocksOf(text: string): string[] {
-  return text.split(/\n\s*\n/).map(normalise).filter(Boolean)
+  return text.split(/\n\s*\n|\n(?=\s*[-*\u2022] )/).map(normalise).filter(Boolean)
 }
 
-/** The part of a paper under one heading. A paper without headings is one section. */
+export const isBullet = (block: string): boolean => /^[-*\u2022] /.test(block)
+
+/** The part of a paper under one heading, or one row of a table. A paper without headings is one section. */
 export function sectionsOf(paper: Paper): string[] {
+  if (/\.csv$/i.test(paper.name)) return paper.text.split('\n').filter((l) => l.trim())
   return paper.text.split(/\n(?=##+ )/)
 }
 

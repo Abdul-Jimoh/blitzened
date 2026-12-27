@@ -2,9 +2,9 @@
  * What counts. The model proposes problems and steps; the functions here decide, from the papers alone.
  * No model, network or clock in this file.
  */
-import { expiryOf, linePassed } from './dates'
-import { blocksOf, findQuote, hasWord, linesOf, normalise, paperNamed, phoneNumbers, sectionWith, sentencesOf } from './text'
-import type { Need, Paper, Problem, Step, Stuck, StuckKind, Verdict } from './types'
+import { type Expiry, expiryOf, linePassed } from './dates'
+import { blocksOf, findQuote, isBullet, hasWord, linesOf, normalise, paperNamed, phoneNumbers, sectionsOf, sectionWith, sentencesOf } from './text'
+import type { Need, Paper, Problem, Step, StoppedBy, Stuck, StuckKind, Verdict } from './types'
 
 export { findQuote } from './text'
 export { expiryOf } from './dates'
@@ -21,15 +21,24 @@ export function checkProblem(problem: Problem, papers: Paper[]): ProblemCheck {
   const lines = linesOf(paper, problem.proof.quote)
   if (!lines.some((l) => hasWord(l, problem.thing))) return { ok: false, reason: `its proof does not mention "${problem.thing}"` }
   const title = paper.text.split('\n').map(normalise).find(Boolean) ?? ''
-  const mentions = papers.flatMap((p) => p.text.split('\n').map(normalise).filter((l) => hasWord(l, problem.thing)))
-  if (SALE_PAPER.test(title) || mentions.some((l) => GONE.test(l))) return { ok: false, reason: `the papers say the ${problem.thing} is gone` }
+  const mentions = papers.flatMap((p) => p.text.split('\n').map(normalise).flatMap(sentencesOf).filter((s) => hasWord(s, problem.thing)))
+  if ((SALE_PAPER.test(title) && !title.endsWith('.')) || mentions.some((l) => GONE.test(l))) return { ok: false, reason: `the papers say the ${problem.thing} is gone` }
   const word = normalise(problem.thing).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const theirs = new RegExp(`\\b(?:next door|neighbou?rs?)(?:'s|s'|')\\s+(?:[\\w-]+\\s+)?${word}\\b`, 'i')
   if (lines.some((l) => theirs.test(l))) return { ok: false, reason: `the papers say the ${problem.thing} is a neighbour's` }
   return { ok: true }
 }
 
-const CODE_SENT = /\b(?:send|sends|sent|text|texts|texted)\b[^.\n]{0,60}\b(?:code|passcode|pin)\b[^.\n]{0,60}\b(?:your|my|owner's|the account holder's)\s+(?:own\s+)?(?:mobile|phone|cell)|\b(?:code|passcode|pin)\b[^.\n]{0,60}\b(?:sent|texted|send)\b[^.\n]{0,60}\b(?:your|my|owner's|the account holder's)\s+(?:own\s+)?(?:mobile|phone|cell)/i
+const SENDS = /\b(?:send|sends|sending|sent|text|texts|texted|sms|receive|get)\b/i
+const ONE_TIME_CODE = /\b(?:code|passcode|pin|otp|one-time password)\b/i
+const BY_PHONE = /\b(?:mobile|phone|cell(?:phone)?|handset|sms|text message|by text)\b|\btexts? (?:you|the account holder)\b/i
+const OWNERS = /\b(?:you|your|my|owner's|account holder(?:'s)?|registered|on file|on (?:the|this) account|we (?:have|hold))\b/i
+
+/** "We'll text a one-time passcode to the mobile number on your account", in any of its usual wordings. */
+export function sendsCodeToOwner(line: string): boolean {
+  return sentencesOf(normalise(line)).some((s) => [SENDS, ONE_TIME_CODE, BY_PHONE, OWNERS].every((r) => r.test(s)))
+}
+
 const ONLINE = /\b(?:online|website|web page|log ?in|sign ?in|the app|the site|six-digit|code)\b|\w\.\w{2,}\/\w/i
 
 /** The line saying a code goes to the owner's phone, if this step takes that route. */
@@ -37,7 +46,7 @@ export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   const paper = paperNamed(papers, step.source.paper)
   if (!paper) return null
   const section = sectionWith(paper, step.source.quote)
-  const line = section.split('\n').map(normalise).find((l) => CODE_SENT.test(l))
+  const line = section.split('\n').map(normalise).find(sendsCodeToOwner)
   if (!line) return null
   const byPhoneOrInPerson = ['call', 'message', 'visit'].includes(step.action) || phoneNumbers(step.text).length > 0
   return ONLINE.test(step.text) || !byPhoneOrInPerson ? line : null
@@ -52,11 +61,14 @@ export function demandsIn(text: string): string[] {
 }
 
 const DIGITS_EXPECTED = /\b(?:number|reference|ref|pin|code|dose|dosage|amount|phone)\b/i
+const AMOUNT = /\b(?:amount|dose|dosage|how much|how many|number of)\b/i
+const IN_WORDS = /\b(?:half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a|an)\b/i
 const NOT_A_PHONE = /\b(?:account|club|plan|policy|permit|member(?:ship)?|customer|reference|pin|code|dose|dosage)\b/i
 const UNWRITTEN = /\b(?:told me (?:on|over|by) the phone|told me in person|in my head|only i know|don't guess|ask me)\b/i
 const HOLDS = (name: string) => new RegExp(`\\b${name}\\s+(?:has|keeps|knows|holds|looks after)\\b`, 'i')
-const PLACE = /\b(?:street|road|lane|row|avenue|close|drive|square|court|way|next door|address)\b/i
-const MONEY = /(?:[£$€]\s?\d)|\b\d+(?:[.,]\d{2})?\s?(?:pounds|dollars|euros|gbp|usd|eur)\b/i
+const PLACE = /\b(?:street|road|lane|row|avenue|close|drive|square|court|way|terrace|crescent|hill|next door|address|opposite|across|corner|flat|apartment|upstairs|downstairs|floor|cellar|basement|attic|loft|shed|garage|yard|garden|gate|porch|hall|cupboard|kitchen|number \d+)\b/i
+const NAMED_PLACE = /\b[A-Z][\w'&]+ (?:[A-Z][\w'&]+ )?(?:Library|School|Surgery|Hall|Pool|Centre|Center|Dental|Clinic|Station|Park|Church|Depot|Vets?|Pharmacy|Hospital|Post Office|Kennels|Cattery|Nursery|Garage|Market|Museum|Club)\b/
+const MONEY = /(?:[£$€]\s?\d)|\b\d+[.,]\d{2}\b(?![./-]\d)|\b\d+(?:[.,]\d{2})?\s?(?:pounds|dollars|euros|gbp|usd|eur)\b/i
 const PAY_ROUTE = /\b(?:cash|card|direct debit|bank transfer|cheque|check|online|sort code)\b/i
 
 /** Names in the step that the papers describe as holding something, such as "Ines has the account number". */
@@ -77,7 +89,7 @@ function numberBelongsTo(number: string, name: string, papers: Paper[]): boolean
   }))
 }
 
-interface Plan { steps: Step[]; papers: Paper[]; date: string; assumed?: string }
+interface Plan { steps: Step[]; papers: Paper[]; date: string; assumed?: string; stillFine?: string[] }
 
 export const ASSUMED_PAPER = 'assumed-answer.md'
 export const ASSUMED_VALUE = 'KNOWN'
@@ -101,6 +113,12 @@ function assumedCovers(need: Need, { assumed, papers }: Plan): boolean {
   return meaningfulWords(need.what).some((w) => asked.includes(w)) && specific.every((w) => hasWord(assumed, w))
 }
 
+/** An eight-digit account number has the shape of a phone number, so how the papers use it decides. */
+function isPhone(number: string, papers: Paper[]): boolean {
+  if (/^\d{3}[- ]\d{4}$|^\+|^0\d{9,}$/.test(number)) return true
+  return papers.some((p) => p.text.split('\n').some((l) => l.includes(number) && /\b(?:call|ring|phone|dial|text|tel|telephone|mobile)\b/i.test(l)))
+}
+
 function writtenDown(need: Need, { papers, date, assumed }: Plan): boolean {
   if (assumedCovers(need, { steps: [], papers, date, assumed })) return true
   const value = normalise(need.value ?? '')
@@ -108,8 +126,8 @@ function writtenDown(need: Need, { papers, date, assumed }: Plan): boolean {
   const paper = paperNamed(papers, need.source.paper)
   if (!value || !paper || !findQuote(papers, need.source) || !normalise(need.source.quote).includes(value)) return false
   if (hasWord(need.what, value)) return false
-  if (DIGITS_EXPECTED.test(need.what) && !/\d/.test(value)) return false
-  if (NOT_A_PHONE.test(need.what) && phoneNumbers(value).length > 0) return false
+  if (DIGITS_EXPECTED.test(need.what) && !/\d/.test(value) && !(IN_WORDS.test(value) && AMOUNT.test(need.what)) && !(/\bcode\b/i.test(need.what) && /\b[A-Z]{3,}\b/.test(value))) return false
+  if (NOT_A_PHONE.test(need.what) && !/\b(?:phone|line|helpline|desk|contact)\b/i.test(need.what) && phoneNumbers(value).some((n) => isPhone(n, papers))) return false
   return !linesOf(paper, need.source.quote).every((l) => linePassed(l, date))
 }
 
@@ -150,6 +168,11 @@ function stuck(kind: StuckKind, what: string, paper: string, evidence: string[])
   return { kind, what, paper, evidence: [...new Set(evidence.map(normalise))] }
 }
 
+/** "club number" becomes "the club number", so that it reads properly in a sentence. */
+function withThe(what: string): string {
+  return /^(?:the|an?|any|which|what|where|when|who|how|whether|some\w*|no|(?:[\w-]+ )?[\w-]+'s)\b/i.test(what) ? what : `the ${what}`
+}
+
 function linesAbout(paper: Paper, phrase: string): string[] {
   return paper.text.split('\n').map(normalise).filter((l) => hasWord(l, phrase))
 }
@@ -171,6 +194,22 @@ function demandMet(demand: string, index: number, paper: Paper, plan: Plan): boo
   }))
 }
 
+/** When the part of the paper a quote comes from runs out. An end date above the first heading covers the whole paper. */
+function expiryFor(paper: Paper, quote: string): Expiry | null {
+  const own = expiryOf({ ...paper, text: sectionWith(paper, quote) })
+  const top = sectionsOf(paper)[0] ?? ''
+  return own ?? (/\.csv$/i.test(paper.name) ? null : expiryOf({ ...paper, text: top }))
+}
+
+/** The blocks of a section that can make demands of this step: a bullet speaks only for itself. */
+function blocksFor(step: Step, section: string, numbers: string[]): string[] {
+  const wanted = normalise(step.source.quote)
+  const blocks = blocksOf(section)
+  const own = blocks.filter((b) => b.includes(wanted))
+  if (step.action === 'pay' || step.action === 'book') return own.some(isBullet) ? blocks.filter((b) => own.includes(b) || !isBullet(b)) : blocks
+  return blocks.filter((b) => own.includes(b) || (step.action !== 'do' && numbers.some((n) => b.includes(n))))
+}
+
 function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   const { papers, date } = plan
   const paper = paperNamed(papers, step.source.paper)
@@ -178,8 +217,8 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
 
   for (const source of [step.source, ...step.needs.map((n) => n.source)]) {
     const from = paperNamed(papers, source.paper)
-    const end = from && findQuote(papers, source) ? expiryOf(from) : null
-    if (from && end && end.date < date) return stuck('expired', `something still valid: ${from.name} ran out on ${end.date}`, from.name, [end.line])
+    const end = from && findQuote(papers, source) ? expiryFor(from, source.quote) : null
+    if (from && end && end.date < date && !plan.stillFine?.includes(end.line)) return stuck('expired', `something still valid: ${from.name} ran out on ${end.date}`, from.name, [end.line])
   }
 
   const codeLine = needsOwnerPhone(step, papers)
@@ -193,24 +232,22 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
     if (unreachable && hasWord(step.text.split(/\b(?:about|for|to ask|and ask)\b/i)[0]!, unreachable)) {
       return stuck('missing', `a phone number for ${unreachable}`, paper.name, linesAbout(paper, unreachable))
     }
-    if (numbers.length === 0) return stuck('missing', 'a phone number', paper.name, linesOf(paper, step.source.quote))
-  }
-
-  const wanted = normalise(step.source.quote)
-  // Ringing whoever holds a detail is how you get it, so that step can't be asked to have it already.
-  const askingHolder = holdersIn(step, papers).some((n) => reaches(step, n, plan))
-  const blocks = askingHolder ? [] : step.action === 'pay' || step.action === 'book'
-    ? blocksOf(section)
-    : blocksOf(section).filter((b) => b.includes(wanted) || numbers.some((n) => b.includes(n) && step.action !== 'do'))
-  for (const demand of blocks.flatMap(demandsIn)) {
-    if (!demandMet(demand, index, paper, plan)) return stuck('missing', `the ${demand}`, paper.name, linesAbout(paper, demand))
+    const asked = plan.steps.flatMap((s) => s.needs).find((n) => n.askedFrom && hasWord(step.text, n.askedFrom))?.askedFrom
+    if (numbers.length === 0) return stuck('missing', asked ? `a phone number for ${asked}` : 'a phone number', paper.name, linesOf(paper, step.source.quote))
   }
 
   for (const need of step.needs) {
     if (met(need, index, plan)) continue
     const from = paperNamed(papers, need.source.paper)
     const lines = from && findQuote(papers, need.source) ? linesOf(from, need.source.quote) : linesOf(paper, step.source.quote)
-    return stuck('missing', need.what, (from ?? paper).name, lines)
+    return stuck('missing', withThe(need.what), (from ?? paper).name, lines)
+  }
+
+  // Ringing whoever holds a detail is how you get it, so that step can't be asked to have it already.
+  const askingHolder = holdersIn(step, papers).some((n) => reaches(step, n, plan))
+  const blocks = askingHolder ? [] : blocksFor(step, section, numbers)
+  for (const demand of blocks.flatMap(demandsIn)) {
+    if (!demandMet(demand, index, paper, plan)) return stuck('missing', `the ${demand}`, paper.name, linesAbout(paper, demand))
   }
 
   const has = (about: RegExp) => step.needs.some((n) => about.test(n.what) && met(n, index, plan))
@@ -221,7 +258,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   if (step.action === 'book' && numbers.length === 0 && phoneNumbers(section).length === 0 && !/\w\.\w{2,}\/\w/.test(section)) {
     return stuck('missing', 'a way to book', paper.name, linesOf(paper, step.source.quote))
   }
-  if (step.action === 'visit' && !PLACE.test(section) && !has(/address|where|place|location/i)) {
+  if (step.action === 'visit' && !PLACE.test(section) && !NAMED_PLACE.test(section) && !has(/address|where|place|location/i)) {
     return stuck('missing', 'the address', paper.name, linesOf(paper, step.source.quote))
   }
   return null
@@ -248,14 +285,32 @@ function unwritten(problem: Problem, plan: Plan): Stuck | null {
   return null
 }
 
+/** True if the line that ran out stands apart from every line the plan relies on, so it may be about something else. */
+export function mayBeUnrelated(stuck: Stuck, steps: Step[], papers: Paper[]): boolean {
+  const paper = paperNamed(papers, stuck.paper)
+  if (stuck.kind !== 'expired' || !paper) return false
+  const quotes = steps.flatMap((s) => [s.source, ...s.needs.map((n) => n.source)]).filter((q) => q.paper === paper.name)
+  return !blocksOf(paper.text).some((b) => stuck.evidence.some((e) => b.includes(e)) && quotes.some((q) => b.includes(normalise(q.quote))))
+}
+
+export interface PlanExtras {
+  assumed?: string
+  /** Lines that have run out but that this job doesn't depend on. */
+  stillFine?: string[]
+  /** The stand-in's own word that its plan stops short. It counts only with a line from the papers to show it. */
+  stoppedBy?: StoppedBy
+}
+
 /** Decides whether a plan really gets through the problem using only the papers. `date` is the day it happens, as an ISO day. */
-export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date: string, assumed?: string): Verdict {
-  const plan: Plan = { steps, papers, date, assumed }
+export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date: string, { assumed, stillFine, stoppedBy }: PlanExtras = {}): Verdict {
+  const plan: Plan = { steps, papers, date, assumed, stillFine }
   const verdict = (s: Stuck | null): Verdict => ({ problemId: problem.id, day: problem.day, ok: s === null, steps, ...(s ? { stuck: s } : {}) })
   if (steps.length === 0) return verdict(stuck('no_proof', 'any paper that says what to do', problem.proof.paper, problem.basic ? [] : [problem.proof.quote]))
   for (const [i, step] of steps.entries()) {
     const s = checkStep(step, i, plan)
     if (s) return verdict(s)
   }
-  return verdict(unwritten(problem, plan))
+  const left = unwritten(problem, plan)
+  if (left || !stoppedBy || !findQuote(papers, stoppedBy.source)) return verdict(left)
+  return verdict(stuck('missing', withThe(stoppedBy.what), stoppedBy.source.paper, linesOf(paperNamed(papers, stoppedBy.source.paper)!, stoppedBy.source.quote)))
 }
