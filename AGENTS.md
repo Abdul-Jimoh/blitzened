@@ -1,0 +1,68 @@
+# A map of this repository
+
+Blitzened is a nightly fire drill for the person who runs a home. An AI stand-in gets the papers they left and tries to run the home for 12 simulated days. Code decides on which day the papers first let it down, and which single answer would help most.
+
+## Set up and run
+
+Node 22 or newer. Nothing here needs an account, a key or money.
+
+| Command | What it does | What to expect |
+|---|---|---|
+| `npm ci` | Installs the development tools. The programs have no runtime dependencies | |
+| `npm test` | Every test, with no network | All pass, in about 15 to 30 seconds |
+| `npm run typecheck` | TypeScript, server and browser | No output |
+| `npm run page` | The whole site on http://localhost:4321, from saved drills | "Run me over" plays a saved run here, because a new one needs the two Sprites |
+| `npm run score` | Marks three saved drills of the sample house again from the model's raw replies | H1 to H5 found in each, 3 days coped with, then `PASSED` |
+| `npm run unseen` | Marks every saved drill on homes the drill had never seen | A table by prompt version. It rewrites `proof/unseen.json` with the same content |
+| `npm run plan-summary` | The same for the drills run through Claude Code, with today's rules and as they were then | A table by home. It rewrites `proof/through-claude-code.json` with the same content |
+
+The commands that start with `plan-` and call a model (`plan-drills`, `plan-pages`, `plan-loop`, `plan-tried`) need the owner's own Claude Code sign-in. Nothing deployed uses that route, and `test/plan-model.test.ts` checks it.
+
+## What runs where
+
+| Program | Entry | Where | What it may reach |
+|---|---|---|---|
+| Keeper | `src/keeper/main.ts` | Sprite `blitzened-keeper` | Box, Deepgram, the model and the stand-in, through Sprites connectors and grants |
+| Stand-in | `src/standin/main.ts` | Sprite `blitzened-standin` | Its model connector. Every other address is blocked, and Box answers 403 |
+| Front | `src/front/main.ts` | Fly app `blitzened` (`fly.toml`) | Shows pages and saved drills, and passes "Run me over" and speech on to the keeper. It never runs a drill |
+
+## What lives where
+
+- `src/core/`: the rules. `check.ts` decides if a step counts, `when.ts` and `dates.ts` read days, `score.ts` counts the days and marks a drill against an answer key.
+- `src/drill/`: one drill. `problems.ts` lists the jobs, `steps.ts` asks for a plan for each, `run.ts` puts them together. The prompts are here.
+- `src/model/`: calls to the model, the spending cap for each run, and saved replies played back.
+- `src/keeper/`: the night, the Box folder, the ledger of money, the owner's page and a visitor's run.
+- `src/story/`: what a drill means for a reader, and the choice of the one question.
+- `src/page/`: the site. `client/` runs in the browser. Every page works without JavaScript.
+- `data/sample-house/`: the invented house on the first page. `data/unseen-*/`: homes for testing. `data/answers/`: the answer keys. `data/notes/`: example notes for "Run me over".
+- `proof/`: raw results. Each drill holds the model's replies word for word, so it can be marked again.
+- `scripts/`, `art/`: tools for the builder. Not deployed, apart from the two deploy scripts themselves.
+
+## Claims, and where to check them
+
+| Claim | Evidence |
+|---|---|
+| The sample house copes for 3 of 12 days, and one answer makes it 7 | `proof/loop.json`, `test/loop.test.ts`, `npm run score` |
+| Every step must quote a paper word for word | `findQuote` and `checkPlan` in `src/core/check.ts`, `test/check.test.ts` |
+| Box refuses the stand-in, and a file left on it is gone after a reset | `proof/platform.json` (`standin.box` is 403, `markerGone` is true), `test/platform.test.ts` |
+| No key is stored on a Sprite | `keysFound` is 0 for both in `proof/platform.json` |
+| The question is found by counting days, not by the model | `src/story/question.ts`, `test/question.test.ts` |
+| Spending is capped before a run starts: 30 cents a day, $2.80 in all | `src/keeper/ledger.ts`, `test/spend.test.ts` |
+| A visitor's page is never written down by the site or the keeper | `runOnePage` in `src/keeper/visitor.ts`, `test/serve.test.ts` |
+| When money or a limit runs out, a saved run is shown and labelled as saved | `test/serve.test.ts`, `test/page.test.ts` |
+| How often the drill is right on homes it had never seen | `/can-you-trust-it` on the site, `data/public/scoreboard.json`, `test/through-claude-code.test.ts` |
+
+## How the checks on new homes were made
+
+- A model wrote each home from a short brief (`scripts/write-house.ts`). The builder then corrected it so that its answer key was true. Every correction is listed under `editedBeforeUse` in `data/answers/`.
+- The homes and their keys were committed before the first drill on them. `git log -- data/answers` shows the order.
+- In `proof/through-claude-code.json`, `then` holds the gaps and false alarms from when each drill ran, and `saidThen` the days it said, if a later rule changed them. The other counts use today's rules, some of which were written after seeing those answers. The site shows the counts from when the drills ran.
+- The marking of gaps was corrected once, on 28 December, after the results of `unseen-16` to `unseen-25` were known. `then.sameLine` holds the counts from before the correction. The rule is `namesTheSame` in `src/core/score.ts`.
+- These drills ran through Claude Code on the builder's computer, with the same model, prompts and rules as the Sprites. Box, the Sprites and the reset were not part of them.
+
+## Known limits
+
+- The days are simulated. Nobody is rung and nothing is paid.
+- Each day is taken by itself, so a job that has to be started the day before is missed.
+- The drill is sometimes wrong. The counts are on `/can-you-trust-it`, misses included.
+- The drill reads plain text only: `.md`, `.txt`, `.csv` and `.eml`.
