@@ -26,7 +26,9 @@ export function savedData(shipped: string, added?: string): () => PublicData {
       } catch { return [] }
     })
     const all = new Map([...base.nights, ...nights].map((n) => [n.runId, n]))
-    current = { ...base, nights: [...all.values()].sort((a, b) => b.runId.localeCompare(a.runId)) }
+    const newest = [...all.values()].sort((a, b) => b.runId.localeCompare(a.runId))
+    // A night's quotes are only true of the papers it was given.
+    current = { ...base, nights: newest, papers: newest[0]!.papers ?? base.papers }
     return current
   }
 }
