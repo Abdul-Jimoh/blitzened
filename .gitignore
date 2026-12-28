@@ -17,3 +17,4 @@ art/cache/
 
 # Built by npm run site.
 site/assets/
+__pycache__/

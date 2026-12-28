@@ -11,6 +11,7 @@ import argparse
 import json
 import math
 import pathlib
+import random
 import sys
 
 import bpy
@@ -170,6 +171,12 @@ GREEN = plain('green enamel', '#2f4a3f', 0.25, smudge=0.08)
 DARK = plain('dark plastic', '#1d201f', 0.4)
 COPPER = plain('copper pipe', '#a5643f', 0.35, 1.0, smudge=0.12)
 SHADE = linen_shade()
+SNOW = textured('snow', 'snow_02', 1.8, '#f3f7ff', bump=1.2, flat=.55, rough=.7)
+SNOW.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .25
+ICE = plain('ice', '#cfe2f2', .08)
+ICE.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = .7
+BERRY = textured('berry wool', 'wool_boucle', .4, '#c22f2b', bump=1.4, rough=1)
+PINE = textured('pine wool', 'wool_boucle', .3, '#2f6b45', bump=2.4, rough=1)
 
 
 # --- shapes --------------------------------------------------------------------------------------------------------
@@ -298,6 +305,7 @@ def table_lamp(key, x, y, z, watts, size=1.0):
 # --- the house ---------------------------------------------------------------------------------------------------------
 W, T = 3.0, 0.12        # half the width, and how thick the outer walls are
 DEEP = 3.0
+LEDGE = 4.65            # half the width of the ledge the house stands on
 BASE, G1 = 0.14, 2.32    # ground floor, and its ceiling
 F0, F1 = 2.46, 4.56      # first floor
 L0, EAVE, RIDGE = 4.70, 5.25, 7.40
@@ -433,9 +441,8 @@ lamp('way-in', (lx, ly, lz - .02), 9, .05)
 
 # --- living room: heat -------------------------------------------------------------------------------------------------------
 soft('rug', (-.6, .85), (.55, 2.0), (BASE, BASE + .03), RUG, .012)
-furniture('modern_arm_chair_01', (.38, 1.7, BASE + .03), turn=-28)
+furniture('modern_arm_chair_01', (-.04, 1.85, BASE + .03), turn=-16)
 furniture('side_table_01', (-.28, 2.2, BASE), turn=0, scale=.8)
-furniture('potted_plant_04', (.82, 2.62, BASE), turn=0)
 rod('floor lamp foot', (-.62, 2.45, BASE), (-.62, 2.45, BASE + .035), .15, BRASS)
 rod('floor lamp stem', (-.62, 2.45, BASE), (-.62, 2.45, 1.48), .016, BRASS)
 open_cone('floor lamp shade', (-.62, 2.45, 1.55), .25, .15, .3, SHADE)
@@ -546,8 +553,258 @@ for x in (1.6, 1.9):
 box('chest', (1.4, 2.45), (2.3, 2.85), (L0, L0 + .4), OAK, .012)
 
 # --- the shelf the house stands on, and the wall behind it --------------------------------------------------------------------------------
-box('shelf', (-4.2, 4.2), (-.6, DEEP + .5), (-.32, 0), SHELF, .015)
-box('wall behind', (-14, 14), (DEEP + .5, DEEP + .6), (-14, 14), BACK, 0)
+box('shelf', (-LEDGE, LEDGE), (-.6, DEEP + .5), (-.32, 0), SHELF, .015)
+# --- winter ----------------------------------------------------------------------------------------------------------------------------
+dice = random.Random(12)
+
+
+def rough_ground(x, y):
+    return .5 + .25 * math.sin(x * 2.1 + .7) * math.cos(y * 1.7) + .16 * math.sin(x * 5.3 + y * 3.1) + .09 * math.sin(x * 11 - y * 7)
+
+
+def snow_depth(x, y):
+    """Swept in front of the house, where the cords run, and heaped at its sides."""
+    aside = max(0, min(1, (abs(x) - 3.02) / .5))
+    back = max(0, min(1, (y + .1) / 1.6))
+    heap = aside * (.07 + .26 * back * rough_ground(x, y) + .05 * rough_ground(y * 2, x))
+    rim = 1 - max(0, min(1, (abs(x) - (LEDGE - .22)) / .22)) ** 2 * .8
+    return .012 + heap * rim + .008 * rough_ground(x * 3, y * 3)
+
+
+across, deep = 150, 60
+ground = []
+for j in range(deep + 1):
+    for i in range(across + 1):
+        x, y = -LEDGE - .02 + (2 * LEDGE + .04) * i / across, -.61 + (DEEP + 1.1) * j / deep
+        ground.append((x, y, snow_depth(x, y)))
+# The edge hangs over the front of the ledge a little, unevenly.
+lip = [(-LEDGE - .02 + (2 * LEDGE + .04) * i / across, -.625, -.035 - .05 * rough_ground(i * .31, 1.3) - .05 * max(0, (abs(-LEDGE + 2 * LEDGE * i / across) - 3.2))) for i in range(across + 1)]
+wide = across + 1
+faces = [(j * wide + i, j * wide + i + 1, (j + 1) * wide + i + 1, (j + 1) * wide + i) for j in range(deep) for i in range(across)]
+faces += [(len(ground) + i, len(ground) + i + 1, i + 1, i) for i in range(across)]
+drift = mesh('snow', ground + lip, faces, SNOW, 0)
+for p in drift.data.polygons:
+    p.use_smooth = True
+
+
+def snow_on(name, path, width, thick, tilt=None):
+    """A soft ridge of snow along a line. `tilt` says which way is up for it."""
+    path = [Vector(p) for p in path]
+    lengths = [0]
+    for a, b in zip(path, path[1:]):
+        lengths.append(lengths[-1] + (b - a).length)
+    n, m = max(12, int(lengths[-1] / .06)), 10
+    points = []
+    for i in range(n + 1):
+        d = lengths[-1] * i / n
+        k = next(k for k in range(len(path) - 1) if d <= lengths[k + 1] + 1e-6)
+        along = (path[k + 1] - path[k]).normalized()
+        at = path[k] + along * (d - lengths[k])
+        up = (Vector((0, 0, 1)) - along * along.z).normalized()
+        side = along.cross(up)
+        end = min(1, d / (width * .5), (lengths[-1] - d) / (width * .5))
+        fat = (1 - (1 - max(.02, end)) ** 2) ** .5
+        lump = .75 + .5 * rough_ground(d * 1.4 + len(name), 2.2)
+        for j in range(m + 1):
+            a = math.pi * j / m
+            points.append(tuple(at + side * math.cos(a) * width / 2 * (.85 + .15 * fat) + up * (math.sin(a) ** .7 * thick * lump * fat - .012)))
+    ob = mesh(name, points, [(i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j) for i in range(n) for j in range(m)], SNOW, 0)
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return ob
+
+
+for side in (-1, 1):
+    x = side * (W - T / 2)
+    snow_on(f'gable snow {side}', [(x, -.05, EAVE + .01), (x, DEEP / 2, RIDGE + .01), (x, DEEP + .1, EAVE + .01)], .24, .15)
+snow_on('ridge snow', [(-W - .13, DEEP / 2 + .02, RIDGE + .03), (W + .13, DEEP / 2 + .02, RIDGE + .03)], .42, .2)
+snow_on('chimney snow', [(.07, 1.7, RIDGE + .59), (.85, 1.7, RIDGE + .59)], .64, .17)
+
+
+def icicle(x, y, z, long, thick):
+    rod('icicle', (x, y, z + .02), (x, y, z - long), thick, ICE, top=.002, sides=9)
+
+
+x = -LEDGE + .1
+while x < LEDGE - .1:
+    # Never where a cord comes over the edge.
+    if min(abs(x - (-3.15 + i * .7)) for i in range(10)) > .1 and not 3.25 < x < 4.15:
+        icicle(x, -.61, -.06, dice.uniform(.06, .34) * (1.2 if abs(x) > 3.3 else .8), dice.uniform(.014, .026))
+    x += dice.uniform(.05, .17)
+for side in (-1, 1):
+    for i in range(3):
+        icicle(side * (W - T / 2 + .05), -.05 + i * .09, EAVE, dice.uniform(.1, .26), .016)
+
+# Coloured lights in two sets, photographed apart, so that the page can let one rest while the other shines.
+COLOURS = {'gold': '#ffb340', 'red': '#ff3b2a', 'green': '#38e06a', 'blue': '#4c8dff', 'pink': '#ff5fa8'}
+FAIRY = {'fairy-a': [], 'fairy-b': []}
+SKINS = {}
+for group in FAIRY:
+    for name, colour in COLOURS.items():
+        skin = plain(f'{group} {name}', colour, .2)
+        inputs = skin.node_tree.nodes['Principled BSDF'].inputs
+        inputs['Emission Color'].default_value, inputs['Emission Strength'].default_value = linear(colour), 0
+        SKINS[group, name] = skin
+        FAIRY[group].append((skin, 20 if name in ('gold', 'pink', 'green') else 30))
+WIRE = plain('wire', '#14241c', .6)
+counted = 0
+
+
+def bulb(at, radius=.042):
+    global counted
+    group, name = ('fairy-a', 'fairy-b')[counted % 2], list(COLOURS)[(counted * 3) % 5]
+    counted += 1
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=radius, location=at)
+    bpy.context.object.scale.z = 1.35
+    finish(bpy.context.object, SKINS[group, name], 0, smooth=True)
+
+
+def string(a, b, sag, count, radius=.042):
+    a, b = Vector(a), Vector(b)
+    points = [a.lerp(b, i / 40) - Vector((0, 0, sag * 4 * (i / 40) * (1 - i / 40))) for i in range(41)]
+    for p, q in zip(points, points[1:]):
+        rod('wire', p, q, .008, WIRE, sides=6)
+    for i in range(count):
+        t = (i + .5) / count
+        at = a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t) + radius * 1.3))
+        bulb(at, radius)
+
+
+front = -.09
+for side in (-1, 1):
+    x = side * (W - .02)
+    string((x, front, EAVE + .02), (x, DEEP / 2 - .06, RIDGE - .02), .03, 9)
+for i in range(4):
+    a = -W + .05 + i * (2 * W - .1) / 4
+    string((a, front, F1 + .08), (a + (2 * W - .1) / 4, front, F1 + .08), .17, 7)
+string((-W, DEEP / 2 - .22, RIDGE + .02), (W, DEEP / 2 - .22, RIDGE + .02), .05, 20)
+
+
+def snowy(ob):
+    """Snow settles on whatever faces up."""
+    for m in ob.data.materials:
+        tree = m.node_tree
+        bsdf = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        link = bsdf.inputs['Base Color'].links
+        if not link or m.get('snowy'):
+            continue
+        m['snowy'] = True
+        geometry, split, lie, mix = (tree.nodes.new(k) for k in ('ShaderNodeNewGeometry', 'ShaderNodeSeparateXYZ', 'ShaderNodeMapRange', 'ShaderNodeMix'))
+        mix.data_type = 'RGBA'
+        lie.inputs['From Min'].default_value, lie.inputs['From Max'].default_value = .25, .75
+        tree.links.new(geometry.outputs['Normal'], split.inputs[0])
+        tree.links.new(split.outputs['Z'], lie.inputs['Value'])
+        tree.links.new(lie.outputs['Result'], mix.inputs['Factor'])
+        tree.links.new(link[0].from_socket, mix.inputs['A'])
+        mix.inputs['B'].default_value = (.85, .9, 1, 1)
+        tree.links.new(mix.outputs['Result'], bsdf.inputs['Base Color'])
+
+
+bpy.ops.import_scene.gltf(filepath=str(CACHE / 'models' / 'fir_sapling' / 'fir_sapling.gltf'))
+FIRS = {o.name[-1]: o for o in bpy.context.selected_objects if o.type == 'MESH' and o.name.startswith('fir_sapling_')}
+STANDS = {'a': (-.01, .015, 1.29, .43), 'b': (.99, .02, .95, .32), 'c': (1.995, .005, .74, .32)}
+for ob in FIRS.values():
+    ob.hide_render = ob.hide_viewport = True
+
+
+def fir(kind, at, scale, turn=0, snow=True):
+    source = FIRS[kind]
+    ob = source.copy()
+    ob.data = source.data.copy() if not snow else source.data
+    ob.hide_render = ob.hide_viewport = False
+    if snow:
+        snowy(ob)
+    else:
+        for i, m in enumerate(ob.data.materials):
+            ob.data.materials[i] = m.copy()
+    scene.collection.objects.link(ob)
+    holder = bpy.data.objects.new('fir', None)
+    scene.collection.objects.link(holder)
+    ob.parent = holder
+    ob.matrix_parent_inverse.identity()
+    cx, cy, _, _ = STANDS[kind]
+    ob.location = ob.location - Vector((cx, cy, 0))
+    holder.location, holder.scale, holder.rotation_euler = at, (scale,) * 3, (0, 0, math.radians(turn))
+    return holder
+
+
+def dressed(kind, at, scale, count, turns, star, radius=.04):
+    _, _, tall, half = STANDS[kind]
+    x, y, z = at
+    tall, half = tall * scale, half * scale
+    for i in range(count):
+        t = (i + .5) / count
+        up = .16 + .74 * t
+        a = t * turns * 2 * math.pi
+        reach = half * (1 - up) * .98 + .02
+        bulb((x + reach * math.cos(a), y + reach * math.sin(a), z + up * tall), radius)
+    top = Vector((x, y - .02, z + tall + star * .5))
+    points = [top + Vector(((star if i % 2 == 0 else star * .42) * math.sin(i * math.pi / 5), 0, (star if i % 2 == 0 else star * .42) * math.cos(i * math.pi / 5))) for i in range(10)]
+    points = [tuple(p) for p in points] + [tuple(top + Vector((0, d, 0))) for d in (-.05, .05)]
+    mesh('star', points, [(i, (i + 1) % 10, 10) for i in range(10)] + [((i + 1) % 10, i, 11) for i in range(10)], STAR, 0)
+
+
+STAR = plain('star', '#ffcf5a', .25, .4)
+STAR.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = linear('#ffc046')
+FAIRY['fairy-a'].append((STAR, 5))
+FAIRY['fairy-b'].append((STAR, 5))
+# The smallest tree is indoors, so it has no snow on it. It is copied first, before snow settles on the others.
+fir('b', (.7, 1.75, BASE), 1.42, 40, snow=False)
+dressed('b', (.7, 1.75, BASE), 1.42, 22, 4, .085, .026)
+fir('a', (-3.95, 1.75, .1), 2.45, 20)
+dressed('a', (-3.95, 1.75, .1), 2.45, 46, 6, .17, .046)
+fir('c', (3.86, 2.35, .12), 2.9, 100)
+dressed('c', (3.86, 2.35, .12), 2.9, 26, 5, .1, .04)
+fir('b', (4.35, 1.2, .08), 1.25, 10)
+fir('c', (-3.45, 3.0, .1), 2.0, 200)
+
+# Presents under the small tree.
+for x, y, w, d, h, paper, ribbon in ((.84, 1.12, .24, .2, .2, BERRY, CREAM), (.56, 1.16, .17, .17, .25, GREEN, BERRY), (.68, .92, .2, .16, .1, CREAM, BERRY)):
+    box('present', (x - w / 2, x + w / 2), (y - d / 2, y + d / 2), (BASE, BASE + h), paper, .008)
+    box('ribbon', (x - .018, x + .018), (y - d / 2 - .004, y + d / 2 + .004), (BASE, BASE + h + .005), ribbon, 0)
+    box('ribbon', (x - w / 2 - .004, x + w / 2 + .004), (y - .018, y + .018), (BASE, BASE + h + .005), ribbon, 0)
+    for turn in (35, -35):
+        ring('bow', (x + (.035 if turn > 0 else -.035), y, BASE + h + .03), .032, .011, ribbon, (math.radians(90), math.radians(turn), 0))
+# A wreath on the front door, seen from the inside.
+wx, wy, wz = (dx0 + dx1) / 2, DEEP - T - .035, 1.5
+ring('wreath', (wx, wy, wz), .19, .055, PINE, (math.radians(90), 0, 0))
+for i in range(9):
+    a = i * 2 * math.pi / 9
+    ball('berry', (wx + .19 * math.cos(a), wy - .055, wz + .19 * math.sin(a)), .02, BERRY)
+for turn in (40, -40):
+    ring('wreath bow', (wx + (.05 if turn > 0 else -.05), wy - .06, wz - .2), .045, .014, BERRY, (math.radians(90), math.radians(turn), 0))
+# Three stockings on the chimney.
+box('mantel', (.06, .86), (1.42, 1.56), (L0 + 1.12, L0 + 1.17), OAK, .008)
+for i, cloth in enumerate((BERRY, PINE, BERRY)):
+    x, z = .2 + i * .25, L0 + 1.1
+    outline = [(-.06, 0), (.06, 0), (.06, -.2), (.13, -.27), (.12, -.33), (0, -.34), (-.055, -.28)]
+    points = [(x + a, y, z + b) for y in (1.46, 1.52) for a, b in outline]
+    n = len(outline)
+    mesh('stocking', points, [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [((k + 1) % n, k, n + k, n + (k + 1) % n) for k in range(n)], cloth, .02)
+    soft('cuff', (x - .072, x + .072), (1.45, 1.53), (z - .06, z + .01), LINEN, .02)
+# A snowman by the wall.
+sx, sy, sz = 3.72, .28, .1
+for z, radius in ((.24, .29), (.62, .21), (.92, .15)):
+    ball('snowman', (sx, sy, sz + z), radius, SNOW)
+ring('scarf', (sx, sy, sz + .78), .15, .038, BERRY)
+soft('scarf end', (sx + .02, sx + .1), (sy - .24, sy - .19), (sz + .5, sz + .78), BERRY, .02)
+rod('nose', (sx - .02, sy - .14, sz + .92), (sx - .07, sy - .32, sz + .91), .026, plain('carrot', '#e2762a', .7), top=.004)
+for x in (-.06, .045):
+    ball('coal', (sx + x, sy - .135, sz + .98), .017, DARK)
+for z in (.5, .62, .72):
+    ball('coal', (sx - .02, sy - .2, sz + z), .017, DARK)
+for side, up in ((-1, .22), (1, .12)):
+    rod('arm', (sx + side * .17, sy, sz + .66), (sx + side * .46, sy - .06, sz + .66 + up), .013, OAK, top=.007)
+rod('hat brim', (sx, sy, sz + 1.03), (sx, sy, sz + 1.05), .17, DARK)
+rod('hat', (sx, sy, sz + 1.05), (sx, sy, sz + 1.25), .11, DARK, top=.12)
+rod('hat band', (sx, sy, sz + 1.06), (sx, sy, sz + 1.1), .114, BERRY)
+# A letterbox, for the papers.
+bx, by = -3.72, -.05
+rod('post', (bx, by, 0), (bx, by, .72), .035, OAK)
+box('letterbox', (bx - .13, bx + .13), (by - .2, by + .2), (.72, .9), BERRY, .03)
+rod('letterbox top', (bx, by - .2, .9), (bx, by + .2, .9), .13, BERRY)
+box('letterbox door', (bx - .1, bx + .1), (by - .21, by - .2), (.75, .9), IRON, .01)
+snow_on('letterbox snow', [(bx, by - .22, 1.015), (bx, by + .22, 1.015)], .24, .09)
 
 table_lamp('regular-bills', -2.02, 2.38, L0 + .67, 9)
 table_lamp('internet', 2.2, 2.55, L0 + .67, 6, .85)
@@ -560,7 +817,7 @@ box('boiler', (1.3, 1.66), (y - .22, y), (1.4, 2.02), CREAM, .02)
 rod('boiler dial', (1.48, y - .22, 1.58), (1.48, y - .235, 1.58), .05, IRON)
 rod('boiler pipe', (1.4, y - .1, BASE + .9), (1.4, y - .1, 1.4), .02, COPPER)
 lamp('boiler', (1.5, y - .42, 1.76), 2.2, .03, show=False)
-furniture('wicker_basket_01', (.5, .5, BASE), turn=10, scale=1.9)
+furniture('wicker_basket_01', (.42, .42, BASE), turn=10, scale=1.9)
 soft('pet blanket', (.28, .72), (.33, .67), (BASE + .06, BASE + .15), BLANKET, .05)
 lamp('pet', (.5, .28, BASE + .62), 1.8, .03, show=False)
 ball('the ball', (-1.75, .75, BASE + .125), .125, textured('ball', 'wool_boucle', .3, '#c25a2a', bump=.5, rough=.7))
@@ -606,7 +863,7 @@ def sky(key, at, aim, size, watts, colour):
     SKIES[key] = ob
 
 
-sky('moon', (-9, -13, 13), (0, 1, 3), 3.5, 620, '#b9d6c6')
+sky('moon', (-9, -13, 13), (0, 1, 3), 3.5, 2600, '#a9c4ff')
 sky('day', (-8, -15, 10), (0, 1, 3), 9, 2600, '#fff1dc')
 
 # --- the camera -------------------------------------------------------------------------------------------------------------------------------
@@ -657,7 +914,7 @@ places = {
     'lamps': {key: on_picture(light.location) for key, (light, _, _) in LAMPS.items()},
     'cords': {key: [on_picture(p) for p in points] for key, points in CORDS.items()},
     'hooks': [on_picture((x, -.69, -.16)) for x in (3.45, 3.71, 3.97)],
-    'shelf': {'left': on_picture((-4.2, -.6, 0)), 'right': on_picture((4.2, -.6, 0)), 'bottom': on_picture((0, -.6, -.32))},
+    'shelf': {'left': on_picture((-LEDGE, -.6, 0)), 'right': on_picture((LEDGE, -.6, 0)), 'bottom': on_picture((0, -.6, -.32))},
     'camera': {'at': list(camera.location), 'turn': list(camera.rotation_euler), 'angle': 22},
 }
 (OUT / 'places.json').write_text(json.dumps(places, indent=1) + '\n')
@@ -673,13 +930,21 @@ if args.sketch:
     bpy.ops.render.render(write_still=True)
     sys.exit(0)
 
-wanted = [*SKIES, *LAMPS] if args.lights == 'all' else args.lights.split(',')
+r.film_transparent = True
+r.image_settings.color_mode = 'RGBA'
+wanted = [*SKIES, *LAMPS, *FAIRY] if args.lights == 'all' else args.lights.split(',')
 regions = json.loads((HERE / 'regions.json').read_text()) if (HERE / 'regions.json').exists() and args.percent > 50 else {}
 W_PX, H_PX = (round(v * args.percent / 100) for v in (r.resolution_x, r.resolution_y))
 r.use_border = r.use_crop_to_border = True
 for key in wanted:
     for name, ob in SKIES.items():
         ob.hide_render = name != key
+    # Moonlight comes from the whole sky too, a little.
+    background = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')
+    background.inputs['Color'].default_value, background.inputs['Strength'].default_value = (.24, .38, 1, 1), .1 if key == 'moon' else 0
+    for name, skins in FAIRY.items():
+        for skin, glow in skins:
+            skin.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = glow if name == key else 0
     for name, (light, skin, glow) in LAMPS.items():
         light.hide_render = name != key
         skin.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = glow if name == key else 0

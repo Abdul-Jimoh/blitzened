@@ -5,8 +5,8 @@ import bpy
 import numpy as np
 
 
-def photograph(folder, light):
-    """Linear light, top row first."""
+def photograph(folder, light, matte=False):
+    """Linear light, top row first. With `matte`, how much of each pixel the house covers, three times over."""
     whole = None
     parts = sorted(folder.glob(f'{light}.*.json'), key=lambda f: int(f.name.split('.')[-2]))
     for i, note in enumerate(parts):
@@ -19,7 +19,8 @@ def photograph(folder, light):
         pixels = np.empty(iw * ih * 4, dtype=np.float32)
         image.pixels.foreach_get(pixels)
         bpy.data.images.remove(image)
-        rgb = np.maximum(pixels.reshape(ih, iw, 4)[::-1, :, :3], 0)
+        rgba = pixels.reshape(ih, iw, 4)[::-1]
+        rgb = np.repeat(rgba[:, :, 3:], 3, axis=2) if matte else np.maximum(rgba[:, :, :3], 0)
         if whole is None:
             whole = np.zeros((h, w, 3), dtype=np.float32)
             whole[y0:y1, x0:x1] = rgb

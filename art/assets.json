@@ -18,7 +18,8 @@
   "side_table_01",
   "brass_pot_01",
   "wooden_stool_01",
-  "tea_set_01"
+  "tea_set_01",
+  "fir_sapling"
  ],
  "textures": [
   "white_plaster_rough_01",
@@ -30,6 +31,7 @@
   "plastered_wall_04",
   "wool_boucle",
   "roof_planks",
-  "interior_tiles"
+  "interior_tiles",
+  "snow_02"
  ]
 }

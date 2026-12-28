@@ -14,7 +14,7 @@ const story = storyOf(read<PublicData['nights']>('nights')[0]!, read<PublicData[
 const steps = stepsOf(story)
 const levels = (id: string) => Object.fromEntries(steps.find((s) => s.id === id)!.scene.hangs.map((h) => [h.lamp, h.level]))
 for (const [name, lamps] of Object.entries({ lit: levels('start'), dark: {}, night: levels(story.daysCoped < story.days ? 'stop' : `day-${story.days}`) })) {
-  for (const [file, bytes] of Object.entries(await finished(join(ROOT, 'site', 'house'), name, lamps))) {
+  for (const [file, bytes] of Object.entries(await finished(join(ROOT, 'site', 'house'), name, lamps, name === 'lit' ? join(to, 'sky-wide.webp') : undefined))) {
     writeFileSync(join(to, file), bytes)
     console.log(file, `${Math.round(bytes.length / 1024)} KB`)
   }
