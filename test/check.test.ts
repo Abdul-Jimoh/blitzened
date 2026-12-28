@@ -420,6 +420,14 @@ describe('what the third check walked past', () => {
     expect(letIn(paper, [{ what: 'padlock code', value: '4471', source: q('roof.md', 'The padlock code is 4471.') }]).ok).toBe(true)
   })
 
+  it.each([['Wifi: it is called Quayside, and the password is on my phone.', 'the password'], ['The wifi is Quayside. The wifi password is only in my head.', 'the wifi password']])('is stuck on a password that the owner took along: "%s"', (text, what) => {
+    const paper: Paper = { name: 'fridge.md', text }
+    const online = (needs: Need[], papers: Paper[]) => checkPlan({ ...problem, id: 'basic-internet', thing: 'internet', basic: true, proof: q('', '') }, [step('do', 'Connect to Quayside with the password.', q('fridge.md', text), needs)], papers, DAY4)
+    expect(online([], [paper]).stuck).toMatchObject({ kind: 'missing', what })
+    const other: Paper = { name: 'router.txt', text: 'Password: seven-quiet-geese' }
+    expect(online([{ what: 'wifi password', value: 'seven-quiet-geese', source: q('router.txt', 'Password: seven-quiet-geese') }], [paper, other]).ok).toBe(true)
+  })
+
   const slips = (until: string): Paper => ({ name: 'folder.md', text: `Repeat slip for Biscuit, from the vet\nValid until: ${until}\n\nParking permit for the car\nValid until: 01/01/2020` })
   const cat: Paper = { name: 'cat.md', text: 'Collect the tablets for Biscuit from Riverside Pharmacy, 4 High Street. Take the repeat slip.' }
   const collect = (until: string) => checkPlan({ ...problem, thing: 'tablets', proof: q('cat.md', 'Collect the tablets') }, [step('visit', 'Take the repeat slip to Riverside Pharmacy, 4 High Street, and collect the tablets.', q('cat.md', 'Collect the tablets for Biscuit from Riverside Pharmacy, 4 High Street.'))], [cat, slips(until)], DAY4)

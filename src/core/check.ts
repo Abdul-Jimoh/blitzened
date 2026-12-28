@@ -79,14 +79,17 @@ function bankSendsCode(step: Step, papers: Paper[]): { paper: Paper; line: strin
 /** "The padlock code is held by the engineer": the code, and who has it. */
 const HELD_BY = /\b((?:[\w-]+ )?(?:code|pin|password|passcode|combination))\b[^.;]*?\b(?:is|are) (?:held|kept|known)(?: only)? (?:by|with) ((?:the |our |my )?[\w'-]+(?: [A-Z][\w'-]+)*)/i
 
-/** A code that only somebody else has, when the plan neither has it nor gets it from them. */
+/** "The password is on my phone": the owner is away, and so is the phone. */
+const WITH_OWNER = /\b((?:[\w-]+ )?(?:code|pin|password|passcode|combination|login))\b[^.;,]*?(?:\b(?:is|are)|'s)(?: only| just| saved| stored| written)* (?:on|in) my (?:own )?(?:phone|mobile|head|wallet|purse|handbag|bag|pocket|laptop|email|inbox)\b/i
+
+/** A code that only somebody else has, or the owner took along, when the plan neither has it nor gets it from them. */
 function heldElsewhere(sentence: string, step: Step, index: number, plan: Plan): string | null {
-  const held = normalise(sentence).match(HELD_BY)
+  const held = normalise(sentence).match(HELD_BY) ?? normalise(sentence).match(WITH_OWNER)
   if (!held) return null
-  const [code, holder] = [held[1]!.toLowerCase(), held[2]!.replace(/^(?:the|our|my) /i, '')]
+  const [code, holder] = [held[1]!.toLowerCase().replace(/^(?:the|my|its|and) /, ''), held[2]?.replace(/^(?:the|our|my) /i, '')]
   const key = code.split(' ').at(-1)!
   if (step.needs.some((n) => hasWord(n.what, key) && met(n, index, plan))) return null
-  return plan.steps.slice(0, index + 1).some((s) => reaches(s, holder, plan)) ? null : code
+  return plan.steps.slice(0, index + 1).some((s) => holder && reaches(s, holder, plan)) ? null : code
 }
 
 const NOUN = '(?:number|reference|ref|pin|code|password|id)'
@@ -410,7 +413,7 @@ function unwritten(problem: Problem, plan: Plan): Stuck | null {
     const answered = needs.some(({ n, i }) => {
       const from = paperNamed(plan.papers, n.source.paper)
       const elsewhere = from !== undefined && !linesOf(from, n.source.quote).includes(line)
-      return assumedCovers(n, plan) || (elsewhere && /\d/.test(n.value ?? '') && writtenDown(n, plan) && phoneNumbers(n.value ?? '').length === 0) || askable(n, i, plan)
+      return assumedCovers(n, plan) || (elsewhere && (/\d/.test(n.value ?? '') || /\bpass(?:word|phrase)\b/i.test(n.what)) && writtenDown(n, plan) && phoneNumbers(n.value ?? '').length === 0) || askable(n, i, plan)
     })
     if (!answered) {
       const named = needs.find(({ n, i }) => !met(n, i, plan))?.n.what
