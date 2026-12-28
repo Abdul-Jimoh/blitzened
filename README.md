@@ -47,14 +47,13 @@ Partly, and the site says how far. We hid gaps in ten made-up homes that the dri
 
 | | Result |
 |---|---|
-| Homes where it stopped on the right day | 6 of 10. We had asked for 9 |
-| Hidden gaps it found | 39 of 45 |
-| False alarms | 15 |
-| Wrong drills that stopped too early | 4 of 4 |
+| Homes where it stopped on the right day | 9 of 10. We had asked for 9 |
+| Hidden gaps it found | 36 of 45 |
+| False alarms | 13 |
 
-Every wrong drill stopped too early, never too late. It also walked past 6 gaps without noticing, so a good score is not a promise. These are the results from when the drills ran, before any rule was put right.
+The one miss stopped too early, not too late. It also walked past 9 gaps without noticing, so a good score is not a promise. These are the results from when the drills ran.
 
-We corrected the marking after seeing these results. At first a gap counted only if the drill quoted the same line as our answer, which gave 33 of 45. Now it also counts if the drill says that the same fact is missing.
+This was the fourth check, and the first to pass. The third, on ten other homes, was meant to be the last: it got 6 of 10. We put right the rules behind its misses, then ran this one on ten new homes, with the answers locked in first. Over all four checks, 25 of 38 drills were right, and every miss was too early. All four are on [the page](https://blitzened.fly.dev/can-you-trust-it).
 
 In the sample house it found 20 of 20 hidden facts over four drills, with no false alarms. That proves less, because the drill was built on that house.
 

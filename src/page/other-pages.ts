@@ -16,7 +16,7 @@ export function overall(checks: PublicData['scoreboard']['checks']): { found: nu
 }
 
 type Check = PublicData['scoreboard']['checks'][number]
-const checkTable = (c: Check): Html => html`<table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What ${c.houses.every((h) => h.drills === 1) ? 'the drill' : 'each drill'} said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} days</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>${h.drills === 1 ? 'Wrong' : `Wrong in ${h.drills - h.rightDrills} of ${h.drills}`}</b>`}</td></tr>`)}</tbody></table>`
+const checkTable = (c: Check): Html => html`<table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What ${c.houses.every((h) => h.drills === 1) ? 'the drill' : 'each drill'} said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} ${h.right === 1 ? 'day' : 'days'}</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>${h.drills === 1 ? 'Wrong' : `Wrong in ${h.drills - h.rightDrills} of ${h.drills}`}</b>`}</td></tr>`)}</tbody></table>`
 
 /** Which way the wrong drills were wrong. */
 function verdictOn({ early, late }: { early: number; late: number }): string {
@@ -44,10 +44,10 @@ export function testPage(data: PublicData): { body: Html; title: string } {
 <p><span class="big-score">${last.found} of ${last.planted}</span> hidden gaps found</p>
 <p><span class="big-score">${last.falseAlarms}</span> false alarms: jobs it called stuck that weren't on our list</p></div>
 <p class="says">${verdictOn(sum)}</p>
-<p>${sum.early > 0 && 'Too early means it called a job stuck that the papers did cover. '}${sum.late > 0 && 'Too late means it walked past the first gap. '}It walked past ${last.planted - last.found} of the ${last.planted} gaps without noticing, so a good score is not a promise. We had asked for 9 of 10 right, and ${last.right >= 0.9 * last.drills ? 'it got there' : "it didn't get there"}.</p>
+<p>${sum.early > 0 && 'Too early means it stopped before the first gap on our list. '}${sum.late > 0 && 'Too late means it walked past the first gap. '}It walked past ${last.planted - last.found} of the ${last.planted} gaps without noticing, so a good score is not a promise. We had asked for 9 of 10 right, and ${last.right >= 0.9 * last.drills ? 'it got there' : "it didn't get there"}.</p>
 ${corrected(last)}
 <details class="check"><summary><h3>The ${last.houses.length} homes, one by one</h3></summary>${checkTable(last)}<p>${last.note}</p></details>
-<details class="check"><summary><h3>How the check was done</h3></summary><p>A model wrote the homes from a short brief, with five planted gaps in all but one, which has none. We put right the mistakes we found in them, and locked in each home and its answers before the first drill on it. Then we compared the day the drill stopped with the right day. The days, gaps and false alarms are what each drill said when it ran, before any rule was put right. We had meant the third check to be the last, and ran this one after putting right what that one showed.</p></details>
+<details class="check"><summary><h3>How the check was done</h3></summary><p>A model wrote the homes from a short brief, with five planted gaps in all but one, which has none. We put right the mistakes we found in them, and locked in each home and its answers before the first drill on it. Then we compared the day the drill stopped with the right day. The days, gaps and false alarms are what each drill said when it ran. We had meant the third check to be the last, and ran this one after putting right what that one showed.</p></details>
 ${earlier.map((c) => html`<details class="check"><summary><h3>${c.name}: ${c.right} of ${c.drills} right</h3></summary><p>${c.bar} ${c.note}</p>
 <p>These drills found ${c.found} of ${c.planted} planted gaps, and ${c.falseAlarms} of the jobs they called stuck were not on our list.</p>${corrected(c)}
 ${checkTable(c)}</details>`)}
