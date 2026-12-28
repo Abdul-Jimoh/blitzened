@@ -92,6 +92,10 @@ const NAMED_PLACE = new RegExp(`\\b[A-Z][\\w'&]+ (?:[A-Z][\\w'&]+ )?(${PUBLIC_PL
 const WHERE_IT_IS = /\b(?:address|location)\b/i
 const PRIVATE_ADDRESS = /\b(?:e-?mail|web|postal|forwarding|delivery|new|home)\s+(?:address|location)\b|\bnew address\b/i
 const MONEY = /(?:[£$€]\s?\d)|\b\d+[.,]\d{2}\b(?![./-]\d)|\b\d+(?:[.,]\d{2})?\s?(?:pounds|dollars|euros|gbp|usd|eur)\b/i
+/** Paid by card where you stand: the desk or the driver's machine says how much. Cash has to be brought, so there the amount counts. */
+const PAID_THERE = /\b(?:paid|pay|pays|payable|payment)\b[^.]*\b(?:(?:at|on) (?:the|our) (?:desk|counter|till|reception(?: desk)?)|on delivery|driver's machine|card machine)\b[^.]*\bcard\b|\b(?:paid|pay|pays|payable)\b[^.]*\bcard\b[^.]*\b(?:at the (?:desk|counter|till|reception)|driver's machine)\b/i
+/** Too late today, or shut today. The papers do say how; it only had to be done on another day. */
+const WRONG_MOMENT = /\b(?:already|has|have|had) (?:already )?passed\b|\b(?:is|are) (?:closed|shut)\b|\bclosed (?:today|on \w+days?)\b/i
 const PAY_ROUTE = /\b(?:cash|card|direct debit|bank transfer|cheque|check|online|sort code)\b/i
 
 /** Names in the step that the papers describe as holding something, such as "Ines has the account number". */
@@ -317,7 +321,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   if (step.action === 'pay') {
     // How to pay and how much are often in two papers: a guide and a bill.
     const amountKnown = step.needs.some((n) => MONEY.test(n.value ?? '') && met(n, index, plan))
-    if (!MONEY.test(section) && !amountKnown && !has(/amount|how much|price|cost/i)) return stuck('missing', 'the amount to pay', paper.name, linesOf(paper, step.source.quote))
+    if (!MONEY.test(section) && !amountKnown && !PAID_THERE.test(section) && !has(/amount|how much|price|cost/i)) return stuck('missing', 'the amount to pay', paper.name, linesOf(paper, step.source.quote))
     if (numbers.length === 0 && !PAY_ROUTE.test(section) && !has(/payee|who|how to pay|account/i)) return stuck('missing', 'who to pay and how', paper.name, linesOf(paper, step.source.quote))
   }
   if (step.action === 'book' && numbers.length === 0 && phoneNumbers(section).length === 0 && !/\w\.\w{2,}\/\w/.test(section)) {
@@ -398,6 +402,6 @@ export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date
   }
   if (later) return later
   const left = unwritten(problem, plan)
-  if (left || !stoppedBy || !findQuote(papers, stoppedBy.source) || steps.some((s) => canLookUp(stoppedBy.what, s)) || asksHolderOf(stoppedBy, plan)) return verdict(left)
+  if (left || !stoppedBy || WRONG_MOMENT.test(stoppedBy.what) || !findQuote(papers, stoppedBy.source) || steps.some((s) => canLookUp(stoppedBy.what, s)) || asksHolderOf(stoppedBy, plan)) return verdict(left)
   return verdict(stuck('missing', withThe(stoppedBy.what), stoppedBy.source.paper, linesOf(paperNamed(papers, stoppedBy.source.paper)!, stoppedBy.source.quote)))
 }

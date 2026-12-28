@@ -343,6 +343,21 @@ describe('plans', () => {
     // A sum no paper gives is no amount.
     expect(pay('£400.00').ok).toBe(false)
   })
+  it('needs no amount for a fee paid by card at the desk, but does for cash', () => {
+    const p: Problem = { ...problem, thing: 'fee', proof: q('vet.eml', 'The fee is paid') }
+    const pay = (text: string) => checkPlan(p, [step('pay', 'Pay the fee at the desk.', q('vet.eml', 'The fee is paid'))], [{ name: 'vet.eml', text }], DAY4)
+    expect(pay('The fee is paid at the desk by card.').ok).toBe(true)
+    expect(pay('The fee is paid at the desk in cash.').stuck?.what).toBe('the amount to pay')
+    expect(pay('The fee is paid by card.').stuck?.what).toBe('the amount to pay')
+  })
+  it('does not call it a gap in the papers when only the hour or the day was wrong', () => {
+    const bins: Paper = { name: 'bins.md', text: 'Put the blue box out the night before, by the gate.' }
+    const p: Problem = { ...problem, thing: 'box', proof: q('bins.md', 'Put the blue box out') }
+    const stop = (what: string) => checkPlan(p, [step('do', 'Put the blue box by the gate.', q('bins.md', 'Put the blue box out the night before'))], [bins], DAY4, { stoppedBy: { what, source: q('bins.md', 'the night before, by the gate') } })
+    expect(stop('the night-before time has already passed').ok).toBe(true)
+    expect(stop('the shop is closed on Sundays').ok).toBe(true)
+    expect(stop('which gate it is').ok).toBe(false)
+  })
   it('asks nobody at home for the code a visitor lets herself in with', () => {
     const p: Problem = { ...problem, thing: 'Priya', proof: q('g.md', 'Priya comes on Saturdays') }
     const open = (text: string) => checkPlan(p, [step('do', 'Open the door to Priya at 10:00.', q('g.md', 'Priya comes on Saturdays'))], [{ name: 'g.md', text }], DAY4)
