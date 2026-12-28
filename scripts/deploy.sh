@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 npm run --silent build & build=$!
 npm run --silent site
 wait "$build"
-COPYFILE_DISABLE=1 tar --no-xattrs -czf dist/page.tgz -C site assets fonts house pictures -C ../data public
+COPYFILE_DISABLE=1 tar --no-xattrs -czf dist/page.tgz -C site assets fonts house pictures sound -C ../data public
 
 build_of() { node -p "require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync('$1')).digest('hex').slice(0, 12)"; }
 # A service made again with the same command isn't started again, and the old program answers its health check just as well.

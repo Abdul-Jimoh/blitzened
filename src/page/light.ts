@@ -5,6 +5,8 @@ export interface Places {
   lamps: Record<string, [number, number]>
   cords: Record<string, [number, number][]>
   hooks: [number, number][]
+  /** Changes with the pictures, so that nobody is shown old ones from their own memory. */
+  made?: string
   camera: { at: [number, number, number]; turn: [number, number, number]; angle: number }
 }
 
@@ -35,10 +37,10 @@ export function addLight(sum: Float32Array, wide: number, high: number, data: Ar
   }
 }
 
-/** How much of the picture shows this near an edge, so that the wall runs into the page without a line. */
+/** Light in the air around the house dies away before the picture ends, so that no line shows on the sky. */
 export function edge(u: number, v: number): number {
-  const soft = (d: number, over: number) => smooth(d / over)
-  return soft(u, 0.16) * soft(1 - u, 0.14) * soft(v, 0.05) * soft(1 - v, 0.2)
+  const soft = (d: number) => smooth(d / 0.08)
+  return soft(u) * soft(1 - u) * soft(v) * soft(1 - v)
 }
 
 const STEPS = 4096
@@ -49,18 +51,24 @@ const SCREEN = Float32Array.from({ length: STEPS + 1 }, (_, i) => {
   return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
 })
 const screen = (light: number) => SCREEN[Math.min(STEPS, Math.round(Math.sqrt(light / 60) * STEPS))]!
-const toLight = (byte: number) => { const v = byte / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
 
-/** The finished pixels, on a wall that is never darker than the page around it. */
-export function develop(sum: Float32Array, wide: number, high: number, out: Uint8ClampedArray, channels: 3 | 4, page: readonly [number, number, number]): void {
-  const base = page.map(toLight)
-  for (let y = 0, from = 0, to = 0; y < high; y++) {
-    for (let x = 0; x < wide; x++, from += 3, to += channels) {
-      const shown = edge(x / wide, y / high)
-      out[to] = screen(sum[from]! * shown + base[0]!)
-      out[to + 1] = screen(sum[from + 1]! * shown + base[1]!)
-      out[to + 2] = screen(sum[from + 2]! * shown + base[2]!)
-      if (channels === 4) out[to + 3] = 255
+/** The finished pixels with see-through surroundings. `matte` says how much of each pixel the house covers, 0 to 255, one number every `stride`. What glows beside the house is light on the sky. */
+export function develop(sum: Float32Array, wide: number, high: number, matte: ArrayLike<number>, stride: number, out: Uint8ClampedArray): void {
+  for (let y = 0, at = 0; y < high; y++) {
+    for (let x = 0; x < wide; x++, at++) {
+      const covered = matte[at * stride]! / 255
+      const shown = covered + (1 - covered) * edge(x / wide, y / high)
+      const [r, g, b] = [screen(sum[at * 3]! * shown), screen(sum[at * 3 + 1]! * shown), screen(sum[at * 3 + 2]! * shown)]
+      const solid = Math.max(covered, r / 255, g / 255, b / 255)
+      const undo = solid > 0 ? 1 / solid : 0
+      out[at * 4] = r * undo
+      out[at * 4 + 1] = g * undo
+      out[at * 4 + 2] = b * undo
+      out[at * 4 + 3] = solid * 255
     }
   }
 }
+
+/** The strings of coloured lights on the roof and the trees. They come in two halves, so that they can take turns. */
+export const FAIRY = ['fairy-a', 'fairy-b'] as const
+export const FAIRY_LEVEL = 0.8

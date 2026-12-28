@@ -4,323 +4,463 @@
 @font-face { font-family: BesleyWait; src: local('Georgia'); size-adjust: 104%; ascent-override: 98%; descent-override: 25%; line-gap-override: 0% }
 @font-face { font-family: AtkinsonWait; src: local('Arial'); size-adjust: 97%; ascent-override: 98%; descent-override: 25%; line-gap-override: 0% }
 
+
 :root {
-  --night: #101714; --wall: #26322c; --panel: #1b2520; --chalk: #f2efe4; --ash: #b4bfb4; --lamp: #ffb964; --thread: #ea4a35;
-  --manila: #cfb07a; --ink: #141c17; --copy: #dde7dd; --moss: #3f4d43; --line: #5e7063; --thread-print: #b3261a; --marker: #f3dc80; --sheet: #fbfaf5;
+  --night: #0a1230; --deep: #131f4a; --chalk: #fff7e8; --frost: #c6d3f0; --gold: #ffcb66; --berry: #b3202a; --berry-bright: #ff6a5c; --pine: #1a6b48; --snow: #f4f8fe; --ink: #14213f; --slate: #435379;
+  --marker: #ffe08a; --sheet: #fffdf6; --thread: #ea4a35;
+  --text: var(--chalk); --soft: var(--frost); --rule: #45598f; --act: var(--gold); --act-text: #1d1633; --act-over: #ffdc94; --over: rgb(255 255 255 / .12);
   --display: Besley, BesleyWait, Georgia, serif; --body: Atkinson, AtkinsonWait, Arial, sans-serif; --mono: AtkinsonMono, Menlo, monospace;
-  --bar: 3.25rem; --row: 4rem; --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); --low: env(safe-area-inset-bottom, 0px);
+  --bar: 3.25rem; --strung: 3.1rem; --row: 4.25rem; --side: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right)); --low: env(safe-area-inset-bottom, 0px);
+  --drift: url('/pictures/drift.svg') top / 100% 1.6rem no-repeat, linear-gradient(#000 0 0) 0 1.55rem / 100% 100% no-repeat;
 }
+/* On snow the ink is dark and the buttons are berry red. */
+.field, .slip, dialog { --text: var(--ink); --soft: var(--slate); --rule: #b7c6e2; --act: var(--berry); --act-text: #fff; --act-over: #8f1620; --over: rgb(20 33 63 / .08) }
 * { box-sizing: border-box }
-html { background: var(--night); color: var(--chalk); font: 400 1.0625rem/1.5 var(--body); color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding: calc(var(--bar) + .5rem) 0 1rem }
+html { background: var(--night); color: var(--text); font: 400 1.0625rem/1.5 var(--body); color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding: calc(var(--bar) + .5rem) 0 1rem }
 body { margin: 0; min-height: 100vh; min-height: 100svh; overflow-wrap: break-word }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--night) url('/pictures/sky-wide.webp') 50% 100% / cover no-repeat; background-image: image-set(url('/pictures/sky-wide.avif') type('image/avif'), url('/pictures/sky-wide.webp') type('image/webp')) }
+@media (max-aspect-ratio: 4/5) { body::before { background-image: url('/pictures/sky-tall.webp'); background-image: image-set(url('/pictures/sky-tall.avif') type('image/avif'), url('/pictures/sky-tall.webp') type('image/webp')) } }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; padding: 0 }
 ul, ol { list-style: none }
-h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; line-height: 1.15; text-wrap: balance }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 750; line-height: 1.12; text-wrap: balance; letter-spacing: -.01em }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px }
 a:hover { text-decoration-thickness: 2px }
-button, .button, .main { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .5rem 1rem; border: 1.5px solid currentColor; border-radius: 2px; background: none; color: inherit; font: 600 1.0625rem/1.2 var(--body); text-decoration: none; cursor: pointer; touch-action: manipulation }
-.main { background: var(--ink); color: var(--chalk); border-color: var(--ink) }
-button:hover, .button:hover { background: rgb(20 28 23 / .1) }
-.main:hover { background: #2b3a31 }
-button[disabled] { opacity: .55; cursor: default }
-:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px }
-.card :focus-visible, .controls :focus-visible, .report :focus-visible, dialog :focus-visible { outline-color: var(--ink) }
+button, .button, .main { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .55rem 1.25rem; border: 2px solid currentColor; border-radius: 99rem; background: none; color: inherit; font: 650 1.0625rem/1.2 var(--body); text-decoration: none; cursor: pointer; touch-action: manipulation }
+.main { background: var(--act); color: var(--act-text); border-color: var(--act) }
+button:hover, .button:hover { background: var(--over) }
+.main:hover { background: var(--act-over); border-color: var(--act-over) }
+button[disabled] { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px }
 mark { background: var(--marker); color: var(--ink); padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
 pre { font: 400 .9375rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
-textarea { display: block; width: 100%; padding: .6rem .7rem; border: 1.5px solid var(--moss); border-radius: 2px; background: var(--sheet); color: var(--ink); font: 400 1.0625rem/1.45 var(--body); resize: vertical }
+textarea { display: block; width: 100%; padding: .7rem 1rem; border: 2px solid var(--slate); border-radius: 1.1rem; background: var(--sheet); color: var(--ink); font: 400 1.0625rem/1.45 var(--body); resize: vertical }
 [hidden] { display: none !important }
 .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-.skip { position: fixed; z-index: 20; left: var(--side); top: .4rem; padding: .6rem 1rem; background: var(--chalk); color: var(--ink); transform: translateY(-200%) }
+.skip { position: fixed; z-index: 30; left: var(--side); top: .4rem; padding: .6rem 1rem; background: var(--chalk); color: var(--ink); border-radius: 99rem; transform: translateY(-200%) }
 .skip:focus { transform: none }
-.row { display: flex; flex-wrap: wrap; gap: .5rem }
-.small { font-size: .9375rem }
+.row { display: flex; flex-wrap: wrap; gap: .6rem }
+.small { font-size: .9375rem; color: var(--soft) }
+.snow { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none }
 
-.bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 var(--side); background: var(--night) }
-.name { display: flex; align-items: center; min-height: 2.75rem; font: 700 1.25rem/1 var(--display); text-decoration: none }
+.bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 var(--side); background: linear-gradient(var(--night) 55%, transparent) }
+html:has(.drill) .bar { background: none; pointer-events: none }
+.bar > * { pointer-events: auto }
+.bar:focus-within { z-index: 20 }
+main { display: block; padding-top: var(--bar) }
+.name { display: flex; align-items: center; min-height: 2.75rem; font: 800 1.3125rem/1 var(--display); text-decoration: none }
+.tools { display: flex; align-items: center; gap: .4rem }
+.sound { width: 2.75rem; min-height: 2.75rem; padding: 0; border-color: transparent }
+.sound[aria-pressed='false'] .waves, .sound[aria-pressed='true'] .mute { display: none }
 .menu { position: relative }
-.menu summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; font-weight: 600; cursor: pointer; list-style: none; border: 1.5px solid var(--line); border-radius: 2px }
+.menu summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; font-weight: 650; cursor: pointer; list-style: none; border-radius: 99rem }
+.menu summary:hover { background: var(--over) }
 .menu summary::-webkit-details-marker { display: none }
-.menu nav { position: absolute; right: 0; top: calc(100% + .4rem); width: min(19rem, 88vw); padding: .5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 2px }
-.menu nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; text-decoration: none }
-.menu nav a:hover { text-decoration: underline }
-.menu nav a[aria-current] { font-weight: 600; box-shadow: inset 3px 0 var(--thread) }
-.picture-choice { padding: .5rem .25rem .25rem }
-.picture-choice button { width: 100% }
+.menu nav { position: absolute; right: 0; top: calc(100% + .4rem); width: min(19rem, 88vw); max-height: calc(100svh - 5rem); overflow-y: auto; padding: .6rem; background: var(--deep); border-radius: 1.4rem; box-shadow: 0 1rem 3rem rgb(3 7 25 / .6) }
+.menu nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; text-decoration: none; border-radius: 99rem }
+.menu nav a:hover, .switches button:hover { background: var(--over) }
+.menu nav a[aria-current] { font-weight: 700; background: rgb(255 255 255 / .1) }
+.switches { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--rule) }
+.switches button { width: 100%; min-height: 2.75rem; padding: 0 .9rem; justify-content: space-between; border: 0; font-weight: 400 }
+.switches button::after { content: ''; width: 2.6rem; height: 1.45rem; border: 2px solid var(--frost); border-radius: 99rem; background: radial-gradient(circle at 25% 50%, var(--frost) .42rem, transparent .47rem) }
+.switches button[aria-checked='true']::after { border-color: var(--gold); background: radial-gradient(circle at 75% 50%, var(--act-text) .42rem, transparent .47rem) var(--gold) }
+
+/* Bulbs: on the wire of days, and along the top of the other pages. */
+.cap { fill: #3f7a5e }
+.glass { fill: rgb(150 175 225 / .22); stroke: #8ea3d4; stroke-width: 1.5 }
+.shine { fill: none; stroke: #fff; stroke-width: 1.800; stroke-linecap: round; opacity: .65 }
+.garland ol, .lights-row { display: flex }
+.garland li, .lights-row i { flex: 1; min-width: 0; background: url('/pictures/wire.svg') 0 0 / 100% .8rem no-repeat; display: flex; justify-content: center }
+.garland { position: fixed; z-index: 4; top: var(--bar); left: 0; right: 0; height: var(--strung); pointer-events: none }
+.garland button { position: relative; pointer-events: auto; width: min(100%, 3rem); height: 3.1rem; min-height: 0; padding: 0; border: 0; border-radius: .8rem; background: none; transform-origin: 50% .4rem }
+.garland svg { width: 1.9rem; height: 2.8rem; margin-top: .1rem; overflow: visible }
+.garland b { position: absolute; left: 0; right: 0; top: 1.32rem; font: 750 .8125rem/1 var(--body); color: var(--chalk); text-align: center }
+.garland [data-lit='held'] .glass { fill: var(--gold); stroke: #fff0c4; filter: drop-shadow(0 0 5px #ffb52e) drop-shadow(0 0 12px rgb(255 170 50 / .7)) }
+.garland [data-lit='held'] b { color: #2a1a05 }
+.garland [data-lit='stuck'] .glass { fill: #c8202c; stroke: #ffb3aa; stroke-dasharray: 5 2.500; filter: drop-shadow(0 0 9px rgb(255 60 50 / .75)) }
+.garland [data-lit='stuck'] .shine { opacity: 0 }
+.garland button:hover .glass { stroke: #fff }
+.garland button[disabled] { opacity: 1 }
+.garland [aria-current] svg { transform: scale(1.18); transform-origin: 50% 0 }
+.garland [aria-current] b { top: 1.55rem; font-size: .9375rem }
+.lights-row { position: absolute; top: var(--bar); left: 0; right: 0 }
+.lights-row svg { width: 1.6rem; height: 2.4rem; margin-top: .15rem; overflow: visible }
+.lights-row i:nth-child(4n+1) .glass { fill: #ff5d4f; stroke: #ffc2ba; --glow: #ff5d4f }
+.lights-row i:nth-child(4n+2) .glass { fill: var(--gold); stroke: #fff0c4; --glow: #ffb52e }
+.lights-row i:nth-child(4n+3) .glass { fill: #4fd08c; stroke: #c9ffe1; --glow: #4fd08c }
+.lights-row i:nth-child(4n) .glass { fill: #6fa8ff; stroke: #dbe8ff; --glow: #6fa8ff }
+.lights-row .glass { filter: drop-shadow(0 0 6px var(--glow)) }
+.at-start .garland li:nth-child(4n+1) .glass { fill: #ff5d4f; stroke: #ffc2ba }
+.at-start .garland li:nth-child(4n+2) .glass { fill: var(--gold); stroke: #fff0c4 }
+.at-start .garland li:nth-child(4n+3) .glass { fill: #4fd08c; stroke: #c9ffe1 }
+.at-start .garland li:nth-child(4n) .glass { fill: #6fa8ff; stroke: #dbe8ff }
+.at-start .garland b { color: var(--act-text) }
+.dull .lights-row .glass { fill: rgb(150 175 225 / .22); stroke: #8ea3d4; filter: none }
+@media (max-width: 40rem) { .lights-row i:nth-child(n+9) { display: none } }
 
 /* The words by themselves: this is the whole page when there is no script. */
 .drill { max-width: 44rem; margin: 0 auto; padding: 0 var(--side) }
+/* Without a script the question comes first, then the house, then the days. */
+html:not(.js) .drill { display: flex; flex-direction: column }
+html:not(.js) .steps { display: contents }
+html:not(.js) .opening { order: -1; padding-top: 2.5rem }
+html:not(.js) [data-play='sound'] { display: none }
+html:not(.js) .drill .stage img { aspect-ratio: 900 / 730; object-fit: cover; object-position: 50% 0 }
 .stage .frame { position: relative; width: min(100%, 26rem); margin: 0 auto }
 .stage img { display: block; width: 100%; height: auto }
-.step { padding: 1rem 0 }
-.opening h1 { font-size: clamp(1.625rem, .4rem + min(7vw, 7.2vh), 4rem); line-height: 1.12 }
+.step { padding: 1.5rem 0 }
+.opening h1 { font-size: clamp(1.75rem, .5rem + min(7vw, 7.2vh), 4.5rem); font-weight: 800; line-height: 1.06 }
 .opening .title { margin-bottom: 1rem }
-.what { margin-top: .5rem; max-width: 34rem; text-wrap: balance }
-.card { padding: 1rem 1.1rem 1.1rem; background: var(--manila); color: var(--ink); border-radius: 2px }
-.card h2 { font-size: 1.5rem }
-.card > * + * { margin-top: .45rem }
-.card .date { font-size: .9375rem }
-.card p { text-wrap: pretty }
-.card .job { font: 600 1.1875rem/1.35 var(--display) }
-.card .row { margin-top: .75rem }
-.card .question { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem) }
-.score, .big-score { font: 700 clamp(2.25rem, 1.4rem + 4vw, 4rem)/1.05 var(--display) }
-.card .score { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem) }
-.also { font-size: .9375rem }
-.also li + li { margin-top: .2rem }
-.quote blockquote { font: 400 .9375rem/1.5 var(--mono) }
+.what { margin-top: .6rem; max-width: 32rem; font-size: 1.0625rem; text-wrap: pretty }
+.card > * + * { margin-top: .5rem }
+.card .date { font-weight: 650; color: var(--soft) }
+.card h2 { font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.9rem) }
+.card .said { font-size: 1.125rem; text-wrap: pretty }
+.card .row { margin-top: 1rem }
+.score, .big-score { font: 800 clamp(2.5rem, 1.6rem + 4.4vw, 5rem)/1 var(--display); letter-spacing: -.02em }
+.card .score { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem); white-space: nowrap }
+.status { display: inline-block; padding: .05rem .7rem .1rem; border-radius: 99rem }
+.status.held { background: var(--gold); color: #2a1a05 }
+.status.stuck { background: var(--berry); color: #fff }
+.also { font-size: 1rem }
+.also li + li { margin-top: .25rem }
+/* A slip torn off the paper. */
+.quote { position: relative; width: fit-content; max-width: 100%; margin-top: 1.1rem !important; padding: .9rem 1.1rem .5rem; background: var(--sheet); color: var(--ink); border-radius: 3px 5px 4px 6px; transform: rotate(-1.1deg); box-shadow: 0 .5rem 1.4rem rgb(4 9 30 / .4) }
+.quote::before { content: ''; position: absolute; left: 1.6rem; top: -.55rem; width: 1.5rem; height: 1.1rem; background: #d9aa49; border-radius: 3px 3px 2px 2px; box-shadow: inset 0 -.25rem #b0832b }
+.quote blockquote { font: 400 1rem/1.5 var(--mono) }
 .quote figcaption { font-size: .9375rem }
-.quote figcaption a { display: inline-flex; align-items: center; min-height: 1.75rem; color: inherit }
-.sheet { display: none }
-.ask label { display: block; font-size: 1rem; margin-bottom: .35rem }
-.wrong { margin-top: .4rem; padding-left: .6rem; border-left: 3px solid var(--thread-print); font-weight: 600 }
-.controls { color: var(--ink); background: var(--manila) }
-
-.more summary { display: flex; align-items: center; min-height: 2rem; font-size: .9375rem; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; list-style: none }
+.quote figcaption a { display: inline-flex; align-items: center; min-height: 2rem }
+.quote :focus-visible { outline-color: var(--ink) }
+.ask form { margin-top: 1rem }
+.ask label { display: block; font-weight: 650 }
+.wrong { margin-top: .5rem; padding-left: .7rem; border-left: 4px solid var(--berry-bright); font-weight: 650 }
+.voice-note { margin-top: .7rem }
+.more summary { display: inline-flex; align-items: center; min-height: 2.25rem; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; list-style: none }
 .more summary::-webkit-details-marker { display: none }
 
 /* With a script the picture stays and the days go by. */
-.js .drill { position: relative; max-width: none; padding: 0; display: grid }
+.js .drill { position: relative; max-width: none; margin-top: calc(-1 * var(--bar)); padding: 0; display: grid }
 .js .drill > .stage, .js .drill > .steps { grid-area: 1 / 1 }
-.js .drill > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-top: calc(-1 * var(--bar)); overflow: hidden }
-.js .stage .area { position: absolute; left: 0; right: 0; top: var(--bar); bottom: calc(var(--folder, 14rem) + var(--low)) }
+.js .drill > .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden }
+.js .stage .area { position: absolute; left: 0; right: 0; top: calc(var(--bar) + var(--strung)); bottom: calc(var(--folder, 14rem) + var(--low)) }
 .js .drill.at-start .stage .area { top: calc(var(--bar) + var(--headline, 7.5rem)) }
 .js .stage .frame { position: absolute; margin: 0; width: 0; left: 0; top: 0 }
 .js .stage .frame canvas, .js .stage .frame svg, .js .stage .frame img { position: absolute; inset: 0; width: 100%; height: 100% }
 .js .stage .moving { position: absolute; inset: 0; width: 100%; height: 100% }
+.js .stage .frame:has(.lights:not([hidden])) picture { display: none }
 .js .drill > .steps { position: relative; z-index: 2; pointer-events: none }
 .js .step { min-height: 70vh; min-height: 70svh; padding: 0 }
-.js .step.opening { min-height: 100vh; min-height: calc(100svh - var(--bar)) }
+.js .step.opening { min-height: 100vh; min-height: 100svh; padding-top: var(--bar) }
 .js .step.stop, .js .step.ask { min-height: 160vh; min-height: 160svh }
 .js .step.accident { min-height: 100vh; min-height: 100svh }
 .js .opening .title { padding: .35rem var(--side) 0; margin: 0; max-width: 40rem }
-.js .drill .card { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(var(--row) + var(--low)); max-height: 56svh; overflow-y: auto; overscroll-behavior: contain; padding: .9rem var(--side) .35rem; border-radius: 0; opacity: 0; pointer-events: none }
+.js .drill .card { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(var(--row) + var(--low)); max-height: 58svh; overflow-y: auto; overscroll-behavior: contain; padding: 2.1rem var(--side) .6rem; opacity: 0; pointer-events: none }
 .js .drill .step.now .card { opacity: 1; pointer-events: auto }
-.js .drill .step:not(.now) .card { visibility: visible }
-.js .controls { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto 1fr auto auto; gap: .5rem; min-height: var(--row); padding: .5rem var(--side) calc(.5rem + var(--low)) }
-.js .controls button { padding: .5rem .8rem; white-space: nowrap }
-.js .controls [data-go='play'] { min-width: 5.5rem }
-.js .calm .controls { grid-template-columns: auto 1fr auto }
+.js .controls { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; gap: .6rem; min-height: var(--row); padding: .5rem var(--side) calc(.75rem + var(--low)) }
+.js .controls { flex-wrap: wrap; align-content: flex-end }
+.ask-row { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; white-space: nowrap }
+.said > b { white-space: nowrap }
+.link { min-height: 2.75rem; padding: 0; border: 0; border-radius: .4rem; font-weight: 400; text-decoration: underline; text-underline-offset: .2em }
+.link:hover { background: none; text-decoration-thickness: 2px }
+.js .opening:not(.now) .title { visibility: hidden }
+/* What the narrator is saying. */
+.spoken { flex: 0 0 100%; font-style: italic; font-size: 1rem; line-height: 1.35; min-height: 2.7em; color: var(--soft) }
+.js .drill:not(.speaking) .spoken { display: none }
+.js .speaking .opening .row { display: none }
+.js .speaking { --row: 7.6rem }
+.js .controls .main { min-width: 9rem }
+/* One thing to do; the others are there, but quieter. */
+.aside { border-color: transparent; padding-inline: 1rem }
+.js .controls [data-go='play'] { min-width: 5.4rem }
 .js .calm .controls [data-go='play'] { display: none }
-.js .drill.at-start .controls { display: none }
-.js .drill.at-start .card { bottom: 0; padding-bottom: calc(1rem + var(--low)) }
-#all-days { position: absolute; left: var(--side); right: var(--side); bottom: calc(100% + .5rem); display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; padding: .75rem; background: var(--manila); border: 1.5px solid var(--ink); border-radius: 2px; max-height: 60svh; overflow-y: auto }
-#all-days button { width: 100%; min-height: 2.75rem; justify-content: flex-start; font-size: 1rem }
-#all-days button[aria-current] { background: var(--ink); color: var(--chalk) }
+.js .drill.at-start:not(.speaking) .controls { display: none }
+.js .drill.at-start:not(.speaking) .card { bottom: 0; padding-bottom: calc(1.25rem + var(--low)) }
 
-.onward { position: relative; z-index: 5; max-width: 60rem; margin: 0 auto; padding: 4rem var(--side) 5rem; background: var(--night) }
-.onward > * + * { margin-top: 1.5rem }
-.onward > p { max-width: 42rem }
-.onward h2, .pull h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem) }
-.doors li { padding: 1.1rem 0; border-top: 1px solid var(--line) }
-.doors li:last-child { border-bottom: 1px solid var(--line) }
-.doors a { display: inline-flex; align-items: center; min-height: 2.75rem; font: 600 1.375rem/1.2 var(--display) }
-.doors p { color: var(--ash); max-width: 42rem }
+/* A field of snow from edge to edge. */
+.field { background: var(--snow); color: var(--text); -webkit-mask: var(--drift); mask: var(--drift) }
+.onward { position: relative; z-index: 11; padding: 5rem var(--side) 0; text-align: center }
+.onward::after { content: ''; display: block; height: 10.5rem; margin: 4rem calc(-1 * var(--side)) 0; background: url('/pictures/knit.svg') 50% 0 repeat-x }
+.onward h2 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.25rem) }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2.5rem 2rem; max-width: 66rem; margin: 2.5rem auto 0 }
+.doors a { display: block; font: 750 1.5rem/1.2 var(--display); text-decoration: none; border-radius: 1.5rem }
+.doors a:hover span { text-decoration: underline; text-decoration-thickness: 2px }
+.doors .door { display: block; width: min(13rem, 62%); height: auto; margin: 0 auto .9rem; overflow: visible }
+.doors p { max-width: 17rem; margin: .4rem auto 0; color: var(--soft) }
+.leaf { transform-origin: 33px 172px }
+.doors a:is(:hover, :focus-visible) .leaf { transform: scaleX(.8) skewY(-5deg) }
+.foot { max-width: 40rem; margin: 3.5rem auto 0; color: var(--soft) }
 
 /* The house beside something to do: take a page out, run me over. */
 .out { max-width: 44rem; margin: 0 auto; padding: 0 var(--side) 5rem }
+/* The sky is dimmer behind small words. */
+html:has(.out) body::before { filter: brightness(.55) }
+.outcome, .progress { scroll-margin-top: calc(var(--bar) + 1rem); min-height: 50svh; outline: none }
+.pull .big-score { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4rem); white-space: nowrap }
+.pull { position: relative; z-index: 2 }
 .pull > * + * { margin-top: 1.1rem }
-.pull h1 { font-size: clamp(1.625rem, 1.1rem + 2.4vw, 2.75rem) }
-.pull h2 { padding-top: 1.5rem }
-.result, .outcome, .progress { padding: 1rem 1.1rem; background: var(--manila); color: var(--ink); border-radius: 2px }
-.result > * + *, .outcome > * + *, .progress > * + * { margin-top: .5rem }
-.says { font: 600 1.125rem/1.4 var(--display) }
+.pull h1 { font-size: clamp(1.75rem, 1.2rem + 2.8vw, 3.25rem) }
+.pull h2 { padding-top: 1.5rem; font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem) }
+.result > * + *, .outcome > * + *, .progress > * + * { margin-top: .6rem }
+.says { font: 600 1.1875rem/1.4 var(--display) }
 .tally { display: none }
-.papers li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: start; padding: .6rem 0; border-top: 1px solid var(--line) }
+.js .result .big-score { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.more summary, .check summary { min-height: 2.75rem; padding: .55rem 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em }
+.more[open] > summary { margin-bottom: .3rem }
+.papers li { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: start; padding: .55rem 0 }
+.papers li + li { border-top: 1px solid var(--rule) }
 .papers li > span { display: block; padding: .35rem 0 }
-.papers .button { min-width: 8.2rem; border-color: var(--line) }
-.papers .button:hover, .hand-over button:hover { background: var(--wall) }
-.papers summary { display: block; min-height: 2.75rem; padding: .35rem 0; cursor: pointer; list-style-position: outside }
+.papers .button { min-width: 8.2rem }
+.papers summary { display: block; min-height: 2.75rem; padding: .35rem 0; cursor: pointer; border-radius: .75rem }
 .papers .file { display: block; font: 400 1rem/1.35 var(--mono) }
-.papers .rests { display: block; color: var(--ash); font-size: .9375rem }
-.papers pre { margin-top: .5rem; padding: 1rem; background: var(--sheet); color: var(--ink) }
-.papers .gone .file { text-decoration: line-through }
-.papers .gone { box-shadow: inset 3px 0 var(--thread); padding-left: .8rem }
+.papers .rests { display: block; color: var(--soft); font-size: .9375rem }
+.papers pre { margin-top: .5rem; padding: 1rem 1.2rem; background: var(--sheet); color: var(--ink); border-radius: 4px 7px 5px 8px }
+.papers .gone .file { text-decoration: line-through; text-decoration-color: var(--berry-bright); text-decoration-thickness: 2px }
 .hand-over > * + * { margin-top: .75rem }
-.hand-over label { display: block; font-weight: 600; margin-bottom: .3rem }
-.hand-over .main { background: var(--lamp); border-color: var(--lamp); color: var(--ink) }
-.hand-over .main:hover { background: #ffc985 }
-.drop { padding: 1.1rem; border: 1.5px dashed var(--line); border-radius: 2px }
-.drop.over { border-color: var(--lamp); background: var(--panel) }
+.hand-over label { display: block; font-weight: 650; margin-bottom: .3rem }
+.drop { padding: 1.1rem 1.3rem; border: 2px dashed var(--rule); border-radius: 1.5rem }
+.drop.over { border-color: var(--gold); background: var(--deep) }
 .drop input { max-width: 100%; font: inherit; min-height: 2.75rem }
-.drop input::file-selector-button { min-height: 2.75rem; margin-right: .75rem; padding: 0 1rem; font: 600 1rem var(--body); color: var(--chalk); background: none; border: 1.5px solid var(--line); border-radius: 2px }
-.promise { padding: .9rem 0 0; color: var(--ash); font-size: .9375rem }
+.drop input::file-selector-button { min-height: 2.75rem; margin-right: .75rem; padding: 0 1.1rem; font: 650 1rem var(--body); color: var(--chalk); background: none; border: 2px solid currentColor; border-radius: 99rem }
+.promise { padding: .5rem 0 0; color: var(--soft); font-size: .9375rem }
 .promise p + p { margin-top: .5rem }
-.hand-over .wrong { border-color: var(--thread) }
-.outcome .page-shown { padding: 1rem; background: var(--sheet) }
-.outcome .page-shown.wiped { color: transparent; background-image: none }
-.outcome .page-shown.wiped mark { background: none; color: transparent }
+.outcome .page-shown { padding: 1rem 1.2rem; background: var(--sheet); color: var(--ink); border-radius: 4px 7px 5px 8px }
+.outcome .page-shown.wiped, .outcome .page-shown.wiped mark { background-color: var(--sheet); color: transparent }
 .log { font: 400 .9375rem/1.5 var(--mono) }
 
-/* Copy paper: the report, the papers, the test. */
-.paper body { background: var(--night) }
-.report, .one { max-width: 52rem; margin: 1rem auto 4rem; padding: clamp(1.25rem, 4vw, 3rem) max(var(--side), clamp(0px, 5vw, 3.5rem)); background: var(--copy); color: var(--ink) }
+/* The pages to read: the night above, and then snow with the words on it. */
+.paper main { position: relative; z-index: 2; min-height: calc(100svh - 7.5rem); margin-top: 7.5rem; padding: 0 }
+.report, .one { max-width: 52rem; margin: 0 auto; padding: 4.5rem var(--side) 6rem }
 .report > * + *, .one > * + * { margin-top: 1rem }
-.report h1, .one h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem) }
-.report h2 { font-size: 1.625rem; margin-top: 2.75rem }
-.report h3 { font-size: 1.25rem }
-.report p, .report li { max-width: 68ch }
+.report h1, .one h1 { font-size: clamp(2rem, 1.3rem + 3.2vw, 3.75rem); font-weight: 800 }
+.report h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); margin-top: 3.25rem }
+.report h3 { font-size: 1.3125rem }
+.report p, .report li { max-width: 68ch; text-wrap: pretty }
 .report-head > * + * { margin-top: .6rem }
-.night img { display: block; width: min(100%, 22rem); height: auto; margin: 0 auto }
-.form { margin-top: 1.25rem; border-top: 1px solid var(--line) }
-.form div { display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line) }
-.form dt { color: var(--moss) }
+/* The house as the drill left it, in a snow globe. */
+.night { position: relative; display: block; width: min(100%, 21rem); margin: 0 auto 4.5rem }
+.night::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: -2.6rem; height: 4.2rem; background: linear-gradient(90deg, #6d141b, var(--berry) 40%, #7c1720); border-radius: 1rem 1rem 1.4rem 1.4rem }
+.night::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 2.2rem rgb(200 222 255 / .55), inset 1.2rem 1.2rem 2rem rgb(255 255 255 / .22), 0 .8rem 2rem rgb(20 33 63 / .3) }
+.night img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 9% 14% 5%; border-radius: 50%; background: var(--night) url('/pictures/sky-tall.webp') 50% 100% / cover }
+.form { margin-top: 1.25rem; border-top: 1px solid var(--rule) }
+.form div { display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--rule) }
+.form dt { color: var(--soft) }
 .days { --cord: .18rem; position: relative }
-.entry { position: relative; padding: 0 0 2rem 1.9rem }
-.entry::before { content: ''; position: absolute; left: .35rem; top: 0; bottom: 0; width: var(--cord); background: var(--thread-print) }
-.entry.stopped::before { bottom: auto; height: 2.6rem }
-.entry.stopped::after { content: ''; position: absolute; left: .02rem; top: 2.6rem; width: .85rem; height: 1.3rem; border: 2px solid var(--moss); border-bottom: 0; transform: perspective(3rem) rotateX(24deg) }
-.entry.beyond::before { display: none }
-.entry h3 a { display: inline-flex; align-items: center; min-height: 1.75rem }
-.entry .date { color: var(--moss); font-size: .9375rem }
-.entry h4 { font: 600 1.0625rem/1.4 var(--body); margin-top: .8rem }
-.tried { list-style: decimal; padding-left: 1.3rem; color: var(--moss) }
+.entry { position: relative; padding: 0 0 .9rem 2.4rem }
+.entry::before { content: ''; position: absolute; left: .55rem; top: 1rem; bottom: -.5rem; width: var(--cord); background: var(--pine) }
+.entry::after { content: ''; position: absolute; left: 0; top: .1rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--gold); border: 2px solid #a8700e }
+.entry.stopped::after { background: var(--berry); border-color: #6d141b }
+.entry.stopped::before, .entry.beyond::before { background: none; border-left: 2px dashed #92a4c8 }
+.entry.beyond::after { background: var(--snow); border-color: #7f91b8 }
+.entry:last-child::before { display: none }
+.entry summary { display: grid; grid-template-columns: 5.2rem 1fr auto; gap: .2rem .8rem; align-items: baseline; min-height: 2.75rem; cursor: pointer; list-style: none }
+.entry summary::-webkit-details-marker { display: none }
+.entry summary::after { content: ''; width: .55rem; height: .55rem; margin-right: .3rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.2rem) rotate(45deg) }
+.entry [open] > summary::after { transform: rotate(225deg) }
+.entry summary:hover h3 { text-decoration: underline; text-underline-offset: .2em }
+.entry h2 { margin-top: 0 }
+.entry .date { color: var(--soft); font-size: .9375rem }
+.entry h4 { font: 650 1.0625rem/1.4 var(--body); margin-top: .8rem; letter-spacing: 0 }
+.tried { list-style: decimal; padding-left: 1.3rem; color: var(--soft) }
 .line { font-size: .9375rem; margin-top: .2rem }
 .line a { margin-right: .5rem }
 q { quotes: none; font: 400 .9375rem/1.5 var(--mono); background: var(--marker); padding: 0 .15em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
-.report .question { font: 600 1.5rem/1.3 var(--display) }
+.report .question { font: 650 1.625rem/1.3 var(--display) }
 .plain { list-style: disc; padding-left: 1.2rem }
 .plain li + li { margin-top: .35rem }
-.spread { font: 700 2rem/1.2 var(--display) }
-.whole { padding: 1.25rem; background: var(--sheet) }
+.spread { font: 750 2rem/1.2 var(--display) }
+.whole { padding: 1.25rem 1.4rem; background: var(--sheet); border-radius: 4px 7px 5px 8px; box-shadow: 0 .4rem 1.4rem rgb(20 33 63 / .16) }
 .file-title { font-family: var(--mono) !important; font-weight: 400 !important; overflow-wrap: anywhere }
 .figures { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem }
-.figures p { max-width: 17rem }
-.figures .big-score { display: block }
+.figures p { max-width: 18rem }
+.figures .big-score { display: block; margin-bottom: .3rem; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem); color: var(--text); white-space: nowrap }
+.kept { white-space: nowrap }
 table { width: 100%; border-collapse: collapse; font-size: 1rem }
-caption { text-align: left; font-weight: 600; padding: .5rem 0 }
-th, td { text-align: left; vertical-align: top; padding: .55rem .75rem .55rem 0; border-top: 1px solid var(--line) }
-thead th { color: var(--moss); font-weight: 600 }
+caption { text-align: left; font-weight: 650; padding: .5rem 0 }
+th, td { text-align: left; vertical-align: top; padding: .55rem .75rem .55rem 0; border-top: 1px solid var(--rule) }
+thead th { color: var(--soft); font-weight: 650 }
 td q { display: block; width: fit-content; margin-top: .2rem }
-tr.miss td:first-child { box-shadow: inset 3px 0 var(--thread-print); padding-left: .7rem }
-.check { margin-top: 1.75rem }
+tr.miss td:first-child { box-shadow: inset 4px 0 var(--berry); padding-left: .8rem }
 .check > * + * { margin-top: .5rem }
-.how-steps { counter-reset: how }
+.check h3 { display: inline }
 .how-steps li { padding-top: .75rem }
 .how-steps h2 { margin-top: 1rem }
+.how-steps h2 + p { margin-top: .45rem }
 
-dialog.paper { width: min(40rem, 94vw); max-height: 86vh; padding: 1.25rem; border: 0; border-radius: 2px; background: var(--sheet); color: var(--ink) }
-dialog.paper::backdrop { background: rgb(16 23 20 / .8) }
+dialog.paper { width: min(40rem, 94vw); max-height: 86vh; padding: 1.4rem; border: 0; border-radius: 5px 8px 6px 9px; background: var(--sheet); color: var(--ink) }
+dialog.paper::backdrop { background: rgb(6 11 31 / .8) }
 dialog.paper form { float: right }
-.sheet-name { font: 400 1rem/1.4 var(--mono); color: var(--moss); margin-bottom: .6rem }
+.sheet-name { font: 400 1rem/1.4 var(--mono); color: var(--soft); margin-bottom: .6rem }
 
-@media (min-width: 37.5rem) {
-  .js .drill .card, .js .controls { left: 50%; right: auto; width: 35rem; transform: translateX(-50%) }
-  .js .drill .card { padding-inline: 1.25rem; border-radius: 2px 2px 0 0 }
-  .js .controls { padding-inline: 1.25rem }
-  .js .opening .title { text-align: center; margin-inline: auto; max-width: 44rem }
-  .js .what { margin-inline: auto; font-size: 1.1875rem }
+/* On a phone the words lie on a snowdrift at the bottom. */
+@media (max-width: 63.99rem) and (min-height: 26.3rem) {
+  .js .drill .card, .js .controls { --text: var(--ink); --soft: var(--slate); --rule: #b7c6e2; --act: var(--berry); --act-text: #fff; --act-over: #8f1620; --over: rgb(20 33 63 / .08); color: var(--text); background: var(--snow) }
+  .js .drill .card { -webkit-mask: var(--drift); mask: var(--drift) }
+  .js .card .wrong { border-color: var(--berry) }
+  .js .controls { display: grid; grid-template-columns: 1fr auto auto; align-items: end }
+  .js .controls .main { min-width: 0 }
+  .js .controls .aside { min-width: 0; padding-inline: .7rem }
+  .js .controls .main[hidden] ~ .main[hidden] ~ [data-go='back'] { justify-self: start }
+  .spoken { grid-column: 1 / -1 }
+  .js .at-start .garland { display: none }
+  .js .card .quote { box-shadow: 0 .2rem .8rem rgb(20 33 63 / .2) }
 }
+@media (min-width: 37.5rem) and (max-width: 63.99rem) {
+  .js .drill .card, .js .controls { padding-inline: max(var(--side), calc(50vw - 19rem)) }
+  .js .opening .title { text-align: center; margin-inline: auto; max-width: 44rem }
+  .js .what { margin-inline: auto }
+}
+@media (max-width: 37.49rem) and (min-height: 26.3rem) {
+  .js .drill .card { max-height: 54svh }
+  .js .card > * + * { margin-top: .3rem }
+  .js .card h2:not(.score) { font-size: 1.3125rem }
+  .js .card .date { font-size: .9375rem }
+  .js .card .said { font-size: 1.0625rem; line-height: 1.4 }
+  .js .quote { padding: .7rem .9rem .3rem; margin-top: .8rem !important }
+  .js .quote blockquote p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: .9375rem }
+  .js .card .row { margin-top: .75rem; gap: .5rem }
+  .js .card .row > * { flex: 1 1 auto; padding-inline: .8rem }
+  .js .drill .ask .card { max-height: 68svh }
+}
+/* A short phone: smaller words, so that the house keeps its room. */
+@media (max-width: 37.49rem) and (min-height: 26.3rem) and (max-height: 44rem) {
+  :root { --strung: 2.5rem; --row: 3.6rem }
+  .js .opening h1 { font-size: 1.5rem }
+  .js .what { margin-top: .35rem; font-size: .9375rem; line-height: 1.35 }
+  .js .card .said { font-size: 1rem; line-height: 1.35 }
+  .js .card h2:not(.score) { font-size: 1.1875rem }
+  .js .card .score { font-size: 2.125rem }
+  .js .card .row > * { min-height: 2.75rem; padding-inline: .7rem; font-size: 1rem }
+  .js .controls > * { min-height: 2.75rem }
+  .js .quote { padding: .5rem .8rem .1rem; margin-top: .6rem !important }
+  .js .quote blockquote p { -webkit-line-clamp: 2 }
+  .js .ask textarea { height: 3.2rem; min-height: 0; padding-block: .55rem }
+  .js .ask .small { font-size: .875rem; line-height: 1.35 }
+  .garland svg { width: 1.5rem; height: 2.2rem }
+  .garland b { top: 1.02rem; font-size: .75rem }
+  .garland [aria-current] b { top: 1.2rem; font-size: .8125rem }
+  .garland button { height: 2.75rem }
+}
+@media (max-width: 22rem) { .ask-row { gap: .5rem; font-size: .9375rem } .link { font-size: .9375rem } }
+/* On a wide window the words stand in the sky, beside the house, with nothing around them. */
 @media (min-width: 64rem), (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) {
+  :root { --left: max(2.5rem, calc((100vw - 90rem) / 2 + 2.5rem)) }
   html { font-size: 1.125rem }
-  .js .drill .card, .js .controls { left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); width: min(38vw, 34rem); transform: none }
-  .js .drill .card { bottom: calc(var(--row) + 1.5rem + var(--low)) }
-  .js .drill .ask .card { max-height: calc(100svh - var(--bar) - var(--row) - 3rem) }
-  .js .drill.at-start .card { bottom: calc(1.5rem + var(--low)); padding-bottom: 1.25rem; border-radius: 2px }
-  .js .controls { bottom: calc(1.5rem + var(--low)); border-radius: 0 0 2px 2px }
-  .js .what { margin: .9rem 0 0 }
-  .js .opening .title { position: absolute; left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); top: 1.5rem; width: 39vw; max-width: 40rem; padding: 0; text-align: left }
-  .js .stage .area, .js .drill.at-start .stage .area { left: 42%; top: var(--bar); bottom: 1rem }
-  .js .out { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 0 2rem; max-width: 90rem; padding-inline: max(var(--side), 2rem) }
+  .js .garland { top: 0; left: 13rem; right: 13rem }
+  .js .drill .card, .js .controls { left: var(--left); right: auto; width: min(37vw, 33rem); padding-inline: 0 }
+  .js .drill .card { top: calc(var(--bar) + 1rem); bottom: calc(var(--row) + 1.5rem); max-height: none; display: flex; flex-direction: column; justify-content: safe center; padding: 0 .5rem 1rem 0 }
+  .js .drill .card > * { flex: none }
+  .js .controls { bottom: 1.25rem; padding-block: .5rem }
+  .js .controls .aside { background: rgb(10 18 48 / .82) }
+  .js .controls .aside:hover { background: var(--deep) }
+  .js .step.opening { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: var(--bar) 0 2rem var(--left) }
+  .js .opening .title { width: min(39vw, 38rem); max-width: none; padding: 0 }
+  .js .drill .opening .card { position: static; display: block; width: min(39vw, 38rem); padding: 0; overflow: visible }
+  .js .drill .opening:not(.now) .card { visibility: hidden }
+  .js .what { margin-top: 1rem; font-size: 1.25rem }
+  .js .stage .area, .js .drill.at-start .stage .area { left: 42%; top: calc(var(--bar) + .75rem); bottom: 1rem }
+  .js .out { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 0 2rem; max-width: 90rem; padding-inline: max(var(--side), 2.5rem) }
   .js .out > .stage { grid-column: 2; grid-row: 1; position: sticky; top: var(--bar); height: calc(100svh - var(--bar)) }
   .js .out > .pull { grid-column: 1; grid-row: 1; padding-top: 1rem }
   .js .out .stage .area { inset: 0 0 1rem }
-  .js .out .result { position: sticky; top: calc(var(--bar) + .25rem); z-index: 2 }
-}
-@media (min-width: 64rem) and (min-height: 50rem) {
-  .js .step .sheet { display: block; position: fixed; left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); top: calc(var(--bar) + 1rem); width: min(38vw, 34rem); max-height: calc(100svh - var(--bar) - var(--folder, 20rem) - 4rem); overflow: hidden; padding: 1.1rem 1.25rem; background: var(--sheet); color: var(--ink); opacity: 0; border-radius: 2px }
-  .js .step.now .sheet { opacity: 1 }
-  .js .sheet pre { font-size: .875rem }
+  .js .out .tally { display: block; position: absolute; right: 0; top: .25rem; font: 800 2.25rem/1.1 var(--display) }
 }
 @media (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) and (max-width: 63.99rem) {
+  :root { --left: var(--side) }
   html { font-size: 1rem }
-  .js .drill .card { width: 48vw; left: var(--side); max-height: 72svh; bottom: calc(var(--row) + var(--low)) }
-  .js .controls { width: 48vw; left: var(--side); bottom: 0 }
-  .js .opening .title { left: var(--side); width: 46vw; top: .25rem }
-  .js .opening h1 { font-size: 1.5rem }
-  .js .what { margin-top: .35rem; font-size: .9375rem; line-height: 1.4 }
+  .js .drill .card, .js .controls { width: 48vw; --text: var(--chalk); --soft: var(--frost); --act: var(--gold); --act-text: #1d1633; color: var(--text); background: none; -webkit-mask: none; mask: none }
+  .js .drill .card { bottom: var(--row) }
+  .js .controls { bottom: 0 }
+  .js .controls > button { flex: 0 1 auto; padding-inline: .9rem }
+  .js .drill .opening .card, .js .opening .title { width: 48vw; text-align: left; margin: 0 }
+  .js .opening h1 { font-size: 1.625rem }
+  .js .card h2:not(.score) { font-size: 1.375rem }
+  .js .card .score { font-size: 2.25rem }
+  .js .what { margin: .5rem 0 0; font-size: 1rem; line-height: 1.4 }
+  .js .garland { left: 8.5rem; right: 9.5rem }
+  .js .ask .date, .js .ask .said { display: none }
+  .js .ask textarea { height: 3rem; min-height: 0; padding-block: .5rem }
+  .js .ask .row { margin-top: .5rem }
+  .js .ask .small { font-size: .875rem; line-height: 1.3 }
+  .js .garland svg { width: 1.6rem; height: 2.4rem }
+  .js .garland b { top: 1.1rem }
   .js .stage .area, .js .drill.at-start .stage .area { left: 52% }
-  .js .controls button { padding-inline: .55rem; font-size: 1rem }
 }
+.owner .result form { margin-top: 1rem }
 .owner .result form > * + * { margin-top: .5rem }
-.owner textarea { width: 100% }
 .owner > .stage { overflow: clip }
 /* A menu with nothing in it. */
-.menu:has(ul:empty):has(.picture-choice[hidden]) { display: none }
+.menu:has(nav > ul:first-child:empty):has(.switches[hidden]) { display: none }
 .owner h1 { font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3rem) }
-.nights { list-style: none; padding: 0; margin-top: .75rem }
-.nights li { padding: .75rem 0; border-top: 1px solid var(--line) }
+.nights { margin-top: .75rem }
+.nights li { padding: .75rem 0 }
+.nights li + li { border-top: 1px solid var(--rule) }
 .owner h2 { margin-top: 2rem }
 /* On a phone, the house you are changing stays in sight above the list. */
 @media (max-width: 63.99rem) and (min-height: 37.51rem) {
-  .js .out > .stage { position: sticky; top: var(--bar); z-index: 3; height: 42svh; margin: 0 calc(-1 * var(--side)); overflow: hidden; background: var(--night) }
-  .js .out .stage .area { inset: 0 }
-  .js .tally { display: block; position: absolute; left: var(--side); top: .25rem; font: 700 1.5rem/1.1 var(--display) }
+  .js .over .outcome, .js .over .progress { scroll-margin-top: calc(42svh + var(--bar) + 1rem) }
+  .js .out > .stage { position: sticky; top: 0; z-index: 3; height: calc(42svh + var(--bar)); margin: calc(-1 * var(--bar)) calc(-1 * var(--side)) 0; overflow: hidden; background: var(--night) url('/pictures/sky-tall.webp') 50% 88% / cover }
+  .js .out .stage .area { inset: var(--bar) 0 0 }
+  .js .out:has(.tally) .stage .area { bottom: 2.6rem }
+  .js .out > .pull { padding-top: 1rem }
+  .js .tally { display: block; position: absolute; left: var(--side); right: var(--side); bottom: .5rem; font: 800 1.5rem/1.2 var(--display); text-align: center }
 }
 @media (max-width: 63.99rem) and (max-height: 37.5rem) and (orientation: portrait) {
   .js .out > .stage { position: relative; height: 60svh; overflow: hidden }
   .js .out .stage .area { inset: 0 }
 }
 /* Very small windows, and pages enlarged four times: an ordinary page with the picture on top and the days as a list. */
-@media (max-width: 37.49rem) and (max-height: 26.25rem) {
-  .js .drill { display: block; padding: 0 var(--side) }
+@media (max-width: 37.49rem) and (max-height: 26.29rem) {
+  .js .drill { display: block; margin: 0; padding: 0 var(--side) }
   .js .drill > .stage { position: relative; height: 100svh; margin: 0 }
   .js .stage .area, .js .drill.at-start .stage .area { inset: 0 }
-  .js .step, .js .step.opening, .js .step.stop, .js .step.ask, .js .step.accident { min-height: 0; padding: .75rem 0; pointer-events: auto }
+  .js .step, .js .step.opening, .js .step.stop, .js .step.ask, .js .step.accident { min-height: 0; padding: 1rem 0; pointer-events: auto }
   .js .drill > .steps { pointer-events: auto }
-  .js .drill .card { position: static; opacity: 1; pointer-events: auto; max-height: none; padding: 1rem }
-  .js .controls { display: none }
+  .js .drill .card { position: static; opacity: 1; pointer-events: auto; max-height: none; padding: 0 }
+  .js .controls, .js .garland { display: none }
   .js .opening .title { padding: 0 0 .75rem }
+  .bar, .onward { position: relative }
+  main { padding-top: 0 }
 }
 @media (max-width: 34rem) {
   .form div { grid-template-columns: 1fr; gap: 0 }
   table, tbody, tr, td, caption { display: block }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   td { border: 0; padding: .15rem 0 }
-  tr { border-top: 1px solid var(--line); padding: .6rem 0 }
-  td::before { content: attr(data-head) ': '; color: var(--moss) }
-  tr.miss { box-shadow: inset 3px 0 var(--thread-print); padding-left: .7rem }
+  tr { border-top: 1px solid var(--rule); padding: .6rem 0 }
+  td::before { content: attr(data-head) ': '; color: var(--soft) }
+  tr.miss { box-shadow: inset 4px 0 var(--berry); padding-left: .8rem }
   tr.miss td:first-child { box-shadow: none; padding-left: 0 }
 }
+.js .out.bare { display: block; max-width: 44rem }
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaf { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1) }
+  .js .drill .card > * { transition: translate .5s cubic-bezier(.2, .8, .3, 1) }
+  .js .drill .step:not(.now, .opening) .card > * { translate: 0 .7rem }
+  .garland button { transition: transform .3s }
+  .garland .glass { transition: fill .35s, stroke .35s }
+  .garland [aria-current] { animation: swing 2.8s ease-in-out infinite alternate }
+  html:not(.dull) .lights-row i:nth-child(odd) .glass { animation: twinkle 2.6s ease-in-out infinite alternate }
+  html:not(.dull) .lights-row i:nth-child(even) .glass { animation: twinkle 2.6s ease-in-out -2.6s infinite alternate }
+}
+.dull .garland [aria-current] { animation: none }
+@keyframes swing { from { transform: rotate(-5deg) } to { transform: rotate(5deg) } }
+@keyframes twinkle { from { opacity: .5 } to { opacity: 1 } }
 @media (forced-colors: active) {
   .card, .controls, .result, .outcome { border: 1px solid }
   mark, q { forced-color-adjust: none }
+  .garland [data-lit='held'] .glass { fill: Highlight }
 }
 @media print {
-  .bar, .skip, .night, .controls { display: none }
-  html, body, .report, .one { background: #fff; color: #000; margin: 0; max-width: none }
+  .bar, .skip, .night, .controls, .garland, .lights-row, .snow, body::before { display: none }
+  html, body, .field, .report, .one { background: #fff; color: #000; margin: 0; max-width: none; mask: none }
   .entry { break-inside: avoid }
 }
 
 .cord { fill: none; stroke: var(--thread); stroke-width: .36; stroke-linejoin: round; stroke-linecap: round }
 .cord.coiled { stroke-width: .3; opacity: .75 }
-.cord-clip { fill: #a98f5a; stroke: #a98f5a; stroke-width: .2 }
+.cord-clip { fill: #d9aa49; stroke: #d9aa49; stroke-width: .2 }
 .cord-clip.open { fill: none; stroke-width: .7; stroke-linecap: round }
-.cord-ring { fill: none; stroke: #b99a5b; stroke-width: .5 }
-.cord-key { fill: none; stroke: #c9ccc4; stroke-width: .75 }
+.cord-ring { fill: none; stroke: #e0b765; stroke-width: .5 }
+.cord-key { fill: none; stroke: #dfe5f2; stroke-width: .75 }
 .cord-name { font: 600 .82px var(--body); fill: var(--ink) }
-.cord-line { font: 400 .58px var(--mono); fill: #2b352f }
-
-/* A phone: the house comes first, and the line from the paper is cut to two rows. The whole paper is one tap away. */
-@media (max-width: 37.49rem) and (min-height: 26.3rem) {
-  .js .drill .card { max-height: 46svh }
-  .js .card > * + * { margin-top: .3rem }
-  .js .card h2:not(.score, .question) { font-size: 1.25rem }
-  .js .day .card .date { margin-top: 0; font-size: .875rem }
-  .js .card .job { font-size: 1.0625rem }
-  .js .card .said, .js .card .also { font-size: 1rem; line-height: 1.4 }
-  .js .quote { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 .75rem }
-  .js .quote blockquote p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .875rem }
-  .js .quote figcaption a { min-height: 2.75rem }
-  .js .controls { grid-template-columns: 1fr 1fr 1fr auto }
-  .js .calm .controls { grid-template-columns: 1fr 1fr 1fr }
-}
-@media (max-width: 37.49rem) and (min-height: 26.3rem) { .js .drill .ask .card { max-height: 66svh } .js .drill .stop .card { max-height: 52svh } }
-.js .out.bare { display: block; max-width: 44rem }
-/* The four buttons fit side by side on the narrowest phones. */
-@media (max-width: 24rem) and (min-height: 26.3rem) {
-  .js .controls { gap: .35rem; grid-template-columns: 1fr 1.15fr 1fr auto }
-  .js .calm .controls { grid-template-columns: 1fr 1fr auto }
-  .js .controls button { padding-inline: .3rem; font-size: 1rem }
-  .js .controls [data-go='play'] { min-width: 0 }
-  .js .controls [data-go='all'] { padding-inline: .45rem }
-}
+.cord-line { font: 400 .58px var(--mono); fill: #2b3655 }

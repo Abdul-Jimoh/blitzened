@@ -118,5 +118,5 @@ it('a night that the keeper adds becomes the one the page tells', async () => {
   const { url } = await page()
   const night = JSON.parse(readFileSync(join(ROOT, 'data', 'public', 'nights.json'), 'utf8'))[0] as { runId: string }
   writeFileSync(join(NIGHTS, 'x.json'), JSON.stringify({ ...night, runId: '2026-12-30-020000000' }))
-  expect(await (await fetch(url)).text()).toContain('Wednesday 30 December')
+  expect(await (await fetch(`${url}/report`)).text()).toContain('Wednesday 30 December')
 })

@@ -2,10 +2,8 @@
 import type { Paper } from '../../core/types'
 import type { Scene } from '../../story/scene'
 import { drawing, place, TALL, WIDE } from '../cords'
-import { addLight, develop, type Places } from '../light'
+import { addLight, develop, FAIRY, FAIRY_LEVEL, type Places } from '../light'
 import { type Change, loadLight, type Picture, type Stage } from './picture'
-
-const NIGHT = [0x10, 0x17, 0x14] as const
 
 export class Still implements Picture {
   private scene: Scene | undefined
@@ -13,10 +11,12 @@ export class Still implements Picture {
   private readonly pixels = new Map<string, Promise<ImageData>>()
   private turn = 0
   private shown = ''
+  private lights = true
 
   constructor(private readonly stage: Stage, private readonly places: Places, private readonly size: 'small' | 'large' = 'small') {}
 
   papers(list: Paper[]): void { this.known = list }
+  festive(on: boolean): void { this.lights = on; if (this.scene) void this.light(this.scene) }
 
   show(scene: Scene, _change: Change): void {
     this.scene = scene
@@ -41,7 +41,7 @@ export class Still implements Picture {
   private read(name: string): Promise<ImageData> {
     let data = this.pixels.get(name)
     if (!data) {
-      data = loadLight(name, this.size).then((picture) => {
+      data = loadLight(name, this.size, this.places.made).then((picture) => {
         const canvas = new OffscreenCanvas(picture.width, picture.height)
         const context = canvas.getContext('2d', { willReadFrequently: true })!
         context.drawImage(picture, 0, 0)
@@ -54,7 +54,7 @@ export class Still implements Picture {
 
   /** The finished picture that is already there shows every lamp lit, so it stays until something else is wanted. */
   private async light({ hangs }: Scene): Promise<void> {
-    const levels = Object.fromEntries(hangs.map((h) => [h.lamp, h.level]))
+    const levels = { ...Object.fromEntries(FAIRY.map((f) => [f, this.lights ? FAIRY_LEVEL : 0])), ...Object.fromEntries(hangs.map((h) => [h.lamp, h.level])) }
     const key = JSON.stringify(levels)
     if (key === this.shown) return
     const turn = ++this.turn
@@ -62,13 +62,14 @@ export class Still implements Picture {
     const high = Math.round((wide * TALL) / WIDE)
     const on = Object.entries({ moon: 1, ...levels }).filter(([, level]) => level > 0)
     const parts = await Promise.all(on.map(async ([name, level]) => ({ name, level, data: await this.read(name) }))).catch(() => null)
-    if (!parts || turn !== this.turn) return
+    const matte = await this.read('matte').catch(() => null)
+    if (!parts || !matte || turn !== this.turn) return
     const sum = new Float32Array(wide * high * 3)
     for (const { name, level, data } of parts) addLight(sum, wide, high, data.data, data.width, data.height, 4, this.places.lights[name]!, level)
     const canvas = this.stage.lights
     if (canvas.width !== wide) Object.assign(canvas, { width: wide, height: high })
     const out = new ImageData(wide, high)
-    develop(sum, wide, high, out.data, 4, NIGHT)
+    develop(sum, wide, high, matte.data, 4, out.data)
     canvas.getContext('2d')!.putImageData(out, 0, 0)
     canvas.hidden = false
     this.shown = key

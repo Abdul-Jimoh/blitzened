@@ -62,25 +62,30 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
   const show = (o: PageOutcome, paper: Paper | undefined, why = '') => {
     progress.hidden = true
     outcome.hidden = false
-    const jobs = make('ul', '', 'also')
-    for (const j of o.jobs) {
-      const li = make('li')
-      li.append(make('b', `Day ${j.day}, ${j.ok ? 'held' : 'stuck'}: `), `${j.title} ${j.said}`)
-      jobs.append(li)
-    }
+    const words = (j: PageOutcome['jobs'][number]) => [make('b', `Day ${j.day}, ${j.ok ? 'covered' : 'stuck'}: `), `${j.title} ${j.said}`]
+    // What stopped it is said at once. The rest is a list that opens.
+    const stopped = o.jobs.find((j) => !j.ok)
+    const stop = make('p')
+    if (stopped) stop.append(...words(stopped))
+    const jobs = make('details', '', 'more')
+    const list = make('ul', '', 'also')
+    for (const j of o.jobs) { const li = make('li'); li.append(...words(j)); list.append(li) }
+    jobs.append(make('summary', `All ${o.jobs.length} jobs, day by day`), list)
     const page = make('pre', '', 'page-shown')
     // Made on the server, where everything in the page has been escaped.
     page.innerHTML = o.page
     const log = make('p', '', 'log')
     outcome.replaceChildren(...[
       why || o.saved ? make('p', [why, why ? 'Here is one that was run before.' : '', o.saved].filter(Boolean).join(' '), 'saved') : null,
-      make('p', o.score, 'big-score'), make('p', o.says, 'says'), jobs, page, o.log.length ? log : null, make('p', o.words, 'hush'),
+      make('p', o.score, 'big-score'), make('p', o.says, 'says'), stopped ? stop : null, jobs, page, o.log.length ? log : null, make('p', o.words, 'hush'),
     ].filter((e) => e !== null))
-    if (paper) house.papers([paper])
+    // A saved run that stands in for a new one brings its page only as shown here.
+    const shown = paper ?? { name: o.scene.hangs.find((h) => h.paper)?.paper ?? 'page.txt', text: page.textContent ?? '' }
+    house.papers([shown])
     house.show(o.scene, { animate: moves(), event: 'back' })
     outcome.tabIndex = -1
     outcome.focus({ preventScroll: true })
-    outcome.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    outcome.scrollIntoView({ block: 'start', behavior: 'instant' })
     if (o.log.length) log.textContent = o.log.map((l) => `${l.what} ${l.at}`).join('. ') + '.'
     const reset = o.log.some((l) => l.what.startsWith('Machine reset'))
     if (!o.saved && !reset) log.textContent += ' The reset could not be confirmed, so the machine is reset again before anybody else uses it.'
@@ -104,7 +109,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
     live.replaceChildren()
     says.textContent = 'Resetting the machine first, so that it knows nothing.'
     house.show(empty(), { animate: false })
-    progress.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    progress.scrollIntoView({ block: 'start', behavior: 'instant' })
     let done = false
     try {
       const res = await fetch('/api/run-me-over', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, text }) })
@@ -142,7 +147,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
     if (p.step === 'job') {
       says.textContent = 'The stand-in is trying to run your home on it.'
       const li = make('li')
-      li.append(make('b', p.ok ? 'Held: ' : 'Stuck: '), jobName(p.job))
+      li.append(make('b', p.ok ? 'Covered: ' : 'Stuck: '), jobName(p.job))
       live.append(li)
     }
   }

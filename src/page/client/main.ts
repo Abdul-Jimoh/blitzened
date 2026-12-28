@@ -1,9 +1,12 @@
-import type { Paper, StuckKind } from '../../core/types'
-import { answers } from '../../story/question'
-import type { Scene, StepKind } from '../../story/scene'
+import type { Paper } from '../../core/types'
+import type { Scene } from '../../story/scene'
 import type { Without } from '../take-out-page'
-import { type Change, loadPlaces, type Picture, type Stage, stageIn } from './picture'
+import { drill, type StoryData } from './drill'
 import { runOver } from './over'
+import { type Change, loadPlaces, type Picture, type Stage, stageIn } from './picture'
+import { choose, lightsOn, type Switch, wants } from './settings'
+import { Snow } from './snow'
+import { Sound } from './sound'
 import { Still } from './still'
 import { listenIn } from './voice'
 
@@ -11,13 +14,10 @@ const one = <T extends Element>(what: string, within: ParentNode = document) => 
 const all = <T extends Element>(what: string, within: ParentNode = document) => [...within.querySelectorAll<T>(what)]
 const dataIn = <T>(id: string): T | null => { const e = document.getElementById(id); return e ? JSON.parse(e.textContent ?? 'null') as T : null }
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
-const CHOICE = 'picture'
-const remembered = () => { try { return localStorage.getItem(CHOICE) } catch { return null } }
-const remember = (value: string) => { try { localStorage.setItem(CHOICE, value) } catch { /* a private window keeps nothing */ } }
-
-/** Whether movement is wanted at all. The device's own setting counts until somebody chooses here. */
-const wantsStill = () => (remembered() ?? (calm.matches ? 'still' : 'moving')) === 'still'
+const wantsStill = () => !wants('picture')
+const snow = new Snow()
+const sound = new Sound()
+snow.opened = () => sound.effect('firework', 0, 0.5)
 
 /** Shows the house, still at first, and changes to the moving one when that has proved itself quick enough. */
 class House {
@@ -58,193 +58,15 @@ class House {
     this.picture?.stop()
     this.picture = picture
     picture.papers(this.known)
+    picture.festive(lightsOn())
     if (this.scene) picture.show(this.scene, { animate: false })
   }
 
   papers(list: Paper[]): void { this.known = list; this.picture?.papers(list) }
   show(scene: Scene, change: Change): void { this.scene = scene; this.picture?.show(scene, change) }
   fit(): void { this.picture?.fit() }
+  festive(on: boolean): void { this.picture?.festive(on) }
   voice(level: number | null): void { this.picture?.voice?.(level) }
-}
-
-interface StepData { id: string; kind: StepKind; day?: number; scene: Scene; after?: true }
-interface StoryData { steps: StepData[]; papers: Paper[]; question?: { what: string; kind: StuckKind }; days: number }
-
-function drill(house: House, data: StoryData): void {
-  const root = one<HTMLElement>('.drill')!
-  const sections = all<HTMLElement>('.step', root)
-  const after = one<HTMLElement>('#after', root)!
-  const controls = one<HTMLElement>('.controls', root)!
-  const list = one<HTMLOListElement>('#all-days', root)!
-  const status = one<HTMLElement>('[data-status]', root)!
-  const button = (name: string) => one<HTMLButtonElement>(`[data-go="${name}"]`, controls)!
-  const small = matchMedia('(max-width: 37.49rem) and (max-height: 26.25rem)')
-  const here = () => sections.filter((s) => !after.contains(s) || !after.hidden)
-  const sceneOf = (s: HTMLElement) => data.steps.find((x) => x.id === s.dataset.step) ?? (s.dataset.step === 'end' ? data.steps.at(-1) : undefined)
-  let now = -1
-  let playing: number | undefined
-  let quiet = false
-
-  const measure = () => {
-    const card = one<HTMLElement>('.step.now .card', root)
-    if (!card || small.matches) return
-    const fromBelow = innerHeight - card.getBoundingClientRect().top
-    root.style.setProperty('--folder', `${Math.round(fromBelow)}px`)
-    const title = one<HTMLElement>('.title', root)
-    if (title) root.style.setProperty('--headline', `${Math.round(title.offsetHeight)}px`)
-    house.fit()
-  }
-
-  const enter = (next: number) => {
-    const list_ = here()
-    const section = list_[next]
-    if (!section || (next === now && section.classList.contains('now'))) return
-    const jumped = Math.abs(next - now) !== 1 || next < now
-    now = next
-    for (const s of sections) s.classList.toggle('now', s === section)
-    root.classList.toggle('at-start', section.dataset.step === 'start')
-    const step = sceneOf(section)
-    measure()
-    if (step) {
-      const event = step.kind === 'accident' ? 'accident' : step.kind === 'filed' ? 'filed' : step.kind === 'day' && step.scene.hangs.some((h) => h.end === 'clip') && !step.after ? 'stop' : 'day'
-      house.show(step.scene, { animate: !jumped && !wantsStill(), event })
-    }
-    button('back').disabled = next === 0
-    button('next').disabled = next === list_.length - 1
-    for (const b of all<HTMLButtonElement>('button', list)) { if (b.dataset.to === section.id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current') }
-    if (!quiet) status.textContent = `${one('h1, h2', section)?.textContent ?? ''}. ${one('.job', section)?.textContent ?? ''}`
-  }
-
-  /** The step whose words belong on screen: the one that the middle of the window is in. */
-  const look = () => {
-    if (small.matches) return
-    const middle = innerHeight * 0.55
-    const at = here().findLastIndex((s) => s.getBoundingClientRect().top <= middle)
-    enter(Math.max(0, at))
-  }
-  const go = (to: number) => {
-    const list_ = here()
-    const section = list_[Math.min(list_.length - 1, Math.max(0, to))]
-    if (!section) return
-    const top = section.getBoundingClientRect().top + scrollY - (section.dataset.step === 'start' ? innerHeight : innerHeight * 0.45)
-    scrollTo({ top: Math.max(0, top), behavior: 'instant' })
-    look()
-  }
-  const stop = () => {
-    clearTimeout(playing)
-    playing = undefined
-    button('play').textContent = 'Play'
-  }
-  const play = () => {
-    stop()
-    if (now >= here().length - 1) return
-    button('play').textContent = 'Pause'
-    const words = (one('.now .card', root)?.textContent ?? '').replace(/In the picture:[^]*$/, '').length
-    playing = window.setTimeout(() => {
-      go(now + 1)
-      // The question waits for an answer.
-      if (here()[now]?.dataset.step === 'question') stop()
-      else play()
-    }, 1200 + Math.min(words, 220) * 55)
-  }
-
-  for (const s of sections.filter((x) => x.dataset.step !== 'end')) {
-    const item = document.createElement('li')
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: nameOf(s) })
-    b.dataset.to = s.id
-    item.append(b)
-    item.hidden = after.contains(s) && after.hidden
-    list.append(item)
-  }
-  const days = (open: boolean) => { list.hidden = !open; button('all').setAttribute('aria-expanded', String(open)) }
-
-  controls.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>('button')
-    if (!b) return
-    if (b.dataset.to) { stop(); days(false); go(here().findIndex((s) => s.id === b.dataset.to)); button('all').focus(); return }
-    switch (b.dataset.go) {
-      case 'back': stop(); go(now - 1); break
-      case 'next': stop(); go(now + 1); break
-      case 'all': stop(); days(Boolean(list.hidden)); break
-      case 'play': if (playing) stop(); else { go(now + 1); play() }
-    }
-  })
-  list.addEventListener('keydown', (e) => {
-    const buttons = all<HTMLButtonElement>('li:not([hidden]) button', list)
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
-    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: buttons.length - 1 }[e.key]
-    if (to === undefined) return
-    e.preventDefault()
-    buttons[Math.min(buttons.length - 1, Math.max(0, to))]?.focus()
-  })
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { days(false); button('all').focus() } })
-  // A list that opens makes the folder taller.
-  for (const d of all('details', root)) d.addEventListener('toggle', () => measure())
-  one('[data-play]', root)?.addEventListener('click', (e) => { e.preventDefault(); go(1); if (!wantsStill()) play() })
-  // Any hand on the page takes over from the playing.
-  for (const what of ['wheel', 'touchmove', 'pointerdown'] as const) addEventListener(what, (e) => { if (playing && !(e.target as Element).closest?.('.controls, [data-play]')) stop() }, { passive: true })
-  // Tabbing into words that aren't showing brings them forward.
-  root.addEventListener('focusin', (e) => {
-    const s = (e.target as Element).closest<HTMLElement>('.step')
-    const at = s ? here().indexOf(s) : -1
-    if (at >= 0 && at !== now && !small.matches) go(at)
-  })
-
-  const form = one<HTMLFormElement>('[data-answer]', root)
-  const field = one<HTMLTextAreaElement>('#answer', root)
-  const wrong = form && one<HTMLElement>('.wrong', form)
-  const file = () => {
-    if (!data.question || !field || !wrong) return
-    const good = answers(data.question, field.value)
-    wrong.hidden = good
-    if (!good) {
-      wrong.textContent = `That doesn't give me ${data.question.what}.`
-      field.setAttribute('aria-invalid', 'true')
-      field.focus()
-      return measure()
-    }
-    field.removeAttribute('aria-invalid')
-    after.hidden = false
-    for (const li of all<HTMLLIElement>('li', list)) li.hidden = false
-    const paper = { name: 'your-answer.md', text: `The question: ${one('.question', root)?.textContent}\n\n${field.value.trim()}` }
-    for (const s of data.steps) if (s.after) for (const h of s.scene.hangs) if (h.paper === paper.name) h.quote = field.value.trim()
-    house.papers([...data.papers, paper])
-    field.blur()
-    go(now + 1)
-    if (!wantsStill()) play()
-    status.textContent = `Filed. The paper holds it now. ${one('.filed .job', root)?.textContent ?? ''}`
-  }
-  form?.addEventListener('submit', (e) => { e.preventDefault(); file() })
-  one<HTMLButtonElement>('[data-fill]', root)?.addEventListener('click', (e) => {
-    field!.value = (e.currentTarget as HTMLElement).dataset.fill ?? ''
-    wrong!.hidden = true
-    field!.focus()
-  })
-  if (form && field) listenIn(form, field, (level) => house.voice(level), measure)
-
-  house.papers(data.papers)
-  controls.hidden = false
-  root.classList.toggle('calm', wantsStill())
-  let asked = false
-  addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; look() }) } }, { passive: true })
-  addEventListener('resize', () => { look(); measure() })
-  void document.fonts?.ready.then(measure)
-  quiet = true
-  root.classList.add('at-start')
-  look()
-  quiet = false
-  stop()
-}
-
-function nameOf(section: HTMLElement): string {
-  switch (section.dataset.step) {
-    case 'start': return 'Before'
-    case 'accident': return 'The accident'
-    case 'stop': return 'Where it stops'
-    case 'question': return 'The question'
-    case 'filed': return 'Answered'
-    default: return `Day ${section.id.replace(/\D/g, '')}`
-  }
 }
 
 /** Papers can be taken out without leaving the page. The addresses are the same ones the links have. */
@@ -278,6 +100,8 @@ function takeOut(house: House, start: { scene: Scene; papers: Paper[] }): void {
       a.href = address(out ? now.without.filter((n) => n !== name) : [...now.without, name])
     }
     house.show(now.scene, { animate: !wantsStill(), event })
+    sound.effect(event === 'out' ? 'paper' : 'clip')
+    sound.effect(event === 'out' && now.lost.length > 0 ? 'out' : 'lamp', 0.4)
   }
   root.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('[data-toggle]')
@@ -315,22 +139,52 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.open) { men
 addEventListener('pointerdown', (e) => { if (menu?.open && !menu.contains(e.target as Node)) menu.open = false })
 
 const stage = stageIn(document)
-if (stage) {
-  const house = new House(stage)
-  const choice = one<HTMLElement>('.picture-choice')
-  const which = one<HTMLButtonElement>('[data-picture]')
-  if (choice && which) {
-    choice.hidden = false
-    which.textContent = `Picture: ${wantsStill() ? 'still' : 'moving'}`
-    which.addEventListener('click', () => { remember(wantsStill() ? 'moving' : 'still'); location.reload() })
+const house = stage && new House(stage)
+
+/** The switches in the menu, and the one button that turns all sound on and off. */
+const speaker = one<HTMLButtonElement>('[data-sound]')
+const switches = one<HTMLElement>('.switches')
+const switchOf = (key: Switch) => one<HTMLButtonElement>(`[data-switch="${key}"]`)
+const settle = () => {
+  document.documentElement.classList.toggle('dull', !lightsOn())
+  if (wants('festive')) snow.begin(); else snow.end()
+  for (const key of ['music', 'narrator', 'festive', 'picture'] as const) switchOf(key)?.setAttribute('aria-checked', String(wants(key)))
+}
+const press = (key: Switch) => {
+  const on = !wants(key)
+  choose(key, on)
+  settle()
+  if (key === 'music' || key === 'narrator') {
+    // Asking for music is asking for sound.
+    if (on && !sound.on) sound.begin()
+    else if (key === 'music') sound.music()
+    else if (!on) sound.hush()
   }
-  const story = dataIn<StoryData>('story')
+  if (key === 'festive') house?.festive(on)
+  if (key === 'picture') location.reload()
+}
+
+const story = dataIn<StoryData>('story')
+const told = house && story && drill(house, story, { snow, sound, still: wantsStill })
+sound.changed = (on) => { speaker?.setAttribute('aria-pressed', String(on)); told?.heard() }
+if (speaker && switches) {
+  speaker.hidden = switches.hidden = false
+  speaker.addEventListener('click', () => (sound.on ? sound.end() : sound.begin()))
+  switches.addEventListener('click', (e) => {
+    const key = (e.target as Element).closest<HTMLButtonElement>('[data-switch]')?.dataset.switch
+    if (key) press(key as Switch)
+  })
+  menu?.addEventListener('toggle', () => void sound.narrated().then((there) => { switchOf('narrator')!.parentElement!.hidden = !there }), { once: true })
+}
+settle()
+
+if (house) {
   const out = dataIn<{ scene: Scene; papers: Paper[] }>('out')
   const over = dataIn<{ scene?: Scene; papers: Paper[]; sample: string }>('over')
-  if (story) drill(house, story)
+  const own = dataIn<{ scene: Scene; papers: Paper[] }>('owner')
   if (out) takeOut(house, out)
   if (over) runOver(house, over, () => !wantsStill())
-  const own = dataIn<{ scene: Scene; papers: Paper[] }>('owner')
   if (own) owner(house, own)
   void house.start()
 }
+sound.carryOn()

@@ -6,7 +6,7 @@ import { extname, join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import type { Assets } from './layout'
 
-const TYPES: Record<string, string> = { '.avif': 'image/avif', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.json': 'application/json' }
+const TYPES: Record<string, string> = { '.avif': 'image/avif', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.json': 'application/json' }
 const SMALLER = new Set(['.css', '.js', '.svg', '.json'])
 
 export interface Kept { body: Buffer; br?: Buffer; gzip?: Buffer; type: string; tag: string }
@@ -37,7 +37,7 @@ export function pack(text: string): Kept {
 export const sendJson = (res: ServerResponse, status: number, value: unknown) => void res.writeHead(status, { ...HEADERS, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(value))
 
 /** An address with a version in it never changes what it holds. */
-export const fileCaching = (url: URL): Record<string, string> => ({ 'cache-control': url.searchParams.has('v') || /^\/(?:fonts|house)\//.test(url.pathname) ? 'public, max-age=31536000, immutable' : 'public, max-age=600' })
+export const fileCaching = (url: URL): Record<string, string> => ({ 'cache-control': url.searchParams.has('v') || url.pathname.startsWith('/fonts/') ? 'public, max-age=31536000, immutable' : 'public, max-age=600' })
 
 export interface Files {
   fileAt: (path: string) => Kept | null

@@ -58,6 +58,8 @@ export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; t
   const { saved, papers } = data.answered
   const story = storyOf(saved, papers)
   const now = withoutPapers(data, wanted)
+  // The papers that hold the most up come first: taking one of those shows the most.
+  const inOrder = [...papers].sort((a, b) => holds(b, story).length - holds(a, story).length || a.name.localeCompare(b.name))
   const quotes = (p: Paper) => [...new Set(story.jobs.flatMap((j) => j.steps.filter((s) => s.source.paper === p.name).map((s) => s.source.quote)))]
   return {
     title: 'Take a page out',
@@ -65,19 +67,19 @@ export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; t
 <div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/lit-small.avif 900w, /pictures/lit-large.avif 1400w" sizes="(min-width: 1024px) 60vw, 100vw"><img src="/pictures/lit-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div><p class="tally" data-score>${now.daysCoped} of ${now.days} days</p></div>
 <div class="pull">
 <h1>Take a page out</h1>
-<p>This is the sample house with all its questions answered: the drill got through ${story.daysCoped} of ${story.days} days. Take a paper away and see what was resting on it.</p>
+<p>The sample house, with every question answered. Take a paper away and see what goes dark.</p>
 <div class="result"><p class="big-score" data-score>${now.daysCoped} of ${now.days} days</p>
 <p class="says" role="status" data-says>${now.says}</p>
 <ul class="also" data-lost>${now.lost.map((l) => html`<li><b>Day ${l.day}:</b> ${l.title}${l.nobodyKnows && ' Nobody knows.'}</li>`)}</ul>
 <p class="hush" data-words>${now.words}</p></div>
-<ul class="papers">${papers.map((p) => {
+<ul class="papers">${inOrder.map((p) => {
       const out = now.without.includes(p.name)
       const jobs = holds(p, story)
       const next = out ? now.without.filter((n) => n !== p.name) : [...now.without, p.name]
       return html`<li${out && html` class="gone"`} data-name="${p.name}"><details><summary><span class="file">${p.name}</span> <span class="rests">${jobs.length === 0 ? 'Nothing rests on it' : jobs.length === 1 ? '1 job rests on it' : `${jobs.length} jobs rest on it`}</span></summary><pre>${marked(p.text, quotes(p))}</pre></details>
 <a class="button" role="button" href="${address(next)}" data-toggle="${p.name}">${out ? 'Put it back' : 'Take it out'}<span class="hush">: ${p.name}</span></a></li>`
     })}</ul>
-<p class="small">No model is asked here. Code checks the drill's own plans again with that paper gone, so the answer is instant and always the same. It can't know whether the stand-in would have found another way. That drill ran on ${saved.through ? 'the builder’s computer through Claude Code' : 'the Sprites'}, with the same model and checks.</p>
+<details class="more"><summary>How this is worked out</summary><p class="small">No model is asked here. Code checks the drill's own plans again with that paper gone, so the answer is instant and always the same. It can't know whether the stand-in would have found another way. That drill ran on ${saved.through ? 'the builder’s computer through Claude Code' : 'the Sprites'}, with the same model and checks.</p></details>
 </div>
 ${jsonScript('out', { scene: now.scene, papers })}
 </div>`,

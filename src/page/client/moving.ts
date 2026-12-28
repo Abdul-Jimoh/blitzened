@@ -1,13 +1,13 @@
 /** The house that moves: the same photographs added up by the graphics card, with real cords, clips and papers in front of them. */
 import {
   AddEquation, AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CustomBlending, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HalfFloatType, LinearFilter, Matrix4, Mesh,
-  MeshLambertMaterial, MeshStandardMaterial, NoColorSpace, type Object3D, OneFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene as World, ShaderMaterial, Shape, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer, WebGLRenderTarget,
+  MeshLambertMaterial, MeshStandardMaterial, NoColorSpace, type Object3D, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene as World, ShaderMaterial, Shape, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import type { Paper } from '../../core/types'
 import type { End, Hang, Scene } from '../../story/scene'
 import { type Lamp, LAMPS } from '../../story/story'
 import { dropOf, ORDER, PAPER, place, type Placed, sheetLines, TALL, WIDE } from '../cords'
-import type { Places } from '../light'
+import { FAIRY, FAIRY_LEVEL, type Places } from '../light'
 import { BOXES, CORDS, DEPTH, EAVE, EYE, HALF, RIDGE, type Spot, WALL_BEHIND } from '../model'
 import { type Change, loadLight, type Picture, type Stage } from './picture'
 
@@ -46,26 +46,30 @@ class Moves {
 
 const HOUSE_VERTEX = `uniform mat4 projector; varying vec4 onPicture; varying vec3 at;
 void main(){ vec4 world = modelMatrix * vec4(position,1.); at = world.xyz; onPicture = projector * world; gl_Position = projectionMatrix * viewMatrix * world; }`
-/** The same sum, soft edge and roll-off as in light.ts. */
+/** The same sum, see-through surroundings and roll-off as in light.ts. */
 const HOUSE_FRAGMENT = `precision highp float;
-uniform sampler2D light, daylight, shadow; uniform float day, sweep, passing; uniform vec3 night;
+uniform sampler2D light, daylight, shadow, matte; uniform float day, sweep, passing;
 varying vec4 onPicture; varying vec3 at;
-float soft(float d, float over){ float t = clamp(d/over,0.,1.); return t*t*(3.-2.*t); }
+float soft(float d){ float t = clamp(d/.08,0.,1.); return t*t*(3.-2.*t); }
 vec3 undo(vec3 c){ vec3 v = pow(c, vec3(2.2)); return v / max(vec3(.004), 1.-v); }
 float noise(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
 void main(){
   vec2 uv = onPicture.xy / onPicture.w * .5 + .5;
-  float shown = soft(uv.x,.16)*soft(1.-uv.x,.14)*soft(1.-uv.y,.05)*soft(uv.y,.2);
+  if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) discard;
+  float covered = texture2D(matte, vec2(uv.x, 1.-uv.y)).r;
+  float shown = mix(soft(uv.x)*soft(1.-uv.x)*soft(1.-uv.y)*soft(uv.y), 1., covered);
   vec3 x = vec3(0.);
   if (shown > 0.) {
     x = texture2D(light, uv).rgb;
     if (day > 0.) { float band = smoothstep(.42, 0., abs(uv.x + (uv.y-.5)*.35 - sweep)); x += undo(texture2D(daylight, vec2(uv.x, 1.-uv.y)).rgb) * day * band; }
     if (passing > -1.) { vec2 s = (uv - vec2(passing, .36)) / vec2(.62, .5); if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) x *= 1. - .93 * texture2D(shadow, s).r; }
   }
-  x = x*shown + night;
+  x *= shown;
   vec3 v = min(vec3(1.), x*(1.+x/9.)/(1.+x));
   v = mix(1.055*pow(v, vec3(1./2.4))-.055, 12.92*v, step(v, vec3(.0031308)));
-  gl_FragColor = vec4(v + (noise(gl_FragCoord.xy)-.5)/255., 1.);
+  float solid = max(covered, max(v.r, max(v.g, v.b)));
+  if (solid < .004) discard;
+  gl_FragColor = vec4(v + solid*(noise(gl_FragCoord.xy)-.5)/255., solid);
 }`
 const LIGHT_VERTEX = 'varying vec2 at; void main(){ at = vec2(uv.x, 1.-uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }'
 const LIGHT_FRAGMENT = 'precision highp float; uniform sampler2D picture; uniform float level, whole; varying vec2 at; void main(){ vec2 d = smoothstep(0., .09, at) * smoothstep(0., .09, 1.-at); vec3 v = pow(texture2D(picture, at).rgb, vec3(2.2)); gl_FragColor = vec4(max(whole, d.x*d.y) * level * v / max(vec3(.004), 1.-v), 1.); }'
@@ -270,12 +274,12 @@ const pixelsPer = (placed: Placed) => placed.scale / CM
 
 export async function moving(stage: Stage, places: Places, size: 'small' | 'large', giveUp: () => void): Promise<Picture | null> {
   const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2', { antialias: true, alpha: false, failIfMajorPerformanceCaveat: true, powerPreference: 'default' })
+  const context = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true, powerPreference: 'default' })
   if (!context || !(context.getExtension('EXT_color_buffer_half_float') || context.getExtension('EXT_color_buffer_float'))) return null
   const names = Object.keys(places.lights)
-  const bitmaps = await Promise.all(names.map((n) => loadLight(n, size)))
+  const [matte, ...bitmaps] = await Promise.all(['matte', ...names].map((n) => loadLight(n, size, places.made)))
   await document.fonts?.ready
-  const picture = new Moving(stage, canvas, context, places, names, bitmaps, size, giveUp)
+  const picture = new Moving(stage, canvas, context, places, names, bitmaps, matte!, size, giveUp)
   return picture.quickEnough() ? picture : null
 }
 
@@ -295,7 +299,10 @@ class Moving implements Picture {
   private readonly front: Mesh
   private readonly cords = new Map<Lamp, Cord>()
   private readonly things = new Map<Lamp, Thing>()
-  private readonly level = new Map<Lamp, number>()
+  private readonly level = new Map<string, number>(FAIRY.map((f) => [f, FAIRY_LEVEL]))
+  /** Which half of the coloured lights is the brighter one, or null when they are off. */
+  private turnOf: 0 | 1 | null = 0
+  private readonly taking: number
   private readonly key = new Group()
   private readonly keyAt = new Vector3()
   private readonly moves = new Moves()
@@ -317,8 +324,8 @@ class Moving implements Picture {
   private readonly watch: IntersectionObserver
   private seen = true
 
-  constructor(private readonly stage: Stage, private readonly canvas: HTMLCanvasElement, context: WebGL2RenderingContext, private readonly places: Places, names: string[], bitmaps: ImageBitmap[], size: 'small' | 'large', private readonly giveUp: () => void) {
-    this.renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
+  constructor(private readonly stage: Stage, private readonly canvas: HTMLCanvasElement, context: WebGL2RenderingContext, private readonly places: Places, names: string[], bitmaps: ImageBitmap[], matte: ImageBitmap, size: 'small' | 'large', private readonly giveUp: () => void) {
+    this.renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true, premultipliedAlpha: true })
     this.renderer.autoClear = false
     this.sharp = Math.min(devicePixelRatio, 2)
     const wide = size === 'small' ? 900 : 1400
@@ -341,8 +348,7 @@ class Moving implements Picture {
     this.camera.rotation.set(...places.camera.turn, 'ZYX')
     this.camera.updateMatrixWorld()
     const projector = new Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
-    const night = new Color('#101714')
-    this.house = new ShaderMaterial({ vertexShader: HOUSE_VERTEX, fragmentShader: HOUSE_FRAGMENT, side: DoubleSide, uniforms: { projector: { value: projector }, light: { value: this.sum.texture }, daylight: { value: day }, shadow: { value: reindeer() }, day: { value: 0 }, sweep: { value: 0 }, passing: { value: -2 }, night: { value: new Vector3(night.r, night.g, night.b) } } })
+    this.house = new ShaderMaterial({ vertexShader: HOUSE_VERTEX, fragmentShader: HOUSE_FRAGMENT, side: DoubleSide, transparent: true, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms: { matte: { value: texture(matte) }, projector: { value: projector }, light: { value: this.sum.texture }, daylight: { value: day }, shadow: { value: reindeer() }, day: { value: 0 }, sweep: { value: 0 }, passing: { value: -2 } } })
     this.front = new Mesh(new PlaneGeometry(60, 60), this.house)
     this.front.rotation.x = Math.PI / 2
     this.front.position.set(0, 0, 2.2)
@@ -358,6 +364,8 @@ class Moving implements Picture {
     const behind = new Mesh(new PlaneGeometry(90, 90), this.house)
     behind.rotation.x = Math.PI / 2
     behind.position.set(0, WALL_BEHIND, 2.2)
+    // First, so that everything else is laid over it: the trees, the snow and the light in the air.
+    behind.renderOrder = -2
     this.rooms.add(behind)
     this.world.add(this.front, this.rooms)
 
@@ -379,6 +387,7 @@ class Moving implements Picture {
     document.addEventListener('visibilitychange', this.wake)
     this.watch = new IntersectionObserver(([e]) => { this.seen = e?.isIntersecting ?? true; this.wake() })
     this.watch.observe(stage.root)
+    this.taking = window.setInterval(() => { if (this.turnOf !== null) { this.turnOf = this.turnOf ? 0 : 1; this.wake() } }, 2600)
   }
 
   /** Draws the heaviest picture some times out of sight and takes the middle value. */
@@ -418,6 +427,21 @@ class Moving implements Picture {
   private setSharp(to: number): void { this.sharp = to; this.resize() }
 
   papers(list: Paper[]): void { this.known = list }
+  festive(on: boolean): void { this.turnOf = on ? 0 : null; this.wake() }
+
+  /** The coloured lights take turns, slowly. True while they are changing. */
+  private twinkle(seconds: number): boolean {
+    let changing = false
+    FAIRY.forEach((name, i) => {
+      const to = this.turnOf === null ? 0 : this.turnOf === i ? 1 : 0.42
+      const from = this.level.get(name)!
+      if (Math.abs(to - from) < 0.01) return
+      this.level.set(name, from + (to - from) * Math.min(1, seconds * 3.2))
+      this.lit = false
+      changing = true
+    })
+    return changing
+  }
 
   // --- what the scene says ---------------------------------------------------------------------------------------------
 
@@ -720,6 +744,7 @@ class Moving implements Picture {
     this.last = time
     const seconds = Math.min(passed, 0.05)
     const busy = this.moves.tick(seconds)
+    const twinkling = this.twinkle(seconds)
     let swinging = false
     const steps = Math.max(1, Math.round(seconds * 120))
     for (const cord of this.cords.values()) {
@@ -733,7 +758,7 @@ class Moving implements Picture {
     const leaning = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) > 0.002
     try { this.render() } catch (error) { console.info('The moving house stopped, so the still one is shown.', error); return this.fail() }
     this.keepUp(passed * 1000)
-    if (busy || swinging || leaning) this.frame = requestAnimationFrame(this.tick)
+    if (busy || twinkling || swinging || leaning) this.frame = requestAnimationFrame(this.tick)
     else this.running = false
   }
 
@@ -778,7 +803,7 @@ class Moving implements Picture {
     camera.updateMatrixWorld()
     const radius = Math.max(0.022, 0.8 / pixelsPer(placed))
     for (const cord of this.cords.values()) if (cord.group.visible) cord.draw(radius)
-    renderer.setClearColor('#101714', 1)
+    renderer.setClearColor(0, 0)
     renderer.clear()
     renderer.render(this.world, camera)
   }
@@ -789,6 +814,7 @@ class Moving implements Picture {
     if (this.stopped) return
     this.stopped = true
     cancelAnimationFrame(this.frame)
+    clearInterval(this.taking)
     removeEventListener('pointermove', this.point)
     document.removeEventListener('visibilitychange', this.wake)
     this.watch.disconnect()

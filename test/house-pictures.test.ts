@@ -14,47 +14,39 @@ const places = JSON.parse(readFileSync(join(folder, 'places.json'), 'utf8')) as 
 const lights = Object.keys(places.lights)
 const weight = (size: string, kind: string) => lights.reduce((n, l) => n + statSync(join(folder, `${l}-${size}.${kind}`)).size, 0) / 1024
 
-/** The house with every light at full, added up the way the page does it, as the 0 to 255 a screen is given. */
-async function allLit(size: 'small' | 'large'): Promise<{ wide: number; high: number; at: (x: number, y: number) => number[] }> {
-  const wide = places.sizes[size]
-  const high = Math.round((wide * places.picture.pixels[1]) / places.picture.pixels[0])
-  const sum = new Float32Array(wide * high * 3)
-  for (const light of lights.filter((l) => l !== 'day')) {
-    const { data, info } = await sharp(join(folder, `${light}-${size}.webp`)).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-    const { x, y } = places.lights[light]!
-    const [left, top] = [Math.round(x * wide), Math.round(y * high)]
-    for (let j = 0; j < info.height && top + j < high; j++) {
-      for (let i = 0; i < info.width && left + i < wide; i++) {
-        for (let c = 0; c < 3; c++) {
-          const squeezed = (data[(j * info.width + i) * 3 + c]! / 255) ** places.picture.curve
-          sum[((top + j) * wide + left + i) * 3 + c]! += squeezed / Math.max(0.004, 1 - squeezed)
-        }
-      }
-    }
-  }
-  // Bright parts roll off instead of clipping.
-  const rolled = (v: number) => Math.min(1, (v * (1 + v / 9)) / (1 + v))
-  const screen = (v: number) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
-  return { wide, high, at: (x, y) => [0, 1, 2].map((c) => screen(rolled(sum[(y * wide + x) * 3 + c]!))) }
-}
-
+/** How far apart two colours are, the way the accessibility rules (WCAG 2.2) count it. */
+const light = (rgb: number[]) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i]!, 0)
+const contrast = (a: number[], b: number[]) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m) as [number, number]; return (x + 0.05) / (y + 0.05) }
 describe('the pictures of the house', () => {
-  it('has the moon, the day and every lamp, at both sizes and in both formats', () => {
-    expect(lights.sort()).toEqual(['moon', 'day', ...Object.keys(places.lamps)].sort())
-    for (const l of lights) for (const size of ['small', 'large']) for (const kind of ['avif', 'webp']) expect(existsSync(join(folder, `${l}-${size}.${kind}`)), `${l}-${size}.${kind}`).toBe(true)
+  it('has the moon, the day, the two strings of coloured lights, every lamp and the edge of the house, at both sizes and in both formats', () => {
+    expect(lights.sort()).toEqual(['moon', 'day', 'fairy-a', 'fairy-b', ...Object.keys(places.lamps)].sort())
+    for (const l of [...lights, 'matte']) for (const size of ['small', 'large']) for (const kind of ['avif', 'webp']) expect(existsSync(join(folder, `${l}-${size}.${kind}`)), `${l}-${size}.${kind}`).toBe(true)
   })
   it('leaves room in the budget: every light together under 600 KB on a phone and 1.2 MB on a large screen', () => {
     expect(weight('small', 'avif')).toBeLessThan(600)
     expect(weight('large', 'avif')).toBeLessThan(1200)
   })
-  it('keeps the wall behind the words darker than #4a5046 with every lamp on, so that chalk can be read on it', async () => {
-    const { wide, high, at } = await allLit('small')
-    const limit = [0x4a, 0x50, 0x46]
-    // The words sit beside the picture, on the wall at its two sides.
-    for (let y = 0; y < high; y += 6) {
-      for (const x of [2, Math.round(wide * 0.03), Math.round(wide * 0.97), wide - 3]) {
-        at(x, y).forEach((v, c) => expect(v, `at ${x},${y}`).toBeLessThanOrEqual(limit[c]!))
+  it('is see-through at its corners, where the night sky shows, and solid in the middle', async () => {
+    const { data, info } = await sharp(join(folder, 'matte-small.webp')).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    const at = (x: number, y: number) => data[(Math.round(y * (info.height - 1)) * info.width + Math.round(x * (info.width - 1))) * 3]!
+    for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) expect(at(x, y)).toBeLessThan(8)
+    expect(at(0.5, 0.45)).toBeGreaterThan(247)
+  })
+  it.each([
+    // Where the words stand on the sky: beside the house on a wide window, and above it on a phone.
+    ['sky-wide', 640, [0, 0.45], [0, 0.78]],
+    ['sky-tall', 240, [0, 1], [0, 0.34]],
+  ] as const)('keeps %s dark enough behind the words for chalk and frost to be read', async (name, width, [left, right], [top, low]) => {
+    const { data, info } = await sharp(join(folder, '..', 'pictures', `${name}.webp`)).removeAlpha().resize({ width, kernel: 'cubic' }).raw().toBuffer({ resolveWithObject: true })
+    // Patches of about two pixels on a screen, the stroke of a letter. A star may be brighter, but no more than one patch in a thousand.
+    let [all, short] = [0, 0]
+    for (let y = Math.floor(top * info.height); y < low * info.height; y++) {
+      for (let x = Math.floor(left * info.width); x < right * info.width; x++) {
+        const pixel = [...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)]
+        for (const words of [[0xff, 0xf7, 0xe8], [0xc6, 0xd3, 0xf0]]) { all++; if (contrast(words, pixel) < 4.5) short++ }
       }
     }
+    expect(all).toBeGreaterThan(10_000)
+    expect(short / all).toBeLessThan(0.001)
   })
 })

@@ -58,10 +58,13 @@ export const REFUSALS: Record<Refusal | 'failed', string> = {
 export const savedLabel = (p: SavedPage): string => `Saved run, ${dateLine(p.runId.match(/\d{4}-\d{2}-\d{2}/)![0], false)}: ${p.about}${p.through ? ' Run on the builder’s computer through Claude Code.' : ' Run on the live machines.'}`
 
 export function outcomeHtml(o: PageOutcome): Html {
+  const one = (j: PageOutcome['jobs'][number]) => html`<b>Day ${j.day}, ${j.ok ? 'covered' : 'stuck'}:</b> ${j.title} ${j.said}`
+  const stopped = o.jobs.find((j) => !j.ok)
   return html`${o.saved && html`<p class="saved"><b>${o.saved}</b></p>`}
 <p class="big-score">${o.score}</p>
 <p class="says">${o.says}</p>
-<ul class="also">${o.jobs.map((j) => html`<li><b>Day ${j.day}, ${j.ok ? 'held' : 'stuck'}:</b> ${j.title} ${j.said}</li>`)}</ul>`
+${stopped && html`<p>${one(stopped)}</p>`}
+<details class="more"><summary>All ${o.jobs.length} jobs, day by day</summary><ul class="also">${o.jobs.map((j) => html`<li>${one(j)}</li>`)}</ul></details>`
 }
 
 export function runPage(data: PublicData, shown?: SavedPage): { body: Html; title: string } {
@@ -71,15 +74,16 @@ export function runPage(data: PublicData, shown?: SavedPage): { body: Html; titl
     body: html`<div class="out over">
 <div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/dark-small.avif"><img src="/pictures/dark-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div></div>
 <div class="pull">
-<h1>Give me one page. I'll run your home on it.</h1>
+<h1>Could a <span class="kept">stand-in</span> run your home on one page?</h1>
 <form class="hand-over" data-run>
 <div class="drop"><label for="file">Choose a page, or drop it here</label><input type="file" id="file" accept=".txt,.md,.csv,.eml,text/plain,text/markdown,text/csv,message/rfc822"></div>
 <label for="page">Or type or paste it</label>
 <textarea id="page" name="page" rows="7" placeholder="The spare key is…" data-most="${MOST_BYTES}"></textarea>
 <p class="wrong" role="alert" hidden></p>
 <div class="row"><button class="main" type="submit">Run me over</button><button type="button" data-sample>Use a page from the sample house</button></div>
-<div class="promise"><p>What happens to your page: this site passes it, without saving it, to one machine that is reset before and after. That machine can reach its language model and nothing else, so the text of your page goes to that model's company, Anthropic (or, if Anthropic is down, through OpenRouter). Then the machine is reset and the page is gone from it.</p>
-<p>Plain text, up to ${Math.round(MOST_BYTES / 1000)},000 characters. Two runs a day each, one at a time. Leave out anything you would not hand to a stranger.</p></div>
+<div class="promise"><p>Your page isn't saved here. It goes to one machine that is reset before and after, and from there to Anthropic, the company behind its model. Leave out anything you wouldn't show to somebody you don't know.</p>
+<details class="more"><summary>What happens to your page, in full</summary><p>This site passes it, without saving it, to one machine that is reset before and after. That machine can reach its language model and nothing else, so the text of your page goes to that model's company, Anthropic (or, if Anthropic is down, through OpenRouter). Then the machine is reset and the page is gone from it.</p>
+<p>Plain text, up to ${Math.round(MOST_BYTES / 1000)},000 characters. Two runs a day each, one at a time.</p></details></div>
 </form>
 <div class="progress" hidden><p class="says" role="status" data-progress></p><ul class="also" data-live></ul></div>
 <div class="outcome" data-outcome${!outcome && html` hidden`}>${outcome && outcomeHtml(outcome)}</div>

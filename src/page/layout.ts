@@ -1,3 +1,4 @@
+import { garland, speaker } from './drawings'
 import { Html, html } from './html'
 
 export interface Assets { css: string; js: string }
@@ -17,6 +18,9 @@ interface Page {
 
 const NAV: [string, string][] = [['/', 'The drill'], ['/report', 'The report'], ['/take-a-page-out', 'Take a page out'], ['/run-me-over', 'Run me over'], ['/the-test-of-the-test', 'The test of the test'], ['/how-it-works', 'How it works']]
 
+/** What anybody can turn off. Each device remembers its own. */
+const SWITCHES: [string, string][] = [['music', 'Music'], ['narrator', 'Narrator'], ['festive', 'Snow and lights'], ['picture', 'Moving house']]
+
 export function layout({ title, description, path, kind, body, head, assets, origin, nav = NAV }: Page): string {
   return html`<!DOCTYPE html>
 <html lang="en-GB" class="${kind}">
@@ -25,7 +29,7 @@ export function layout({ title, description, path, kind, body, head, assets, ori
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#101714">
+<meta name="theme-color" content="#0a1230">
 <link rel="canonical" href="${origin}${path}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
@@ -45,13 +49,15 @@ ${head}
 <a class="skip" href="${kind === 'home' ? '/report' : '#main'}">${kind === 'home' ? 'Skip to the report' : 'Skip to the page'}</a>
 <header class="bar">
 <a class="name" href="/"${path === '/' && new Html(' aria-current="page"')}>Blitzened</a>
+<div class="tools"><button type="button" class="sound" data-sound aria-pressed="false" aria-label="Sound" title="Sound" hidden>${speaker}</button>
 <details class="menu">
 <summary>Menu</summary>
 <nav aria-label="Pages"><ul>${nav.map(([href, name]) => html`<li><a href="${href}"${path === href && new Html(' aria-current="page"')}>${name}</a></li>`)}</ul>
-<p class="picture-choice" hidden><button type="button" data-picture>Picture: moving</button></p></nav>
-</details>
+<ul class="switches" hidden>${SWITCHES.map(([key, name]) => html`<li><button type="button" role="switch" aria-checked="true" data-switch="${key}">${name}</button></li>`)}</ul></nav>
+</details></div>
 </header>
-<main id="main">
+${kind === 'paper' && garland(16)}
+<main id="main"${kind === 'paper' && html` class="field"`}>
 ${body}
 </main>
 </body>

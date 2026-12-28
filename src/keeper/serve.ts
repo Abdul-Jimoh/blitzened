@@ -42,7 +42,7 @@ export function serve({ app, nights, ledger, standin, deepgram, salt, frontKey, 
   }
   const server = pageServer({
     data: savedData(join(app, 'public'), nights),
-    folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house') },
+    folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house'), sound: site('sound') },
     runOver: (page, who, onProgress) => paid(ledger, 'visitor', who, (limits) => runOnePage(standin, page, tomorrow(now()), limits, onProgress))
       .then((run): RunAnswer => ({ ok: true, run }), refused),
     listen: (audio, type, who) => paid(ledger, 'voice', who, async () => writeDown(await deepgram(), audio, type, calls))

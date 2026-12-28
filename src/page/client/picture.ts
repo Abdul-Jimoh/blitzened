@@ -17,6 +17,8 @@ export interface Picture {
   papers(list: Paper[]): void
   /** How loudly somebody speaks while they hold the cord, from 0 to 1, or null when they don't. */
   voice?(level: number | null): void
+  /** The strings of coloured lights. */
+  festive(on: boolean): void
   stop(): void
 }
 
@@ -29,11 +31,11 @@ export function stageIn(root: ParentNode): Stage | null {
   return { root: stage, area: find('.area'), frame: find('.frame'), lights: find('.lights'), cords: find('.cords'), finished: find('picture') }
 }
 
-export const loadPlaces = async (): Promise<Places> => (await fetch('/house/places.json')).json() as Promise<Places>
+export const loadPlaces = async (): Promise<Places> => (await fetch('/house/places.json?winter')).json() as Promise<Places>
 
-export async function loadLight(name: string, size: 'small' | 'large'): Promise<ImageBitmap> {
+export async function loadLight(name: string, size: 'small' | 'large', made = ''): Promise<ImageBitmap> {
   for (const kind of ['avif', 'webp']) {
-    const res = await fetch(`/house/${name}-${size}.${kind}`)
+    const res = await fetch(`/house/${name}-${size}.${kind}?v=${made}`)
     if (!res.ok) continue
     // The numbers in these files are amounts of light, so the browser must not adjust them.
     const picture = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() => null)

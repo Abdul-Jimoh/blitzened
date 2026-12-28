@@ -71,12 +71,11 @@ export function pageServer(deps: PageDeps): Server {
 
   function render(url: URL, origin: string): { text: string; status: number } | null {
     const all = data()
-    const today = now().toISOString().slice(0, 10)
     const path = url.pathname
     const page = (title: string, description: string, kind: 'home' | 'paper', body: Html, head?: Html) => ({ status: 200, text: layout({ title, description, path, kind, body, ...(head ? { head } : {}), assets: assets(), origin }) })
     if (path === '/') {
       const answer = url.searchParams.get('answer')?.slice(0, 300)
-      const { body, head, story } = home(all, { today, answered: answer !== undefined, ...(answer ? { answer } : {}) })
+      const { body, head, story } = home(all, { answered: answer !== undefined, ...(answer ? { answer } : {}) })
       return page('Blitzened: could your home cope without you?', `Every night a stand-in tries to run a home for ${story.days} days on its papers alone. Last time it managed ${story.daysCoped}. Then it asks one question.`, 'home', body, head)
     }
     if (path === '/report') {
@@ -96,7 +95,7 @@ export function pageServer(deps: PageDeps): Server {
     }
     if (path === '/run-me-over') {
       const { body, title } = runPage(all, all.pages.find((p) => p.runId === url.searchParams.get('saved')))
-      return page(`${title}. Blitzened`, 'Hand over one page of your own and see how long a stranger could run your home on it.', 'home', body)
+      return page(`${title}. Blitzened`, 'Hand over one page of your own and see how long a stand-in could run your home on it.', 'home', body)
     }
     if (path === '/the-test-of-the-test') {
       const { body, title } = testPage(all)

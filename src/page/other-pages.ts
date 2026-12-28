@@ -34,9 +34,9 @@ ${official.falseAlarms.length > 0 && html`<h3>The false alarms</h3><ul class="pl
 <p><span class="big-score">${sum.right} of ${sum.drills}</span> drills stopped on the right day</p></div>
 <p class="says">${sum.late === 0 ? `Every miss was too early, never too late: all ${sum.early} wrong drills stopped before the right day.` : `Of the wrong drills, ${sum.early} stopped too early and ${sum.late} too late.`}</p>
 <p>Too early means it called a job stuck that the papers did cover. It also walked past ${sum.planted - sum.found} gaps without noticing, so a good score is not a promise. The gaps are counted with today's rules, and the days are what each drill said when it ran.</p>
-${checks.map((c) => html`<section class="check"><h3>${c.name}: ${c.right} of ${c.drills} right</h3><p>${c.bar} ${c.note}</p>
+${checks.map((c) => html`<details class="check"><summary><h3>${c.name}: ${c.right} of ${c.drills} right</h3></summary><p>${c.bar} ${c.note}</p>
 <p>Marked with today's rules, these drills found ${c.found} of ${c.planted} planted gaps, and ${c.falseAlarms} of the jobs they called stuck were not on our list.</p>
-<table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What each drill said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} days</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>Wrong in ${h.drills - h.rightDrills} of ${h.drills}</b>`}</td></tr>`)}</tbody></table></section>`)}
+<table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What each drill said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} days</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>Wrong in ${h.drills - h.rightDrills} of ${h.drills}</b>`}</td></tr>`)}</tbody></table></details>`)}
 <p class="small">Scores are what each drill said when it ran. These drills ran on the builder's computer through Claude Code, with the same model, instructions and checks as the live machines, to save the live site's credit.</p>
 </article>`,
   }

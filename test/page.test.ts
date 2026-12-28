@@ -84,7 +84,19 @@ describe('the page without a script', () => {
   })
   it('tells the whole drill, to the day it stops, and the question', async () => {
     const text = words((await get('/')).text)
-    for (const part of ['It managed 3 of 12 days', 'Day 4 of 12', 'I need a phone number for Ines. No paper gives it.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)
+    for (const part of ['our sample house lasted 3 of 12 days', "You're hit by a reindeer.", 'The stand-in arrives and the door is locked.', 'Day 4 of 12', 'The stand-in needs a phone number for Ines. No paper gives it.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)
+  })
+  it('means the owner whenever it says "you", and never calls the one in charge a stranger on a page', async () => {
+    for (const path of ['/', '/report', '/take-a-page-out', '/run-me-over', '/how-it-works', '/the-test-of-the-test']) expect(words((await get(path)).text), path).not.toMatch(/stranger/i)
+    // What the stand-in wrote to itself is told about it, and the owner's phone stays yours.
+    const steps = [...(await get('/report')).text.matchAll(/<ol class="tried">([^]*?)<\/ol>/g)].map((m) => words(m[1]!)).join(' ')
+    expect(steps.length).toBeGreaterThan(500)
+    expect(steps.replace(/your (?:own )?(?:mobile |cell ?)?phone/gi, '')).not.toMatch(/\byou(?:r|rself)?\b/i)
+  })
+  it('folds the report away except for the day the house stops on', async () => {
+    const text = (await get('/report')).text
+    expect(text.match(/<details open/g)).toHaveLength(1)
+    expect(text).toMatch(/id="day-4"><details open/)
   })
   it('shows the days the answer bought once it is given, as an ordinary address', async () => {
     expect((await get('/')).text).toMatch(/id="after" hidden/)

@@ -107,7 +107,7 @@ if (command === 'seed') {
   const at = Number(port ?? 8081)
   ownerServer({
     state, key: secret('owner-key'), log: say,
-    folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house') },
+    folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house'), sound: site('sound') },
     file: async (ask, said, how) => fileAnswer(await openBox(), { ask }, said, { root, how }),
     run: (tell) => keepAwake(() => night({ ledger, box: openBox, standin: standinDoor(), state, root, say: tell, again: true })),
     mayRun: () => ledger.refusal('night', root) === null,

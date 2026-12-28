@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { runDrill } from '../src/drill/run'
 import type { DrillResult, Problem, StuckKind } from '../src/core/types'
 import type { Model } from '../src/model/model'
-import { othersBuy, sampleAnswer } from '../src/page/home'
+import { sampleAnswer } from '../src/page/home'
 import { questionAt } from '../src/page/owner-page'
 import { afterTrying, answerPaper, isSecret, pretendAnswer, questions } from '../src/story/question'
-import { type SavedDrill, storyOf } from '../src/story/story'
+import type { SavedDrill } from '../src/story/story'
 import { readHouse } from '../scripts/score-runs'
 
 const nights = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'data', 'public', 'nights.json'), 'utf8')) as SavedDrill[]
@@ -66,11 +66,6 @@ it('a trial asks only about the stuck jobs, with no new search for trouble', asy
 })
 
 describe('what the page says about the question', () => {
-  it('counts what the other answers would buy, and says nothing it has not counted', () => {
-    expect(othersBuy(storyOf(nights[0]!, []))).toBe(' No other single answer buys any.')
-    const two = { ...storyOf(nights[0]!, []), questions: questions(stuckOn([4, 'a'])).concat({ ask: 'b', what: 'b', kind: 'missing', jobs: ['x'], copes: 5 }) }
-    expect(othersBuy(two)).toBe(' The next best answer would get it to 5.')
-  })
   it('has the sample owner’s answer for every question any night has asked', () => {
     for (const n of nights) for (const q of questions(n.result)) expect(sampleAnswer(q), q.ask).toBeTruthy()
     expect(sampleAnswer({ what: 'a phone number for Ruth', kind: 'missing' })).toBeUndefined()

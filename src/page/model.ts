@@ -25,7 +25,7 @@ export const BOXES: [Span, Span, Span][] = [
   [[0.1, 0.82], [1.55, DEEP - T], [L0, RIDGE - 0.15]],
   [[0.16, 0.76], [1.45, 1.95], [RIDGE - 0.3, RIDGE + 0.55]],
   [[0.1, 0.82], [1.39, 2.01], [RIDGE + 0.5, RIDGE + 0.84]],
-  [[-4.2, 4.2], [-0.6, DEEP + 0.5], [-0.32, 0]],
+  [[-4.65, 4.65], [-0.6, DEEP + 0.5], [-0.32, 0]],
 ]
 export const WALL_BEHIND = DEEP + 0.5
 
