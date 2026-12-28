@@ -1,0 +1,132 @@
+# Blitzened
+
+**A nightly fire drill for the person who runs the home. If you were away for 12 days, could somebody else manage with only the papers you left?**
+
+**Try it now: [blitzened.fly.dev](https://blitzened.fly.dev)**. There is nothing to sign up for.
+
+![The first screen: a snowy model house at night with every lamp lit, and the question "Could your home cope if you were away for 12 days?"](art/readme/first-screen.webp)
+
+## Try it in two minutes
+
+1. Open [blitzened.fly.dev](https://blitzened.fly.dev) and press **Start with sound** or **Continue quietly**.
+2. Watch the days go by until the house stops on day 4.
+3. Answer the one question it asks. **Use the sample answer** fills it in for you.
+4. Then open a door: [Run me over](https://blitzened.fly.dev/run-me-over) tries a page of your own, [Take a page out](https://blitzened.fly.dev/take-a-page-out) removes a paper from the sample house, and [Can you trust it?](https://blitzened.fly.dev/can-you-trust-it) shows how often it is wrong.
+
+The sample house and its papers are made up, and the 12 days are simulated. The drills are real runs. "Run me over" starts a real run when there is money left for the day. Otherwise it plays a saved one and says so.
+
+## The problem
+
+In most homes, one person knows where everything is: which bill is paid by phone, who has the spare key, how much medicine the cat gets. In [a study of 3,000 parents in the US](https://bath.ac.uk/announcements/mothers-bear-the-brunt-of-the-mental-load-managing-7-in-10-household-tasks), mothers said they were mostly responsible for 71% of the thinking and planning tasks at home.
+
+Some of what that person knows is on paper. The rest is in their head, and nobody finds out which is which until they are suddenly in hospital.
+
+## What it does
+
+You keep your bills, notes and manuals as plain files in a Box folder. Every night, Blitzened pretends that a reindeer ran you over. You'll be fine, but you won't be home for 12 days.
+
+A stand-in that knows nothing about you gets your papers and tries to run the house. When the papers run out, the house stops. In the sample house that is day 4: the electricity bill has to be paid by phone, and the paper only says "Ines has the account number."
+
+![Day 4: the electricity bill can't be paid, because no paper gives a phone number for Ines](art/readme/stuck.webp)
+
+Then it asks you one question, the one whose answer buys the most days. You type it or say it aloud, the answer is filed beside your papers, and the next drill lasts longer.
+
+![The question: What is Ines's phone number?](art/readme/question.webp)
+
+We ran that whole loop once on the sample house. The first drill lasted 3 of 12 days. A spoken answer about Ines was written down and filed, and the next drill lasted 7. Both are saved in [proof/loop.json](proof/loop.json). The spoken answer was a computer voice, and the second drill ran through Claude Code on the builder's computer.
+
+It works on a phone, without sound, with motion turned off, and without JavaScript.
+
+![Four screens on a phone](art/readme/phone.webp)
+
+## Can you trust it?
+
+Partly, and the site says how far. We hid gaps in ten made-up homes that the drill had never seen:
+
+| | Result |
+|---|---|
+| Homes where it stopped on the right day | 6 of 10. We had asked for 9 |
+| Hidden gaps it found | 33 of 45 |
+| False alarms | 14 |
+| Wrong drills that stopped too early | 4 of 4 |
+
+Every wrong drill stopped too early, never too late. It also walked past 12 gaps without noticing, so a good score is not a promise. The gaps and false alarms are counted with today's rules, some of which were put right after this check.
+
+In the sample house it found 20 of 20 hidden facts over four drills, with no false alarms. That proves less, because the drill was built on that house.
+
+![The page "Can you trust it?", with the results on ten unseen homes at the top](art/readme/can-you-trust-it.webp)
+
+## How it works
+
+```
+ your papers ── Box folder
+                   │  Box connector
+                   ▼
+            keeper (Sprite 1)  ── Deepgram connector: writes down a spoken answer
+            remembers: the schedule, the history, the money spent
+                   │  wipes the stand-in, then hands it tonight's papers
+                   ▼
+           stand-in (Sprite 2) ── model connector, and nothing else
+            forgets: put back to a clean state before every drill
+                   │  its plans, each step with a quote
+                   ▼
+            code checks every quote, counts the days, picks the question
+```
+
+- **One Sprite remembers, one forgets.** The keeper lasts. The stand-in is restored to a clean checkpoint before every drill, so it can't remember yesterday's papers.
+- **Box refuses the stand-in.** It gets the papers it is handed and can reach only its model. That is what makes the drill honest. [proof/platform.json](proof/platform.json) records the refusal (403) and the wipe.
+- **The model tries, code decides.** Every step must quote a paper word for word. Code checks the quote, and catches papers that have run out and codes that would go to your phone. No quote, no credit. The rules are in [src/core/check.ts](src/core/check.ts).
+- **The question is found by counting.** Code strikes out the jobs that each answer would settle and sees how many days that adds: [src/story/question.ts](src/story/question.ts).
+- **No service's key is on a Sprite.** Box, Deepgram, Anthropic and OpenRouter (the backup) are all reached through Sprites connectors.
+- **It can't overspend.** Each run's highest possible cost is set aside before it starts, with 30 cents a day for everything: [src/keeper/ledger.ts](src/keeper/ledger.ts). A saved drill of the sample house took about a minute and cost 2 to 3 cents with Claude Haiku 5.5.
+
+A small Fly.io machine that is always awake serves the public pages, so nobody waits for a Sprite to wake up.
+
+## Run it on your computer
+
+You need Node 22 or newer. This costs nothing and needs no account or key:
+
+```sh
+npm ci
+npm run page     # the whole site on http://localhost:4321, with saved runs
+npm test         # every test, with no network
+```
+
+To mark the saved drills again from their raw results:
+
+```sh
+npm run score    # the sample house: H1 to H5 found in each of three drills, then PASSED
+npm run unseen   # the homes the drill had never seen
+```
+
+## Run it for your own home
+
+You need a Fly.io account with Sprites 2, and connectors for Box and Anthropic. Deepgram is needed only for spoken answers.
+
+1. In Fly.io's dashboard, add the connectors. Allow Box and Deepgram for the label `blitzened-keeper`, and the model for `blitzened-model`.
+2. Make the two Sprites. The stand-in can reach nothing outside, and the keeper may wipe it and call it:
+
+   ```sh
+   O=<your org>
+   fly sprites create blitzened-keeper  -o $O --skip-console --label blitzened-keeper  --label blitzened-model
+   fly sprites create blitzened-standin -o $O --skip-console --label blitzened-standin --label blitzened-model
+   echo '{"rules":[{"domain":"*","action":"deny"}]}' | fly sprites network-policy set blitzened-standin -o $O --file - --yes
+   fly sprites grants create blitzened-restore -o $O --service sprite.restore --source-label blitzened-keeper --target-label blitzened-standin
+   fly sprites grants create blitzened-drill   -o $O --service drill          --source-label blitzened-keeper --target-label blitzened-standin
+   ```
+3. Put both programs on them: `FLY_ORG=<your org> NIGHTLY=on scripts/deploy.sh`. `NIGHTLY=on` starts a drill every night at 02:14 UTC.
+
+Use a Box account made only for this: the connector reaches everything in the account.
+
+## What it doesn't do
+
+- It never does anything in the real world. Nobody is rung and nothing is paid.
+- It takes each day by itself, so it misses a job that has to be started the day before.
+- It never asks for a password, a PIN or a bank login, because answers are kept as plain files.
+- It is for homes only.
+
+## Credits
+
+The model house was built and rendered for this project in Blender, with models and textures from [Poly Haven](https://polyhaven.com) (CC0). The music is our own arrangement of the traditional carol "God Rest You Merry, Gentlemen". The narrator is an ElevenLabs voice, recorded once.
+
+Built for [Hack-mas 2026](https://fly.io/hackmas) by Fly.io.
