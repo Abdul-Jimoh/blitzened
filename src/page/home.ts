@@ -1,4 +1,5 @@
 import type { Paper } from '../core/types'
+import type { Question } from '../story/question'
 import { inWords, type Step, stepsOf } from '../story/scene'
 import { dateLine, dayDate, type Job, LAMP_NAMES, type Quoted, type SavedDrill, type Story, storyOf } from '../story/story'
 import type { PublicData } from './data'
@@ -59,17 +60,32 @@ ${seen(step)}
 </section>`
 }
 
-/** What the sample owner would say. Only the sample house has one: it is read out, or typed, by the visitor. */
-export const SAMPLE_ANSWERS: Record<string, string> = { "What is Ines's phone number?": 'Ines is on 555-0147.' }
+/** What the sample owner would say, as in the papers of data/answered-house: the drill words its questions a little differently each night. */
+export function sampleAnswer({ what, kind }: Pick<Question, 'what' | 'kind'>): string | undefined {
+  if (kind === 'missing' && /phone number for Ines\b/.test(what)) return 'Ines is on 555-0147.'
+  if (kind === 'missing' && /\bdose\b/i.test(what)) return 'From Monday 11 January Pickle has one 5 mg tablet each morning, crushed into the food.'
+  if (kind === 'owner_phone') return 'I have a paper permit instead, PV-210, valid until 28 February. It is in the kitchen drawer.'
+  if (kind === 'expired' && /boiler/i.test(what)) return 'I renewed the boiler cover. The new plan is HS-K902, valid until 31 December 2027.'
+  return undefined
+}
+
+/** What the other answers would buy, counted from the same drill. */
+export function othersBuy(story: Story): string {
+  const [, ...others] = story.questions
+  if (others.length === 0) return ''
+  const most = Math.max(...others.map((q) => q.copes))
+  if (most <= story.daysCoped) return ' No other single answer buys any.'
+  return ` The next best answer would get it to ${most}.`
+}
 
 function questionSection(step: Step, story: Story, given: string): Html {
   const q = story.questions[0]!
-  const line = SAMPLE_ANSWERS[q.ask]
+  const line = sampleAnswer(q)
   return html`<section class="step ask" id="question" data-step="question">
 <div class="card">
 <p class="date">One question a night, and this is tonight's</p>
 <h2 class="question">${q.ask}</h2>
-<p class="job">Simulated: this answer takes the house from ${story.daysCoped} days to ${q.copes}. No other single answer buys any.</p>
+<p class="job">${q.copes > story.daysCoped ? `Simulated: this answer takes the house from ${story.daysCoped} days to ${q.copes}.${othersBuy(story)}` : 'More than one thing stops the house that day, so no single answer buys a day yet. This is the first of them.'}</p>
 <form action="/" method="get" data-answer>
 <label for="answer">Your answer${line && html`. You are playing the owner, so say: “${line}”`}</label>
 <textarea id="answer" name="answer" rows="2" maxlength="300" autocomplete="off" required>${given}</textarea>

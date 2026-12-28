@@ -43,6 +43,8 @@ export interface DrillOptions {
   root?: string
   /** How many of the best questions to try, each as if it had been answered. */
   tryOut?: number
+  /** Questions the owner has answered already. They aren't asked again. */
+  answered?: string[]
 }
 
 /** A trial is a job or two on papers the model has just read. With less than this left there is no room for one. */
@@ -92,7 +94,7 @@ export async function drill(box: Box, standin: StandinDoor, say: (line: string) 
   const { result, spent, recording, calls } = await drillOn(standin, { papers, ...house, limits, ...(options.record ? { record: true } : {}) }, (line) => {
     if (line.type === 'progress') say(`day ${line.day}: ${line.problem} ${line.ok ? 'ok' : 'STUCK'}`)
   })
-  const found = questions(result)
+  const found = questions(result).filter((q) => !options.answered?.includes(q.ask))
   const trials = await tryQuestions(standin, house, papers, result, found.slice(0, tryOut), { usd: limits.usd - spent.usd, backupUsd: limits.backupUsd - spent.backupUsd }, say)
   const [question] = afterTrying(found, trials.tried, result)
   const date = now.toISOString().slice(0, 10)

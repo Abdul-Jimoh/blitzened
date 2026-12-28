@@ -48,7 +48,7 @@ export async function night({ ledger, box, standin, state, root, say, calls = []
   for (let waited = 0; ;) {
     try {
       const home = await box()
-      const ran = await paid(ledger, 'night', root, (limits) => drill(home, standin, say, { limits, root, now: now(), tryOut: TRY_OUT }))
+      const ran = await paid(ledger, 'night', root, (limits) => drill(home, standin, say, { limits, root, now: now(), tryOut: TRY_OUT, answered: state.answers().map((a) => a.ask) }))
       const { runId, result, papers, tried } = ran
       state.addNight({ runId, house: root, result, papers, ...(tried ? { tried } : {}), calls: [...calls, ...(ran.calls ?? [])] })
       return { ran }

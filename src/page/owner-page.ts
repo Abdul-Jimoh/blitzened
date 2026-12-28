@@ -32,7 +32,11 @@ const history = (nights: SavedDrill[], answers: FiledAnswer[]): Html | false => 
 export function questionAt({ nights, answers, at = 0 }: Pick<OwnerView, 'nights' | 'answers' | 'at'>): { question?: Question; of: number; at: number; answered?: FiledAnswer } {
   const last = nights[0]
   if (!last) return { of: 0, at: 0 }
-  const all = storyOf(last, last.papers ?? []).questions
+  const before = answers.filter((a) => a.runId !== last.runId).map((a) => a.ask)
+  const every = storyOf(last, last.papers ?? []).questions
+  // What was answered on an earlier night isn't asked again, unless nothing else is left.
+  const fresh = every.filter((q) => !before.includes(q.ask))
+  const all = fresh.length > 0 ? fresh : every
   const answered = answers.find((a) => a.runId === last.runId)
   const i = answered ? Math.max(0, all.findIndex((q) => q.ask === answered.ask)) : all.length ? Math.abs(at) % all.length : 0
   return { of: all.length, at: i, ...(all[i] ? { question: all[i] } : {}), ...(answered ? { answered } : {}) }
@@ -51,6 +55,7 @@ export function ownerPage(view: OwnerView): { title: string; body: Html; head?: 
     if (running) return { title: 'The drill is running', body: html`<h1>You have been struck by a reindeer.</h1><div class="result"><p class="says">A stand-in is running your home on your papers. It takes about two minutes, and you can leave this page.</p><ul class="also" role="log">${running.map((l) => html`<li>${l}</li>`)}</ul></div>` }
     if (!story || !last) return { title: 'No drill yet', body: html`<h1>No drill has been run yet.</h1><div class="result"><p class="says">The first one runs tonight, on whatever is in your Box folder.</p>${again(canRun, 'Run it now')}</div>` }
     const score = html`<p class="date">Your home, ${dateLine(story.ranOn, false)}</p><p class="big-score">${story.daysCoped} of ${story.days} days</p>`
+    if (!question && story.daysCoped < story.days) return { title: 'Nothing to write down', body: html`<h1>This one is not for a paper.</h1><div class="result">${score}<p class="says">What stops your home is a password, a PIN or a bank login. Blitzened keeps answers as plain files, so it won't ask you to write that down. Tell somebody you trust where it is kept, and put their name and number in your papers.</p>${again(canRun, 'Run the drill again now')}</div>` }
     if (!question) return { title: 'Nothing left to ask', body: html`<h1>Nobody would notice.</h1><div class="result">${score}<p class="says">Your papers got a stranger through all ${story.days} days. There is nothing to ask tonight.</p>${again(canRun, 'Run the drill again now')}</div>` }
     if (answered) return { title: 'You can let go', body: html`<h1>The paper holds it now. You can let go.</h1><div class="result">${score}
 <p class="says">Counted from the drill: ${question.copes} of ${story.days} days with this answer. The whole drill runs again tonight.</p>

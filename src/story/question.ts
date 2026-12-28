@@ -37,8 +37,15 @@ export function questionFor(problem: Problem, stuck: Stuck): string {
 /** Two jobs are stuck on the same thing if the same fact is missing, or the same paper has run out. */
 const sameThing = (s: Stuck): string => (s.kind === 'missing' ? s.what.toLowerCase() : s.kind === 'expired' ? `expired ${s.paper}` : `${s.kind} ${s.paper} ${s.evidence.join()}`)
 
+/** The answer is kept as a plain file, so nobody is ever asked to write one of these down. */
+const SECRET = /\b(?:pass(?:word|code|phrase)s?|pins?|log-?ins?|log(?:ging)? in|sign-?in|security (?:code|number)|one-time|online banking|bank details|cvv|card(?:'s)? (?:number|details)|number (?:of|for|on) the (?:[\w-]+ )*card)\b/i
+export const isSecret = ({ what, kind }: Pick<Question, 'what' | 'kind'>): boolean => kind === 'missing' && SECRET.test(what)
+
+/** The most days first, then the answer that settles more jobs. Equal ones stay in the order of their days. */
+const best = (a: Question, b: Question): number => b.copes - a.copes || b.jobs.length - a.jobs.length
+
 /**
- * Every question the drill leaves open, best first. The days are counted over the drill's own verdicts: strike out the jobs that
+ * Every question the drill leaves open, best first. A password, a PIN or a bank login is never one of them. The days are counted over the drill's own verdicts: strike out the jobs that
  * the answer would settle, and see which stuck job comes next.
  */
 export function questions({ problems, verdicts, days }: Pick<DrillResult, 'problems' | 'verdicts' | 'days'>): Question[] {
@@ -60,7 +67,7 @@ export function questions({ problems, verdicts, days }: Pick<DrillResult, 'probl
       jobs,
       copes: score(verdicts.filter((v) => !jobs.includes(v.problemId)), days),
     }
-  }).sort((a, b) => b.copes - a.copes) // equal ones stay in the order of their days
+  }).filter((q) => !isSecret(q)).sort(best)
 }
 
 /** The questions again, with what trying them showed. One whose answer turned out not to be enough goes behind those that still buy days. */
@@ -70,7 +77,7 @@ export function afterTrying(found: Question[], tried: Tried[], { verdicts, days 
     if (!trial) return q
     const { worked, failed } = trial
     return { ...q, tried: { worked, failed }, copes: score(verdicts.filter((v) => !worked.includes(v.problemId)), days) }
-  }).sort((a, b) => b.copes - a.copes)
+  }).sort(best)
 }
 
 export function answerPaper(ask: string, said: string, now: Date): string {
