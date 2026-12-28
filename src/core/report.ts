@@ -30,7 +30,7 @@ function entry(problem: Problem, verdict: Verdict): string[] {
 }
 
 /** The accident report. Written by this template, never by the model, so it can only say what the drill recorded. */
-export function report(result: DrillResult, ranOn: string): string {
+export function report(result: DrillResult, ranOn: string, question?: { ask: string; copes: number }): string {
   const { startDate, days, daysCoped, problems, verdicts, cost } = result
   const first = verdicts.filter((v) => !v.ok).sort((a, b) => a.day - b.day)[0]
   const cause = first && problems.find((p) => p.id === first.problemId)
@@ -45,6 +45,7 @@ export function report(result: DrillResult, ranOn: string): string {
     '',
     `**Result:** the home coped for ${daysCoped} of ${days} days.`,
     ...(first && cause ? ['', `**Cause:** day ${first.day}. ${sentence(cause.title)} ${finding(first)}`] : []),
+    ...(question ? ['', `**The one question:** ${question.ask}${question.copes > daysCoped ? ` Simulated: an answer takes the home from ${daysCoped} days to ${question.copes}.` : ''}`] : []),
     '',
     '## Day by day',
   ]

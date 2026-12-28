@@ -1,0 +1,46 @@
+/** What the keeper remembers besides money: every night, and every answer. Plain files that a person can open. */
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import type { SavedDrill } from '../story/story'
+
+export interface FiledAnswer { ask: string; said: string; file: string; at: string; /** The night that asked. */ runId: string }
+
+/** Written whole and then given its name, so a crash can't leave half a file and nobody ever reads one. */
+export function writeWhole(file: string, value: unknown): void {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(`${file}.part`, JSON.stringify(value))
+  renameSync(`${file}.part`, file)
+}
+
+function readOr<T>(file: string, otherwise: T): T {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as T
+  } catch {
+    return otherwise
+  }
+}
+
+export class HomeState {
+  readonly nightsFolder: string
+
+  constructor(private readonly folder: string) {
+    this.nightsFolder = join(folder, 'nights')
+  }
+
+  /** Newest first. */
+  nights(): SavedDrill[] {
+    let names: string[] = []
+    try { names = readdirSync(this.nightsFolder) } catch { /* none yet */ }
+    return names.filter((n) => n.endsWith('.json')).sort().reverse().map((n) => readOr<SavedDrill | null>(join(this.nightsFolder, n), null)).filter((n) => n !== null)
+  }
+  addNight(night: SavedDrill): void { writeWhole(join(this.nightsFolder, `${night.runId}.json`), night) }
+
+  answers(): FiledAnswer[] { return readOr<FiledAnswer[]>(join(this.folder, 'answers.json'), []) }
+  addAnswer(answer: FiledAnswer): void { writeWhole(join(this.folder, 'answers.json'), [answer, ...this.answers()]) }
+}
+
+/** When a drill began, from its name. */
+export const beganAt = (runId: string): number => {
+  const [, day = '', h = '', m = '', s = ''] = runId.match(/^(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})/) ?? []
+  return Date.parse(`${day}T${h}:${m}:${s}Z`)
+}

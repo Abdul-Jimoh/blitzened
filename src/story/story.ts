@@ -2,7 +2,7 @@
 import { dateOfDay } from '../core/dates'
 import { hasWord } from '../core/text'
 import type { DrillResult, Paper, Problem, StuckKind, Verdict } from '../core/types'
-import { type Question, questions } from './question'
+import { afterTrying, type Question, questions, type Tried } from './question'
 
 export const LAMPS = ['way-in', 'pet', 'heating', 'power', 'regular-bills', 'internet', 'game', 'water', 'owner-phone', 'boiler'] as const
 export type Lamp = (typeof LAMPS)[number]
@@ -53,7 +53,12 @@ export interface SavedDrill {
   through?: string
   house: string
   result: DrillResult
-  tried?: { question: string; worked: string[]; failed: string[] }
+  /** What happened when the best questions were tried as if they had been answered. */
+  tried?: Tried[]
+  /** The papers it was given. Missing when they are the ones that ship with the page. */
+  papers?: Paper[]
+  /** Connector calls, without ids. */
+  calls?: { time: string; provider: string; method: string; path: string; status: number }[]
 }
 
 const ANIMAL = /\b(?:cat|kitten|dog|puppy|greyhound|lurcher|rabbit|hamster|guinea pigs?|tortoise|parrot|budgie|hens?|goldfish|fish|donkey|pony)\b/i
@@ -124,7 +129,7 @@ export function storyOf(saved: SavedDrill, papers: Paper[], verdicts = saved.res
     daysCoped: stuckDays.length === 0 ? result.days : Math.min(...stuckDays) - 1,
     papers: papers.length,
     jobs,
-    questions: asked.map((q) => (tried && tried.question === q.ask ? { ...q, tried: { worked: tried.worked, failed: tried.failed } } : q)),
+    questions: afterTrying(asked, tried ?? [], { verdicts, days: result.days }),
     cost: { calls: result.cost.calls, usd: result.cost.usd },
     seconds: result.seconds,
   }

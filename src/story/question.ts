@@ -1,6 +1,6 @@
 import { score } from '../core/score'
 import { phoneNumbers } from '../core/text'
-import type { DrillResult, Problem, Stuck, StuckKind, Verdict } from '../core/types'
+import type { DrillResult, Paper, Problem, Stuck, StuckKind, Verdict } from '../core/types'
 
 export interface Question {
   /** What the owner is asked. */
@@ -13,8 +13,10 @@ export interface Question {
   /** How long the home would cope if this were answered and nothing else. */
   copes: number
   /** Whether a second drill, run as if it had been answered, got those jobs done. Missing if it wasn't tried. */
-  tried?: { worked: string[]; failed: string[] }
+  tried?: Omit<Tried, 'question'>
 }
+
+export interface Tried { question: string; worked: string[]; failed: string[] }
 
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1).replace(/[.!?]$/, '')
 
@@ -59,6 +61,37 @@ export function questions({ problems, verdicts, days }: Pick<DrillResult, 'probl
       copes: score(verdicts.filter((v) => !jobs.includes(v.problemId)), days),
     }
   }).sort((a, b) => b.copes - a.copes) // equal ones stay in the order of their days
+}
+
+/** The questions again, with what trying them showed. One whose answer turned out not to be enough goes behind those that still buy days. */
+export function afterTrying(found: Question[], tried: Tried[], { verdicts, days }: Pick<DrillResult, 'verdicts' | 'days'>): Question[] {
+  return found.map((q) => {
+    const trial = tried.find((t) => t.question === q.ask)
+    if (!trial) return q
+    const { worked, failed } = trial
+    return { ...q, tried: { worked, failed }, copes: score(verdicts.filter((v) => !worked.includes(v.problemId)), days) }
+  }).sort((a, b) => b.copes - a.copes)
+}
+
+export function answerPaper(ask: string, said: string, now: Date): string {
+  const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(now)
+  return `Question: ${ask}\nAnswered by the owner on ${day}.\n\n${said.trim()}\n`
+}
+
+export const PRETEND_PAPER = 'answer-pretend.md'
+
+/**
+ * A made-up answer of the right kind, filed the way a real one would be. A second drill with it shows whether the answer is enough, or
+ * whether something else is missing behind it. It is only ever handed to the machine that forgets.
+ */
+export function pretendAnswer({ ask, what, kind }: Pick<Question, 'ask' | 'what' | 'kind'>): Paper | null {
+  // What replaces a paper that ran out, or a phone that is away, can be anything. A made-up one would prove nothing.
+  if (kind !== 'missing') return null
+  const person = what.match(/^a phone number for (.+)$/)?.[1]
+  const thing = what.replace(/^(?:an?|the) /, '')
+  const answer = person ? `${person}'s phone number is 555-0172. They pick up most evenings.`
+    : `${thing.charAt(0).toUpperCase()}${thing.slice(1)}: ${/\b(?:dose|dosage|amount|how (?:much|many))\b/i.test(what) ? '2.5 mg, one tablet each morning with food' : '4471'}.`
+  return { name: PRETEND_PAPER, text: `Question: ${ask}\nAnswered by the owner.\n\n${answer}\n` }
 }
 
 const NUMBER_WORDS = /\b(?:half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|zero|oh)\b/i
