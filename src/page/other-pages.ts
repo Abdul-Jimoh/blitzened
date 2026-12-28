@@ -8,8 +8,16 @@ export function paperPage(data: PublicData, name: string, quote?: string): { bod
   return { title: name, body: html`<article class="one"><p><a href="/report">The report</a></p><h1 class="file-title">${name}</h1><p>A paper of the sample house, which is invented.</p><pre class="whole">${marked(paper.text, quote ? [quote] : [])}</pre></article>` }
 }
 
+/** All the checks on unseen homes together: how many gaps were found, and on which side of the right day the wrong drills fell. */
+export function overall(checks: PublicData['scoreboard']['checks']): { found: number; planted: number; drills: number; right: number; early: number; late: number } {
+  const each = checks.flatMap((c) => c.houses.flatMap((h) => h.said.map((said) => said - h.right)))
+  const add = (of: 'found' | 'planted') => checks.reduce((n, c) => n + c[of], 0)
+  return { found: add('found'), planted: add('planted'), drills: each.length, right: each.filter((d) => d === 0).length, early: each.filter((d) => d < 0).length, late: each.filter((d) => d > 0).length }
+}
+
 export function testPage(data: PublicData): { body: Html; title: string } {
   const { official, checks } = data.scoreboard
+  const sum = overall(checks)
   return {
     title: 'The test of the test',
     body: html`<article class="report tested">
@@ -22,6 +30,10 @@ export function testPage(data: PublicData): { body: Html; title: string } {
 ${official.falseAlarms.length > 0 && html`<h3>The false alarms</h3><ul class="plain">${official.falseAlarms.map((f) => html`<li>${f.job}, in drill ${f.run}</li>`)}</ul>`}
 <h2>Homes it had never seen</h2>
 <p>The sample house is the one the drill was built on, so it proves little by itself. For these checks a model wrote new homes from a short brief, with five planted gaps in all but one, which has none. Each home and its answers were locked in before the first drill on it. Then we compared the day the drill stopped with the right day.</p>
+<div class="figures"><p><span class="big-score">${sum.found} of ${sum.planted}</span> hidden gaps found, over all ${checks.length === 3 ? 'three' : checks.length} checks</p>
+<p><span class="big-score">${sum.right} of ${sum.drills}</span> drills stopped on the right day</p></div>
+<p class="says">${sum.late === 0 ? `Every miss was too early, never too late: all ${sum.early} wrong drills stopped before the right day.` : `Of the wrong drills, ${sum.early} stopped too early and ${sum.late} too late.`}</p>
+<p>Too early means it called a job stuck that the papers did cover. It also walked past ${sum.planted - sum.found} gaps without noticing, so a good score is not a promise. The gaps are counted with today's rules, and the days are what each drill said when it ran.</p>
 ${checks.map((c) => html`<section class="check"><h3>${c.name}: ${c.right} of ${c.drills} right</h3><p>${c.bar} ${c.note}</p>
 <p>Marked with today's rules, these drills found ${c.found} of ${c.planted} planted gaps, and ${c.falseAlarms} of the jobs they called stuck were not on our list.</p>
 <table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What each drill said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} days</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>Wrong in ${h.drills - h.rightDrills} of ${h.drills}</b>`}</td></tr>`)}</tbody></table></section>`)}

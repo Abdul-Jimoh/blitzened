@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { publicData } from '../scripts/public-data'
 import { esc, html, jsonScript, marked } from '../src/page/html'
+import { overall } from '../src/page/other-pages'
 import { savedData } from '../src/page/saved'
 import { withoutPapers } from '../src/page/take-out-page'
 import { pageServer, type RunAnswer, whoIs } from '../src/page/server'
@@ -63,6 +64,15 @@ describe('the page without a script', () => {
   it('still answers when somebody has asked for hundreds of made-up addresses', async () => {
     for (let i = 0; i < 320; i++) await fetch(`${base}/how-it-works?x=${i}`)
     expect((await get('/how-it-works')).status).toBe(200)
+  })
+  it('says on the test page that every miss was too early, and how many gaps were found', async () => {
+    const checks = data().scoreboard.checks
+    expect(overall(checks)).toEqual({ found: 105, planted: 135, drills: 28, right: 16, early: 12, late: 0 })
+    const text = words((await get('/the-test-of-the-test')).text)
+    expect(text).toContain('105 of 135 hidden gaps found')
+    expect(text).toContain('Every miss was too early, never too late: all 12 wrong drills stopped before the right day.')
+    const [c] = checks
+    expect(overall([{ ...c!, houses: [{ ...c!.houses[0]!, right: 4, said: [5, 3, 4] }] }])).toMatchObject({ right: 1, early: 1, late: 1 })
   })
   it('gives its own address, whatever a visitor claims it is', async () => {
     const text = await (await fetch(base, { headers: { 'x-forwarded-host': 'evil.example' } })).text()
