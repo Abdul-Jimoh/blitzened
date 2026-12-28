@@ -409,6 +409,14 @@ describe('what the third check walked past', () => {
     expect(paid('Logging in needs the card reader in the desk drawer.').ok).toBe(true)
   })
 
+  it('is stuck if its own plan uses a code that is texted to the owner, wherever the papers say so', () => {
+    const invoice: Paper = { name: 'bills.csv', text: 'Hallowell Pellets,bank transfer,412.60,sort code 20-44-18 account 60912745' }
+    const pay = (text: string, papers: Paper[]) => checkPlan({ ...problem, thing: 'pellets', proof: q('bills.csv', 'Hallowell Pellets,bank transfer') }, [step('pay', text, q('bills.csv', 'Hallowell Pellets,bank transfer,412.60'))], papers, DAY4)
+    const code = bank('We will text an approval code to your registered mobile for any payment over £250.')
+    expect(pay('Pay £412.60 by bank transfer and give the bank the approval code it texts to your registered mobile.', [invoice, code]).stuck).toMatchObject({ kind: 'owner_phone', paper: 'bank.eml' })
+    expect(pay('Pay £412.60 by bank transfer.', [invoice, bank('Transfers arrive the same day.')]).ok).toBe(true)
+  })
+
   const ladder = (more = ''): Paper => ({ name: 'roof.md', text: `An engineer checks the inverter at 10:00. The padlock code for the roof ladder is held by the engineer, who will phone the owner.${more}` })
   const inverter: Problem = { ...problem, id: 'inverter', thing: 'inverter', proof: q('roof.md', 'An engineer checks the inverter at 10:00.') }
   const letIn = (paper: Paper, needs: Need[] = []) => checkPlan(inverter, [step('do', 'Unlock the roof ladder for the engineer at 10:00.', q('roof.md', 'An engineer checks the inverter at 10:00.'), needs)], [paper], DAY4)

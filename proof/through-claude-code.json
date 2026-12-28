@@ -221,7 +221,7 @@
    "rightAtTheTime": 1,
    "right": 5,
    "coped": "5",
-   "found": "3 of 5",
+   "found": "4 of 5",
    "falseAlarms": 1,
    "foundAtTheTime": "3 (same line only: 3)"
   },
@@ -243,7 +243,7 @@
    "rightAtTheTime": 1,
    "right": 3,
    "coped": "3",
-   "found": "4 of 5",
+   "found": "5 of 5",
    "falseAlarms": 0,
    "foundAtTheTime": "4 (same line only: 4)"
   },
@@ -1151,7 +1151,7 @@
    "run": "unseen-27-20261228204829316-1",
    "house": "unseen-27",
    "planted": 5,
-   "found": 3,
+   "found": 4,
    "falseAlarms": [
     "d9-insulin"
    ],
@@ -1194,7 +1194,7 @@
    "run": "unseen-29-20261228204829322-1",
    "house": "unseen-29",
    "planted": 5,
-   "found": 4,
+   "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
    "then": {

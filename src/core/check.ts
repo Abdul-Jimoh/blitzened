@@ -61,6 +61,18 @@ export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   return ONLINE.test(step.text) || !byPhoneOrInPerson ? line : null
 }
 
+const CODE_TO_OWNER = /\bcode\b[^.;]*\b(?:sen[dt]s?|text(?:s|ed)?)\b[^.;]*\b(?:your|owner|owner's|registered|holder's)\b[^.;]*\b(?:phone|mobile)\b/i
+
+/** "Enter the code the bank texts to your phone" is no plan: the owner has that phone. The plan's own words count once a paper bears them out. */
+function planUsesOwnerCode(step: Step, papers: Paper[]): { paper: Paper; line: string } | null {
+  if (!CODE_TO_OWNER.test(step.text) || /\b(?:without|no need|not need|instead of)\b/i.test(step.text)) return null
+  for (const paper of papers) {
+    const line = paper.text.split('\n').map(normalise).find((l) => sentencesOf(l).some(sendsCodeToOwner))
+    if (line) return { paper, line }
+  }
+  return null
+}
+
 const LOGS_IN = /\b(?:log(?:ging)?[ -]?(?:in|on)|sign(?:ing)?[ -]?in|(?:each|every) login)\b/i
 const ONLINE_BANK = /\b(?:online|internet|mobile) banking\b|\bbanking app\b/i
 
@@ -345,7 +357,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   const codeLine = needsOwnerPhone(step, papers)
   if (codeLine) return stuck('owner_phone', "a code that is sent to the owner's own phone", paper.name, [codeLine])
 
-  const bank = bankSendsCode(step, papers)
+  const bank = planUsesOwnerCode(step, papers) ?? bankSendsCode(step, papers)
   if (bank) return stuck('owner_phone', "a code that is sent to the owner's own phone", bank.paper.name, [bank.line])
 
   const section = sectionWith(paper, step.source.quote)
