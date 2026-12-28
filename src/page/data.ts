@@ -15,7 +15,7 @@ export interface HouseRow { house: string; home: string; right: number; said: nu
 export interface Scoreboard {
   official: { runs: number; planted: number; found: number; falseAlarms: { run: string; job: string }[]; rows: TestRow[] }
   /** Homes that no rule was written for, with what each drill said when it was run. */
-  checks: { name: string; bar: string; right: number; drills: number; note: string; houses: HouseRow[] }[]
+  checks: { name: string; bar: string; right: number; drills: number; note: string; found: number; planted: number; falseAlarms: number; houses: HouseRow[] }[]
 }
 
 export interface PublicData {

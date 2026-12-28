@@ -22,6 +22,7 @@ const FACTS: Record<string, string> = {
 const CHECKS: { name: string; houses: string[]; bar: string; note: string }[] = [
   { name: 'First check, 27 December', houses: ['unseen-11', 'unseen-13'], bar: 'Two homes, five drills each. The bar was 9 of 10: not passed.', note: 'All the misses had one cause: a school called an Academy was not taken for a public place. The rule was put right afterwards.' },
   { name: 'Second check, 28 December', houses: ['unseen-14', 'unseen-15'], bar: 'Two more homes. The bar was 9 of 10: not passed, and two of the ten drills were cut off before the end.', note: 'All the misses had one cause: a job to renew something on the day it ran out, which no paper asked for. That was put right too.' },
+  { name: 'Third and last check, 28 December', houses: Array.from({ length: 10 }, (_, i) => `unseen-${i + 16}`), bar: 'Ten more homes, one drill each. The bar was 9 of 10: not passed.', note: 'The four misses came from rules that were too strict: an amount given in another paper, the address of a public library, a code that only a visitor uses, and a job that was only a day late. Those rules were put right afterwards. The home with the boat still stops too early.' },
 ]
 
 export function publicData(): Omit<PublicData, 'papers'> & { papers: PublicData['papers'] } {
@@ -45,7 +46,9 @@ export function publicData(): Omit<PublicData, 'papers'> & { papers: PublicData[
         const home = json<{ home?: string }>('data', 'answers', `${house}.json`).home ?? house
         return { house, home: home.charAt(0).toUpperCase() + home.slice(1), right: own[0]!.rightCount, said, rightDrills: own.filter((m) => (m.saidThen ?? m.daysCoped) === m.rightCount).length, drills: own.length }
       })
-      return { name, bar, note, houses: rows, right: rows.reduce((n, r) => n + r.rightDrills, 0), drills: rows.reduce((n, r) => n + r.drills, 0) }
+      const own = plan.filter((m) => houses.includes(m.house))
+      const sum = (of: (m: PlanMark) => number) => own.reduce((n, m) => n + of(m), 0)
+      return { name, bar, note, found: sum((m) => m.found), planted: sum((m) => m.planted), falseAlarms: sum((m) => m.falseAlarms.length), houses: rows, right: rows.reduce((n, r) => n + r.rightDrills, 0), drills: rows.reduce((n, r) => n + r.drills, 0) }
     }),
   }
   const answeredFile = readdirSync(join(ROOT, 'proof', 'through-claude-code')).flatMap((v) => readdirSync(join(ROOT, 'proof', 'through-claude-code', v)).filter((f) => f.startsWith('answered-house-')).map((f) => join('proof', 'through-claude-code', v, f))).sort()[0]!
