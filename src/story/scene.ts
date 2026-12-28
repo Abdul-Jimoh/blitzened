@@ -20,6 +20,9 @@ export interface Scene {
 export type StepKind = 'opening' | 'accident' | 'day' | 'stop' | 'question' | 'filed' | 'end'
 export interface Step { id: string; kind: StepKind; day?: number; jobs: Job[]; scene: Scene; /** True for steps that only an answer brings. */ after?: true }
 
+/** Whether a job is done at this step: by the papers, or by the answer once it is filed. */
+export const fineAt = (step: Pick<Step, 'after'>, job: Job, story: Pick<Story, 'questions'>): boolean => job.ok || (step.after === true && (story.questions[0]?.jobs.includes(job.id) ?? false))
+
 /** A lamp that isn't needed yet is on standby. */
 export const STANDBY = 0.12
 const LEVEL: Record<LampState, number> = { held: 1, idle: STANDBY, stuck: 0, off: 0 }
@@ -88,7 +91,7 @@ export function inWords({ hangs: all, key }: Scene): string {
   if (all.every((h) => h.end === 'loose')) return 'In the picture: the key is gone, the cords hang loose and the house is dark.'
   const by = (end: End) => all.filter((h) => h.end === end).map((h) => h.lamp)
   const parts = [
-    by('paper').length ? `Lit, each held by a paper: ${list(by('paper'))}.` : 'No lamp is lit.',
+    by('paper').length ? `Lit, each covered by a paper: ${list(by('paper'))}.` : 'No lamp is lit.',
     by('clip').length ? `Out, with an empty clip: ${list(by('clip'))}.` : '',
     by('coil').length ? `Not needed yet: ${list(by('coil'))}.` : '',
     by('none').length ? `Not reached: ${list(by('none'))}.` : '',

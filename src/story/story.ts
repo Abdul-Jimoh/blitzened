@@ -9,7 +9,7 @@ export type Lamp = (typeof LAMPS)[number]
 
 /** What each lamp stands for, in words short enough for a label. */
 export const LAMP_NAMES: Record<Lamp, string> = {
-  'way-in': 'Front door', pet: 'Pet', heating: 'Heating', power: 'Power', 'regular-bills': 'Bills', internet: 'Internet', game: 'Weekly game', water: 'Water', 'owner-phone': "Owner's phone", boiler: 'Boiler',
+  'way-in': 'Front door', pet: 'Pet', heating: 'Heating', power: 'Power', 'regular-bills': 'Bills', internet: 'Internet', game: 'Weekly game', water: 'Water', 'owner-phone': 'Your phone', boiler: 'Boiler',
 }
 
 export interface Quoted { paper: string; quote: string }
@@ -85,24 +85,41 @@ export function lampOf(problem: Problem, verdict: Verdict, papers: Paper[]): Lam
 
 const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`)
 
+/** What every home needs, as the page tells it. On the page "you" is always the owner, and the one in the house is the stand-in. */
+const TITLES: Record<string, string> = {
+  'basic-way-in': 'The stand-in arrives and the door is locked.',
+  'basic-heating': 'The home is cold and the heating is off.',
+  'basic-power': 'The lights go out.',
+  'basic-internet': 'The stand-in needs to get online.',
+  'basic-water': 'A pipe is leaking and the water has to go off.',
+  'basic-regular-bills': 'The regular bills have to be paid.',
+}
+
+/** The stand-in writes its steps as orders to itself. Here "you" would read as the owner, so it becomes "it", except for the owner's own phone. */
+export const asTheStandIn = (text: string): string => text
+  .replace(/\byourself\b/gi, 'itself')
+  .replace(/\byour\b(?! (?:own )?(?:mobile |cell ?)?phone)/gi, (w) => (w[0] === 'Y' ? 'Its' : 'its'))
+  .replace(/\byou're\b/gi, "it's").replace(/\byou are\b/gi, 'it is').replace(/\byou have\b/gi, 'it has')
+  .replace(/\byou\b/gi, (w) => (w[0] === 'Y' ? 'It' : 'it'))
+
 function whatStopped(verdict: Verdict): string {
   const s = verdict.stuck!
   switch (s.kind) {
     case 'no_proof': return 'No paper says how to do this.'
-    case 'missing': return `I need ${s.what}. No paper gives it.`
+    case 'missing': return `The stand-in needs ${s.what}. No paper gives it.`
     case 'expired': return `${s.paper} had already run out.`
-    case 'owner_phone': return "It needs a code that goes to the owner's own phone. The owner has the phone."
+    case 'owner_phone': return 'This needs a code. It goes to your phone, and you have your phone.'
   }
 }
 
 function jobOf(problem: Problem, verdict: Verdict, papers: Paper[]): Job {
-  const steps = verdict.steps.map((s) => ({ text: sentence(s.text), source: { paper: s.source.paper, quote: s.source.quote } }))
+  const steps = verdict.steps.map((s) => ({ text: asTheStandIn(sentence(s.text)), source: { paper: s.source.paper, quote: s.source.quote } }))
   const evidence = verdict.stuck?.evidence[0]
   const source = evidence ? { paper: verdict.stuck!.paper, quote: evidence } : steps[0]?.source
   return {
     id: problem.id,
     day: problem.day,
-    title: sentence(problem.title),
+    title: TITLES[problem.id] ?? sentence(problem.title),
     lamp: lampOf(problem, verdict, papers),
     ok: verdict.ok,
     said: verdict.stuck ? whatStopped(verdict) : (steps[0]?.text ?? ''),
