@@ -235,6 +235,12 @@ dialog.paper form { float: right }
   .js .stage .area, .js .drill.at-start .stage .area { left: 52% }
   .js .controls button { padding-inline: .55rem; font-size: 1rem }
 }
+.owner .result form > * + * { margin-top: .5rem }
+.owner textarea { width: 100% }
+.owner h1 { font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3rem) }
+.nights { list-style: none; padding: 0; margin-top: .75rem }
+.nights li { padding: .75rem 0; border-top: 1px solid var(--line) }
+.owner h2 { margin-top: 2rem }
 /* On a phone, the house you are changing stays in sight above the list. */
 @media (max-width: 63.99rem) and (min-height: 37.51rem) {
   .js .out > .stage { position: sticky; top: var(--bar); z-index: 3; height: 42svh; margin: 0 calc(-1 * var(--side)); overflow: hidden; background: var(--night) }

@@ -11,11 +11,13 @@ interface Page {
   head?: Html
   assets: Assets
   origin: string
+  /** The menu's links. The owner's own page has none. */
+  nav?: [string, string][]
 }
 
 const NAV: [string, string][] = [['/', 'The drill'], ['/report', 'The report'], ['/take-a-page-out', 'Take a page out'], ['/run-me-over', 'Run me over'], ['/the-test-of-the-test', 'The test of the test'], ['/how-it-works', 'How it works']]
 
-export function layout({ title, description, path, kind, body, head, assets, origin }: Page): string {
+export function layout({ title, description, path, kind, body, head, assets, origin, nav = NAV }: Page): string {
   return html`<!DOCTYPE html>
 <html lang="en-GB" class="${kind}">
 <head>
@@ -44,7 +46,7 @@ ${head}
 <a class="name" href="/"${path === '/' && new Html(' aria-current="page"')}>Blitzened</a>
 <details class="menu">
 <summary>Menu</summary>
-<nav aria-label="Pages"><ul>${NAV.map(([href, name]) => html`<li><a href="${href}"${path === href && new Html(' aria-current="page"')}>${name}</a></li>`)}</ul>
+<nav aria-label="Pages"><ul>${nav.map(([href, name]) => html`<li><a href="${href}"${path === href && new Html(' aria-current="page"')}>${name}</a></li>`)}</ul>
 <p class="picture-choice" hidden><button type="button" data-picture>Picture: moving</button></p></nav>
 </details>
 </header>

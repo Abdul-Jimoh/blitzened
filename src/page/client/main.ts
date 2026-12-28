@@ -291,6 +291,15 @@ function takeOut(house: House, start: { scene: Scene; papers: Paper[] }): void {
   addEventListener('popstate', () => void update('back'))
 }
 
+/** The owner's own question. Sending it is an ordinary form; only the voice and the light need a script. */
+function owner(house: House, start: { scene: Scene; papers: Paper[] }): void {
+  house.papers(start.papers)
+  house.show(start.scene, { animate: false })
+  const form = one<HTMLFormElement>('[data-owner]')
+  const field = one<HTMLTextAreaElement>('#answer')
+  if (form && field) listenIn(form, field, (level) => house.voice(level), () => {})
+}
+
 /** A paper opens over the page instead of leading away from it. */
 document.addEventListener('click', (e) => {
   const a = (e.target as Element).closest<HTMLAnchorElement>('[data-paper]')
@@ -321,5 +330,7 @@ if (stage) {
   if (story) drill(house, story)
   if (out) takeOut(house, out)
   if (over) runOver(house, over, () => !wantsStill())
+  const own = dataIn<{ scene: Scene; papers: Paper[] }>('owner')
+  if (own) owner(house, own)
   void house.start()
 }
