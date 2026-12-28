@@ -8,6 +8,7 @@ import { runDrill } from '../drill/run'
 import type { Call, LogCall } from '../keeper/calls'
 import type { Limits, PaidModel, Spent } from '../model/live'
 import { type Recording, RecordingModel } from '../model/recorded'
+import { BUILD } from '../platform/build'
 
 const MAX_BODY_BYTES = 200_000
 const HEARTBEAT_MS = 10_000
@@ -56,7 +57,7 @@ function readRequest(value: unknown): DrillRequest {
 export function standinServer(newModel: (limits: Limits, log: LogCall) => PaidModel, log: (line: string) => void): Server {
   return createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/health') {
-      res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}')
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, build: BUILD }))
       return
     }
     if (req.method !== 'POST' || req.url !== '/drill') {

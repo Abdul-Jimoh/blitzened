@@ -5,6 +5,7 @@ import { fileCaching, filesFrom, HEADERS, pack, sendJson } from '../page/files'
 import { layout } from '../page/layout'
 import { ownerPage, type OwnerView, questionAt } from '../page/owner-page'
 import { read } from '../page/server'
+import { BUILD } from '../platform/build'
 import { answers, type How } from '../story/question'
 import type { Refusal } from './ledger'
 import type { NightEnd } from './night'
@@ -84,7 +85,7 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://here')
-      if (url.pathname === '/health') return sendJson(res, 200, { ok: true })
+      if (url.pathname === '/health') return sendJson(res, 200, { ok: true, build: BUILD })
       const given = url.searchParams.get('key')
       if (given !== null && same(given, key)) {
         // The link's secret moves into a cookie at once, so that it isn't left in the address bar.

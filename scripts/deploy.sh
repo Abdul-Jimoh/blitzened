@@ -17,6 +17,15 @@ npm run --silent site
 wait "$build"
 COPYFILE_DISABLE=1 tar --no-xattrs -czf dist/page.tgz -C site assets fonts house pictures -C ../data public
 
+build_of() { node -p "require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync('$1')).digest('hex').slice(0, 12)"; }
+# A service made again with the same command isn't started again, and the old program answers its health check just as well.
+# So each one is restarted, and has to say that it is the build that was sent.
+RESTART='restarted() { # restarted <service> <port> <build>
+  sprite-env services restart "$1" >/dev/null
+  for _ in $(seq 60); do curl -sf -m 2 "http://127.0.0.1:$2/health" | grep -q "\"build\":\"$3\"" && return 0; sleep 0.5; done
+  echo "$1 is not running the build that was sent" >&2; sprite-env services logs "$1" --lines 20 >&2; return 1
+}'
+
 on() { # on <sprite> [--file src:dest]... -- <command> [args...]
   local sprite=$1; shift
   fly sprites exec -o "$FLY_ORG" -s "$sprite" --no-stdin --no-port-forward --timeout 90s "$@"
@@ -26,10 +35,9 @@ put_standin() {
   on "$STANDIN" --file "dist/standin.mjs:$UP/standin.mjs" -- bash -c "
     set -e
     mkdir -p $APP && cp $UP/standin.mjs $APP/
-    sprite-env services delete drill >/dev/null 2>&1 || true
     sprite-env services create drill --cmd \$(command -v node) --args $APP/standin.mjs --http-port 8080 >/dev/null
-    for _ in \$(seq 40); do curl -sf -m 2 http://127.0.0.1:8080/health && exit 0; sleep 0.5; done
-    echo 'the drill service did not start' >&2; sprite-env services logs drill --lines 20 >&2; exit 1"
+    $RESTART
+    restarted drill 8080 $(build_of dist/standin.mjs)"
 }
 
 put_keeper() {
@@ -40,14 +48,13 @@ put_keeper() {
     set -e
     mkdir -p $APP && rm -rf $APP/sample-house && cp -R $UP/. $APP/ && cd $APP
     rm -rf site.new && mkdir site.new && tar -xzf page.tgz -C site.new && rm -rf public && mv site.new/public public && rm -rf site && mv site.new site && rm page.tgz
-    sprite-env services delete page >/dev/null 2>&1 || true
     sprite-env services create page --cmd \$(command -v node) --args $APP/keeper.mjs,serve --http-port 8080 >/dev/null
     # The owner's page is a service of its own, so it has its own address. That address stays private: only the page is ever made public.
-    sprite-env services delete owner >/dev/null 2>&1 || true
     sprite-env services create owner --cmd \$(command -v node) --args \"$APP/keeper.mjs,owner,--home,$OWNER_HOME\" --http-port 8081 >/dev/null
-    for port in 8080 8081; do
-      for i in \$(seq 40); do curl -sf -m 2 http://127.0.0.1:\$port/health && break; [ \$i = 40 ] && { echo \"nothing answers on \$port\" >&2; sprite-env services logs page --lines 20 >&2; sprite-env services logs owner --lines 20 >&2; exit 1; }; sleep 0.5; done
-    done"
+    $RESTART
+    build=$(build_of dist/keeper.mjs)
+    restarted page 8080 \$build
+    restarted owner 8081 \$build"
 }
 
 put_keeper & keeper=$!

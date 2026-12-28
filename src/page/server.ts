@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Paper } from '../core/types'
 import type { Refusal } from '../keeper/ledger'
 import { pageOf, type Progress, type VisitorRun } from '../keeper/visitor'
+import { BUILD } from '../platform/build'
 import { storyOf } from '../story/story'
 import type { PublicData } from './data'
 import { home } from './home'
@@ -172,7 +173,7 @@ export function pageServer(deps: PageDeps): Server {
         return sendJson(res, 404, {})
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405, { allow: 'GET, HEAD, POST' }).end()
-      if (url.pathname === '/health') return sendJson(res, 200, { ok: true })
+      if (url.pathname === '/health') return sendJson(res, 200, { ok: true, build: BUILD })
       if (url.pathname === '/api/without') return sendJson(res, 200, withoutPapers(data(), url.searchParams.getAll('without')))
       if (url.pathname === '/api/saved') {
         const p = data().pages.find((x) => x.runId === url.searchParams.get('run'))
