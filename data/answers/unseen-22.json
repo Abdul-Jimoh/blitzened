@@ -1,0 +1,104 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a careful retired librarian who lives alone with a greyhound, a piano and a lodger's empty room",
+  "editedBeforeUse": [
+    "In lights-fuses.txt, nothing said how to get the power back on day 3.",
+    "In council-bins.txt, the time made no sense, and nothing said where the box is.",
+    "In house-guide.md, no paper said how to make the bank transfer on day 6.",
+    "In pharmacy-reminder.eml, the photo ID could have meant the owner's, who is away.",
+    "In house-guide.md, nothing said where the library books are.",
+    "In marlow-care.md, nothing said how to feed the dog.",
+    "In marlow-care.md, nothing said how the vet is paid on day 12."
+  ],
+  "hidden": [],
+  "controls": [
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Front and back door keys are in the key safe beside the back gate, code 2719."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The key safe is on the left of the gate as you face the house."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The greyhound is kept in the back garden, not the front."
+    },
+    {
+      "paper": "heating-boiler.txt",
+      "proofSpan": "Set the programmer to heating on at 06:30 and 17:00 and off at 09:00 and 22:00."
+    },
+    {
+      "paper": "heating-boiler.txt",
+      "proofSpan": "The boiler engineer is Ridley Heating, 555-0142."
+    },
+    {
+      "paper": "lights-fuses.txt",
+      "proofSpan": "The fuse box is in the cupboard under the stairs."
+    },
+    {
+      "paper": "lights-fuses.txt",
+      "proofSpan": "The landing light bulb is a 9 W LED, and spare LED bulbs are in the kitchen drawer to the left of the sink."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The router is in the hall cupboard on the top shelf."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The Wi-Fi name is HARLOW-LANE and the password is on the white card taped inside the cupboard door."
+    },
+    {
+      "paper": "fennwick-broadband.eml",
+      "proofSpan": "Broadband account number is BB-448213."
+    },
+    {
+      "paper": "piano-tuner.eml",
+      "proofSpan": "I charge 85 pounds, paid by bank transfer to sort code 40-17-62, account 31950274, reference PIANO."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The piano lid key is in the drawer of the bureau in the front room."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The indoor stopcock is under the kitchen sink. Turn it clockwise until it stops."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "The outside stopcock is in the pit by the front gate under the round iron cover, key on the hook in the bread bin. Turn it clockwise to shut off."
+    },
+    {
+      "paper": "pharmacy-reminder.eml",
+      "proofSpan": "Order number is RX-20391."
+    },
+    {
+      "paper": "kestrel-meter.txt",
+      "proofSpan": "The register reads five digits and the last reading recorded was 04731."
+    },
+    {
+      "paper": "standing-orders.csv",
+      "proofSpan": "Kestrel Energy,58.40,23,standing order,60-11-38 / 44810927"
+    },
+    {
+      "paper": "marlow-care.md",
+      "proofSpan": "Part the fur between the shoulder blades and apply the whole contents to the skin."
+    },
+    {
+      "paper": "marlow-care.md",
+      "proofSpan": "Take the blue vaccination card, which is in the blue folder."
+    },
+    {
+      "paper": "marlow-care.md",
+      "proofSpan": "Clinic phone 555-0149."
+    },
+    {
+      "paper": "parcel-eastfield.eml",
+      "proofSpan": "The parcel tracking number is EPS-88210 and the phone is 555-0186."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

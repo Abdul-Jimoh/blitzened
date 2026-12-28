@@ -1,0 +1,104 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a nurse on night shifts and a teenage son who sits a music exam, in a rented top-floor flat with an electric boiler",
+  "editedBeforeUse": [
+    "In flat-guide.md, the alarm stood in the way on day 1, not on day 8 as the key says. It is now off until the agents test it on day 8.",
+    "In flat-guide.md, a caretaker can be found in the building, so the missing key was no gap. Now he used to be the caretaker.",
+    "In power-heat.txt, the summer setting said to keep the heating off, against the job of day 2."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 7,
+      "paper": "flat-guide.md",
+      "proofSpan": "The key is held by Mr Dunmore, who used to be the caretaker. I have no number for him.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 8,
+      "paper": "flat-guide.md",
+      "proofSpan": "Alarm panel is by the front door and needs a 4-digit code to disarm.",
+      "kind": "missing"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "fennick-parcel.eml",
+      "proofSpan": "Collection code valid until Monday 23 July 2029.",
+      "kind": "expired"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "northfield-bill.txt",
+      "proofSpan": "A one-time security code will be sent by text to the mobile number ending 0166.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "hollis-letter.txt",
+      "proofSpan": "Check-in asks for the candidate number from the entry confirmation.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "flat-guide.md",
+      "proofSpan": "Key safe bolted to the wall by the bin store, code 2580, holds the three flat keys."
+    },
+    {
+      "paper": "flat-guide.md",
+      "proofSpan": "Flat door: the silver Yale key opens the deadlock."
+    },
+    {
+      "paper": "cat-biscuit.txt",
+      "proofSpan": "Wet food: one 100 g pouch of Felix chicken at 07:00 and one at 19:00, every day."
+    },
+    {
+      "paper": "power-heat.txt",
+      "proofSpan": "Press the red ON rocker behind the cupboard door."
+    },
+    {
+      "paper": "power-heat.txt",
+      "proofSpan": "If the lights fail, push FLAT down then up again."
+    },
+    {
+      "paper": "july-jobs.txt",
+      "proofSpan": "Cash is in the brown envelope in the kitchen drawer marked WINDOWS."
+    },
+    {
+      "paper": "bins-yard.md",
+      "proofSpan": "Put them out by 07:00 on the morning, bring them back in by 18:00."
+    },
+    {
+      "paper": "hollis-letter.txt",
+      "proofSpan": "Payee: Hollis Music School. Sort code 20-41-86, account 83716402. Reference: RUBEN HALE GR5."
+    },
+    {
+      "paper": "lumen-router.txt",
+      "proofSpan": "Wi-Fi password is on the label under the router: Hollow-Maple-47."
+    },
+    {
+      "paper": "fennick-return.eml",
+      "proofSpan": "Return label QR code: FNK-R-7741-2207"
+    },
+    {
+      "paper": "dental-letter.txt",
+      "proofSpan": "Appointment Tue 24 July 10:20 for Ruben Hale."
+    },
+    {
+      "paper": "july-jobs.txt",
+      "proofSpan": "Thu 26 July - Auntie Ruth (Ines's sister) arrives by train at Oakfield station, platform 2, 18:10. She sleeps in the box room. Sheets are in the blue cupboard in the box room. Spare key from the key safe, code 2580."
+    },
+    {
+      "paper": "july-jobs.txt",
+      "proofSpan": "Every Saturday: water the fern and the basil on the kitchen windowsill, 250 ml each."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "bicycle"
+  ]
+}

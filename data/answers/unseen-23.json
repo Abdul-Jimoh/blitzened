@@ -1,0 +1,133 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a couple with a deaf daughter at a special school, a tropical fish tank and solar panels on the roof",
+  "editedBeforeUse": [
+    "In handover.txt, the parcel had no day. Now day 6, the day in the key.",
+    "In handover.txt, the neighbour with the PIN could be asked by knocking, so it was no gap. No paper now says where she lives.",
+    "In handover.txt, nothing said how the daughter gets to school.",
+    "In handover.txt, the window cleaner had no day. Now day 12, the day in the key."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 6,
+      "paper": "handover.txt",
+      "proofSpan": "The collection PIN is held by Mrs Ada Okafor. We have no number for her.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 9,
+      "paper": "audiology.txt",
+      "proofSpan": "Patient transport form in the blue folder is valid until 07/02/2030.",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 10,
+      "paper": "bank-letter.eml",
+      "proofSpan": "Logging in needs a one-time code sent by text to the owner's mobile.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "solar.eml",
+      "proofSpan": "The padlock code for the roof ladder is held by the engineer, who will phone the owner.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "handover.txt",
+      "proofSpan": "Sort code and account number for the transfer were never written down.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Front door key is in the key safe on the left of the side gate, about 1.2 m up."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Key safe code is on the sheet in the hall drawer."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Letterbox key hangs on the hook inside the front door."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Post for the owner goes on the bureau tray."
+    },
+    {
+      "paper": "boiler.md",
+      "proofSpan": "Combi boiler is in the kitchen cupboard."
+    },
+    {
+      "paper": "boiler.md",
+      "proofSpan": "Switch it on at the wall unit and set the thermostat to 19 C."
+    },
+    {
+      "paper": "hall-sheet.txt",
+      "proofSpan": "Gas emergency line: 555-0142."
+    },
+    {
+      "paper": "fish-tank.txt",
+      "proofSpan": "Heater is set to 26 C."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "If the large switch sits down, push it up to reset."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Dracaena in the hall gets one cup."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Ferns in the lounge get a full can."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Router is in the hall cupboard."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Grey wheelie bin is in the side passage."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Collection is Thursday 7 Feb, bin out by 7am."
+    },
+    {
+      "paper": "fish-tank.txt",
+      "proofSpan": "Dechlorinator is in the cupboard under the kitchen sink, one capful per 10 litres."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Main stopcock is under the kitchen sink; turn clockwise to shut."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Blue bin is in the side passage."
+    },
+    {
+      "paper": "grocery.eml",
+      "proofSpan": "Delivery is booked in the grocer's account for Monday 11 Feb, 18:00 to 20:00, paid by the card on file."
+    },
+    {
+      "paper": "library.eml",
+      "proofSpan": "Return it to the book drop outside Westbrook Library by 15 Feb."
+    },
+    {
+      "paper": "handover.txt",
+      "proofSpan": "Book is in the blue bag by the front door."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "wheelbarrow"
+  ]
+}

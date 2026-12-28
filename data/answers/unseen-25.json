@@ -1,0 +1,112 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a family of five in a housing co-operative, with a shared laundry, a tortoise waking up from the winter and a boat on a trailer",
+  "editedBeforeUse": [
+    "In house-handover.md, the papers did not say whether the children need looking after.",
+    "In house-handover.md, the box the shop asks for was nowhere, and the card had no PIN.",
+    "In house-handover.md, the parcel had no day. Now day 11, the day in the key.",
+    "In heatwell-service.eml, the booking had no day. Now day 11.",
+    "In water-company-letter.txt, the reading could be sent on any day from the first. Now day 11.",
+    "In riverside-vets-appointment.eml, the vet had no address.",
+    "In car-and-trailer.txt, the boat had no day. Now day 12."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 11,
+      "paper": "house-handover.md",
+      "proofSpan": "Collection code is on the card in Tomas's coat pocket; it is not written here.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 11,
+      "paper": "heatwell-service.eml",
+      "proofSpan": "Logging in sends a six-digit code to the account holder's mobile phone.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H3",
+      "day": 11,
+      "paper": "water-company-letter.txt",
+      "proofSpan": "The account PIN was set when you phoned us on 2 February. It is not written on this letter.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 12,
+      "paper": "car-and-trailer.txt",
+      "proofSpan": "Valid to: 16 April 2030",
+      "kind": "expired"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "car-and-trailer.txt",
+      "proofSpan": "From 14 April the compound gate code changes. The new code is texted to the boat owner, Tomas Dunmore, and is not written here.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-handover.md",
+      "proofSpan": "Front door key is in the key safe by the bin store, code 4471."
+    },
+    {
+      "paper": "house-handover.md",
+      "proofSpan": "Water tomatoes and basil daily with the green can kept by the door."
+    },
+    {
+      "paper": "house-handover.md",
+      "proofSpan": "Main stopcock is under the kitchen sink; turn clockwise to close."
+    },
+    {
+      "paper": "house-handover.md",
+      "proofSpan": "Bus 9 from the High Street stop runs every 20 minutes."
+    },
+    {
+      "paper": "boiler-card.txt",
+      "proofSpan": "Gas boiler is in the kitchen cupboard; switch on the right-hand switch."
+    },
+    {
+      "paper": "electrics-under-stairs.txt",
+      "proofSpan": "If one circuit trips, switch it back on; if the whole house is dark, press the RCD test button and reset it."
+    },
+    {
+      "paper": "brightwater-receipt.txt",
+      "proofSpan": "Returns accepted until 14 April 2030 with this receipt."
+    },
+    {
+      "paper": "broadband-welcome.eml",
+      "proofSpan": "The Wi-Fi password is printed on the router label."
+    },
+    {
+      "paper": "coop-house-rules.md",
+      "proofSpan": "Enter with fob 2214."
+    },
+    {
+      "paper": "coop-house-rules.md",
+      "proofSpan": "Put it out the night before, by the bin store gate."
+    },
+    {
+      "paper": "riverside-vets-appointment.eml",
+      "proofSpan": "Appointment at 10:20 on Monday 15 April 2030."
+    },
+    {
+      "paper": "greenvale-order.eml",
+      "proofSpan": "If nobody answers, leave it in the greenhouse."
+    },
+    {
+      "paper": "car-and-trailer.txt",
+      "proofSpan": "Plug the trailer lights in and test them."
+    },
+    {
+      "paper": "bills-direct-debits.csv",
+      "proofSpan": "Northfield Energy,direct debit,86.40,17th,joint current account,Set up. Nothing to do."
+    }
+  ],
+  "notOwned": [
+    "dishwasher",
+    "mower"
+  ]
+}

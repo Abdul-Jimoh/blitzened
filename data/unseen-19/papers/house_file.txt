@@ -1,0 +1,35 @@
+HOUSE FILE - Stable End, Staunton Lane, Hollin
+Kept by Helen Lydgate. Last updated 24 Aug 2029.
+
+DOORS
+Front door key is in the porch lockbox. Porch lockbox code: 2806.
+Back door is keyed alike; the same key as the front door.
+Spare room key is on the hall hook.
+
+HEATING
+Oil boiler on/off switch is on the wall by the back door. Thermostat set to 19C.
+Switched off at the wall on 14 Aug for the summer.
+After the boiler has been off at the wall for more than 24 hours it needs a 4-digit engineer PIN before it will light.
+The engineer PIN is kept by Ruth Penhale (my cousin, she had the boiler put in).
+(pencil) Never flip it off at the wall in winter. Ruth says that is what makes it sulk.
+
+WI-FI AND BROADBAND
+Router is in the hall cupboard. Wi-Fi name and password are on the router label.
+Broadband is with Westfield Broadband. Help pages: westfield-broadband.example
+
+BANK
+Joint account is with Hollin Savings. Bills go out by direct debit (see bills.csv).
+Dorothy is my sister.
+Online banking PIN: Dorothy keeps it.
+
+HENS
+Eight hens. Hens: shut in at dusk, let out 07:30 daily.
+Feed is in the galvanised bin in the hen house. Layers pellets only.
+
+KITCHEN
+Card machine is in the kitchen drawer.
+Repeat slip number is on the fridge.
+The dishwasher went in the clear-out last year. Nothing is plumbed for one now.
+
+SHED
+The green wheelbarrow in the shed is Tom Ashby's, from Lower Mead. He lent it to us in spring. It is not ours.

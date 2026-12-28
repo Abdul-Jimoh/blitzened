@@ -1,0 +1,113 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a widower who runs the household for his adult son with Down's syndrome, who has a job at a garden centre",
+  "editedBeforeUse": [
+    "In owen.md, the start times could be asked for at the garden centre, whose address is given, so they were no gap.",
+    "In owen.md, nothing said how he gets to work.",
+    "In house-guide.md, no paper said how to make the bank transfer of day 4, or which card pays for the compost on day 3.",
+    "In house-guide.md, the return had no day, so it could go before the label ran out. Now day 12, the day in the key."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 8,
+      "paper": "owen.md",
+      "proofSpan": "The rota changed for the week of 18 March. Denise Ashdown holds the new start times. She has left Fernhill, and I have no number for her.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 9,
+      "paper": "owen.md",
+      "proofSpan": "The reference was on the appointment card, which Graham keeps in his wallet.",
+      "kind": "missing"
+    },
+    {
+      "id": "H3",
+      "day": 10,
+      "paper": "council-tax-bill.txt",
+      "proofSpan": "(pen) The online account is opened with a 6-digit code texted to Graham's mobile at each login.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "garden-waste-renewal.txt",
+      "proofSpan": "The form asks for the subscription reference, format GW-xxxxxx.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "parcelhub-returns.eml",
+      "proofSpan": "Returns label valid until 19 March 2030.",
+      "kind": "expired"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "kitchen-noticeboard.txt",
+      "proofSpan": "Front door key safe by the porch. Code 4172."
+    },
+    {
+      "paper": "biscuit-and-greenhouse.md",
+      "proofSpan": "One pouch of Felix in the fridge door at 6pm only."
+    },
+    {
+      "paper": "boiler-and-fuses.txt",
+      "proofSpan": "Boiler in the kitchen cupboard, switch on the side set to ON."
+    },
+    {
+      "paper": "boiler-and-fuses.txt",
+      "proofSpan": "Hall thermostat dial set to 19."
+    },
+    {
+      "paper": "boiler-and-fuses.txt",
+      "proofSpan": "Consumer unit in the cupboard under the stairs."
+    },
+    {
+      "paper": "boiler-and-fuses.txt",
+      "proofSpan": "If the RCD (top row, marked RCD) has dropped, push it fully up to reset."
+    },
+    {
+      "paper": "compost-order.eml",
+      "proofSpan": "Price £45, paid by card on the driver's machine at the kerb."
+    },
+    {
+      "paper": "sunnyside-invoice.txt",
+      "proofSpan": "Bank transfer to Sunnyside Support, sort code 20-45-17, account 40718263, reference SS-2031-044 exactly."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Put it at the kerb Wed night, lid closed, bin tag facing the road."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Main stopcock is in the meter box at the front, left of the gate, lid lifts off with the grey key."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Uncle Ray Pell comes for lunch at 1pm. Gate code 2280."
+    },
+    {
+      "paper": "owen.md",
+      "proofSpan": "Collect from the counter; bring the repeat slip from the blue folder."
+    },
+    {
+      "paper": "owen.md",
+      "proofSpan": "Owen's repeat slip is ready for collection from Fri 15 March."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Wi-Fi name LarchCl-2G; password is printed on the sticker underneath the router."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Larkfield Household Waste Site open Sat 9am to 4pm."
+    }
+  ],
+  "notOwned": [
+    "landline",
+    "ladder"
+  ]
+}

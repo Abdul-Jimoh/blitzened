@@ -1,0 +1,96 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a retired bus driver who looks after a wife with early dementia, with an allotment and a budgie",
+  "editedBeforeUse": [],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 3,
+      "paper": "electric.txt",
+      "proofSpan": "Top-ups can only be bought through the supplier's online account, and the account login is kept by Ruth Okafor (daughter).",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 5,
+      "paper": "lumen-welcome.txt",
+      "proofSpan": "Set-up code 7731, valid until 4 June 2029.",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 8,
+      "paper": "maureen.txt",
+      "proofSpan": "Dial-a-ride needs the membership number before it will book. The number was on the blue card that was handed to the clinic at the last visit.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "bills-and-cash.txt",
+      "proofSpan": "Online bank transfers need a one-time code, which the bank sends by text to Ken Dacre's mobile phone.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H5",
+      "day": 11,
+      "paper": "water-and-bins.md",
+      "proofSpan": "Last collected: ?",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-entry.txt",
+      "proofSpan": "Key safe is fixed to the wall by the back gate. Code 4106."
+    },
+    {
+      "paper": "house-entry.txt",
+      "proofSpan": "The back door opens with that key."
+    },
+    {
+      "paper": "heating.md",
+      "proofSpan": "Heating switch is on the boiler panel, set to HEAT."
+    },
+    {
+      "paper": "pip-seed.eml",
+      "proofSpan": "Delivery: Thursday 14 June 2029, between 9am and 1pm."
+    },
+    {
+      "paper": "maureen.txt",
+      "proofSpan": "Collection ticket is in the blue folder on the hall table."
+    },
+    {
+      "paper": "allotment-and-hedges.txt",
+      "proofSpan": "Tap is beside the shed."
+    },
+    {
+      "paper": "allotment-and-hedges.txt",
+      "proofSpan": "Pay £30 cash from the brown envelope marked LYLE in the kitchen drawer."
+    },
+    {
+      "paper": "water-and-bins.md",
+      "proofSpan": "Turn it clockwise until it stops to close."
+    },
+    {
+      "paper": "water-and-bins.md",
+      "proofSpan": "Put it out on Tuesday evening, before 7pm, at the side gate kerb."
+    },
+    {
+      "paper": "maureen.txt",
+      "proofSpan": "Appointment at 14:20 on Thursday 21 June. Appointment card is in the blue folder."
+    },
+    {
+      "paper": "library-reminder.eml",
+      "proofSpan": "You can return them to the book drop box at Ashdown Library, Market Street, which is open 24 hours."
+    },
+    {
+      "paper": "bills-and-cash.txt",
+      "proofSpan": "Pay £18 cash from the brown envelope marked W.C. in the kitchen drawer."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

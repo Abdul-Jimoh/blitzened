@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 npm run --silent build & build=$!
 npm run --silent site
 wait "$build"
-tar -czf dist/page.tgz -C site assets fonts house pictures -C ../data public
+COPYFILE_DISABLE=1 tar --no-xattrs -czf dist/page.tgz -C site assets fonts house pictures -C ../data public
 
 on() { # on <sprite> [--file src:dest]... -- <command> [args...]
   local sprite=$1; shift

@@ -1,0 +1,6 @@
+LAMP TIMERS - hall and landing
+Lamp timers in the hall and the landing are set with the hub in the cupboard under the stairs.
+Hub has an 'Away' setting. Press and hold for 3 seconds.
+Lights come on at dusk and go off at 22:30 on the timers.
+Security lights are on a separate photocell and need no action.
+(Helen) The hub light goes green when it has taken the setting.

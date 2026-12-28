@@ -1,0 +1,107 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a grandmother raising a granddaughter who swims for the county, in a terraced house with a wood stove and an old tomcat",
+  "editedBeforeUse": [
+    "In biscuit.md, the repeat had no day, so the slip could be used before it ran out. Now day 9, the day in the key.",
+    "In email-parcel.eml, the message was dated after the owner had left."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 4,
+      "paper": "swim-squad.txt",
+      "proofSpan": "Keypad PIN is held by the squad coach, Tobin Halvorsen; the PIN is not written in these papers.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 6,
+      "paper": "entry-letter.txt",
+      "proofSpan": "Athlete number: ______",
+      "kind": "missing"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "blue-folder.md",
+      "proofSpan": "Valid until: 14/11/2029",
+      "kind": "expired"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "goggles-return.txt",
+      "proofSpan": "Order number is printed on the receipt; receipt is not in the folder.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "invoice-cf-40219.txt",
+      "proofSpan": "Adding a new payee sends a six-digit approval code to the account holder's mobile phone; the code is not in these papers.",
+      "kind": "owner_phone"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "Spare key is in the key safe fixed to the back gate post. Code 4719."
+    },
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "Heating switch is on the boiler."
+    },
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "The top switch is the RCD (main trip). Push it up to reset."
+    },
+    {
+      "paper": "biscuit.md",
+      "proofSpan": "Apply to the back of the neck, between the shoulder blades."
+    },
+    {
+      "paper": "energy-reminder.eml",
+      "proofSpan": "Text the 8-digit reading and the meter serial to 555-0134."
+    },
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "Router is on the hall shelf."
+    },
+    {
+      "paper": "blue-folder.md",
+      "proofSpan": "Standing order from the Co-op current account, 16 November, GBP 186."
+    },
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "Turn the red handle clockwise a quarter turn to close."
+    },
+    {
+      "paper": "wood-delivery.eml",
+      "proofSpan": "Payment: the driver is paid on delivery in cash, GBP 140."
+    },
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "Next black and blue collection: Monday 19 November 2029."
+    },
+    {
+      "paper": "biscuit.md",
+      "proofSpan": "Hollis Road Vets, booster only. Booking reference HR-88213, Tuesday 20 November 2029 at 10:30."
+    },
+    {
+      "paper": "bills.csv",
+      "proofSpan": "Brightwell Gas,direct debit,61.20,21st,BG-770135,Co-op current"
+    },
+    {
+      "paper": "house-guide.txt",
+      "proofSpan": "Garden bin is collected on Thursday 22 November, fortnightly."
+    },
+    {
+      "paper": "email-parcel.eml",
+      "proofSpan": "Collection counter: open Friday 9:00 to 17:30."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

@@ -1,0 +1,10 @@
+HEATING - BRIGHTWELL BOILER
+(kept by the boiler, kitchen)
+
+The Brightwell boiler is in the kitchen cupboard by the back door.
+Set the programmer to heating on at 06:30 and 17:00 and off at 09:00 and 22:00.
+Thermostat is set to 19 degrees.
+If the boiler shows a red light, press the reset button on the front and wait five minutes.
+The boiler engineer is Ridley Heating, 555-0142.
+
+(pen, added later: the grey dial is the programmer. The little wheel on the left is the hot water override, leave it alone.)

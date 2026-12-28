@@ -1,0 +1,98 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a foster carer with two brothers aged 6 and 9, a hamster and a downstairs shower room that is being refitted",
+  "editedBeforeUse": [
+    "In household-file.md, nothing said how to get the power back on day 3, so that was a gap nobody planted."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 5,
+      "paper": "router-tablets.txt",
+      "proofSpan": "The new Wi-Fi password was never written down.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 7,
+      "paper": "dell-plumbing.txt",
+      "proofSpan": "The key for the meter box is with Mr Dell and no number for Mr Dell is in these papers.",
+      "kind": "missing"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "household-file.md",
+      "proofSpan": "Kai's NHS number has never been written down in this file.",
+      "kind": "missing"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "household-file.md",
+      "proofSpan": "Card: Visa ending 4417, expiry 04/29.",
+      "kind": "expired"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "school-and-clinic.txt",
+      "proofSpan": "Payment site sends a one-time code to the mobile number on the account holder's record.",
+      "kind": "owner_phone"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "household-file.md",
+      "proofSpan": "Key safe code: 2961"
+    },
+    {
+      "paper": "boiler-heating.txt",
+      "proofSpan": "Set the programmer switch to Auto."
+    },
+    {
+      "paper": "boiler-heating.txt",
+      "proofSpan": "Thermostat in the hall: set to 20 degrees."
+    },
+    {
+      "paper": "okafor-electrics.eml",
+      "proofSpan": "The lights come back on when the breaker labelled Shower room on the consumer unit in the understairs cupboard is switched back on."
+    },
+    {
+      "paper": "scooter-return.txt",
+      "proofSpan": "Drop at Parcel Hub on Marsh Road, open until 6pm Thu 10 May."
+    },
+    {
+      "paper": "bins.csv",
+      "proofSpan": "Garden,brown,Thu 10 May 2029,7am,pavement by side gate,lid sticks - lift from the back"
+    },
+    {
+      "paper": "leisure-membership.txt",
+      "proofSpan": "Kai's lesson is at 9:15am Sat 12 May 2029. Bring the card from the drawer in the hall table."
+    },
+    {
+      "paper": "hamster-biscuit.md",
+      "proofSpan": "Cage cleaned on Sat 12 May, water bottle refilled, food from the tub on the kitchen windowsill."
+    },
+    {
+      "paper": "oxbridge-order.eml",
+      "proofSpan": "Leave in the porch if nobody answers. The porch is locked from the inside only."
+    },
+    {
+      "paper": "household-file.md",
+      "proofSpan": "Lasagne is in the fridge: oven 180 degrees for 40 minutes."
+    },
+    {
+      "paper": "household-file.md",
+      "proofSpan": "Grandma Ellen comes by bus; the bus stop is at the end of the road. Her number is 555-0198."
+    },
+    {
+      "paper": "school-and-clinic.txt",
+      "proofSpan": "Kai: 4:30pm slot with Ms Patel. Year 4 classroom through the main entrance."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

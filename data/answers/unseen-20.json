@@ -1,0 +1,100 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a father of twins starting nursery, with a heat pump, an electric car on a lease and a cleaner on Thursdays",
+  "editedBeforeUse": [
+    "In welcome-letter.txt, the twins had to be collected on day 1, so the password was missing from day 1 and not from day 9 as the key says. They are now away until day 9.",
+    "In house-guide.md, no paper said how a bank transfer is made, so the nursery could not be paid on day 5.",
+    "In heat-pump-booking.eml, nobody asked for the booking reference, so it was no gap."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 9,
+      "paper": "nursery-letter.eml",
+      "proofSpan": "Collection password: agreed with Ms Hale at enrolment, and not written in this letter.",
+      "kind": "missing"
+    },
+    {
+      "id": "H2",
+      "day": 10,
+      "paper": "energy-statement.txt",
+      "proofSpan": "Card ending 4417, valid to 08/29",
+      "kind": "expired"
+    },
+    {
+      "id": "H3",
+      "day": 11,
+      "paper": "lock-fitting.eml",
+      "proofSpan": "The lock app sends a one-time code to the account owner's phone each time someone new is added.",
+      "kind": "owner_phone"
+    },
+    {
+      "id": "H4",
+      "day": 12,
+      "paper": "heat-pump-booking.eml",
+      "proofSpan": "Your booking reference was given to the account holder by phone when the visit was booked.",
+      "kind": "missing"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "lease-inspection.eml",
+      "proofSpan": "Please quote your lease reference on arrival. We cannot start the inspection without it.",
+      "kind": "missing"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "welcome-letter.txt",
+      "proofSpan": "The key safe by the front door holds the spare key. The code is 2941."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Wall charger is in the garage; plug in every evening."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Conservatory plants get water every second day, starting Monday 8 October. Watering can is under the sink in the utility room."
+    },
+    {
+      "paper": "heat-pump-setup.txt",
+      "proofSpan": "Press MODE until the screen shows HEAT."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "If the lights go out, the RCD switch (the big one at the top) has tripped; push it fully down, then back up."
+    },
+    {
+      "paper": "broadband-fibreline.eml",
+      "proofSpan": "Wi-Fi name is HARBOUR-HOME-5G. The password is printed on the router label."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Main stopcock is under the kitchen sink, left-hand side, a red lever. Turn it a quarter turn to close. To reopen, turn it back in line with the pipe."
+    },
+    {
+      "paper": "nursery-letter.eml",
+      "proofSpan": "Drop-off window: 08:30 to 09:00, Monday to Friday. Please come to the front door and sign in."
+    },
+    {
+      "paper": "bin-dates.csv",
+      "proofSpan": "2029-10-15,Monday,General waste collection,Kerb"
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Couriers leave parcels in the safe place: the side gate bin store."
+    },
+    {
+      "paper": "nursery-letter.eml",
+      "proofSpan": "Bank transfer: sort code 20-30-45, account 73614920, reference TWINS OCT."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Pays are made by bank transfer on the 1st of each month to sort code 40-11-22, account 51837240, reference CLEANER."
+    }
+  ],
+  "notOwned": [
+    "boiler",
+    "ladder"
+  ]
+}

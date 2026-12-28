@@ -1,0 +1,14 @@
+Westbrook Water
+Customer letter, Tue 5 Feb 2030
+
+Account number: WB-44019-7
+Account holder: Dr A. Dunmore
+Supply address: Flat 7, Ashgrove Court, Orchard Lane
+
+Thank you for phoning us on 2 February. Your account is now set up for online meter readings.
+Your next reading is due on Thursday 18 April 2030. Send yours at https://westbrook-water.example
+You will need your account number and your account PIN.
+
+The account PIN was set when you phoned us on 2 February. It is not written on this letter.
+
+Emergency line (burst pipe, no water): 555-0112

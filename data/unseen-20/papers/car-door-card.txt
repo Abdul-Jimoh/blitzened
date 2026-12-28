@@ -1,0 +1,9 @@
+ASHGROVE FLEET LEASING
+Vehicle lease card, keep in the door pocket
+Driver: Tobi Marsh
+Address: 7 Linden Row
+
+Charger app: ChargeWell (chargewell.example)
+App login: linden7
+App password: Volt-Linden-29
+Home charger is a wall unit in the garage. Plug in every evening.

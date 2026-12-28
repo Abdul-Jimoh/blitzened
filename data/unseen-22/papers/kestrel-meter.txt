@@ -1,0 +1,11 @@
+Kestrel Energy - meter reading reminder
+Account for 3 Harlow Lane. Letter dated 21 December 2029.
+
+Gas meter reading is sent on the 21st of each month.
+The meter is in the cupboard by the front door.
+The register reads five digits and the last reading recorded was 04731.
+Send the reading at www.kestrelenergy.example or call Kestrel Energy on 555-0119.
+
+Your energy bill is paid by standing order on the 23rd.
+
+(pen: Dec reading was 04731. Read the five black digits, not the red ones.)

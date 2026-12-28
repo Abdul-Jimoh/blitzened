@@ -1,0 +1,14 @@
+EASTMERE COUNCIL
+Council Tax: instalment reminder
+
+Property: 14 Larch Close
+Account holder: Mr G Pryce
+
+Instalment due: £186.00
+Due date: Wed 20 March 2030
+
+How to pay: through your council online account at https://counciltax.eastmere.example
+The council stopped accepting cheques in 2028 and takes no phone payments.
+Your account is not on direct debit for council tax.
+
+(pen) The online account is opened with a 6-digit code texted to Graham's mobile at each login.
