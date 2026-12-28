@@ -29,6 +29,12 @@ export interface PageDeps {
   /** Mixed into every visitor's address before it is hashed, so that no address is ever written down. */
   salt?: string
   now?: () => Date
+  /** The address that everybody is given, when it isn't the one this server was asked at. */
+  site?: string
+  /** Shared with the server in front of this one, which then says which visitor it is asking for. */
+  frontKey?: string
+  /** Set on the server in front: work that needs the machines is handed on to them. */
+  handOn?: (path: string, headers: Record<string, string>, body: Buffer) => Promise<Response>
 }
 
 const MOST_JSON = 60_000
@@ -37,7 +43,10 @@ const HEARTBEAT_MS = 10_000
 const MOST_PAGES = 300
 
 /** A visitor for the day's count: their address, hashed. Fly's proxy sets fly-client-ip itself, over anything a visitor sends (checked on the live address, 28 December). A whole IPv6 network counts as one, because one person can have all of it. */
-export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: string): string {
+export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: string, frontKey?: string): string {
+  const { 'x-blitzened-key': key, 'x-blitzened-visitor': visitor } = req.headers
+  // The front server sees the visitor's address, and hands on only its hash.
+  if (frontKey && typeof key === 'string' && typeof visitor === 'string' && hash(key) === hash(frontKey)) return hash(`${salt} front ${visitor}`)
   const given = req.headers['fly-client-ip'] ?? req.headers['x-forwarded-for']
   const address = (Array.isArray(given) ? given[0] : given)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown'
   return hash(`${salt} ${address.includes(':') ? address.split(':').slice(0, 4).join(':') : address}`)
@@ -55,7 +64,7 @@ export async function read(req: IncomingMessage, most: number): Promise<Buffer |
 }
 
 export function pageServer(deps: PageDeps): Server {
-  const { data, folders, log = () => {}, salt = hash(String(Math.random())), now = () => new Date() } = deps
+  const { data, folders, log = () => {}, salt = hash(String(Math.random())), now = () => new Date(), site, frontKey, handOn } = deps
   const { fileAt, assets, send } = filesFrom(folders)
   const pages = new Map<string, Kept>()
   let pagesOf: PublicData | undefined
@@ -136,12 +145,13 @@ export function pageServer(deps: PageDeps): Server {
     const body = await read(req, MOST_JSON)
     const page = body === null ? 'big' : pageOf(safely(() => JSON.parse(body.toString('utf8'))))
     if (typeof page === 'string') return sendJson(res, 422, { problem: page })
+    if (handOn && await passedOn('/api/run-me-over', 'application/json', body!, req, res)) return
     res.writeHead(200, { ...HEADERS, 'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no' })
     const line = (value: object) => void (res.writableEnded || res.destroyed || res.write(`${JSON.stringify(value)}\n`))
     line({ type: 'started' })
     const heart = setInterval(() => line({ type: 'waiting' }), HEARTBEAT_MS)
     try {
-      const answer = await deps.runOver(page, whoIs(req, salt), (progress) => line({ type: 'progress', progress })).catch((e: Error) => {
+      const answer = await deps.runOver(page, whoIs(req, salt, frontKey), (progress) => line({ type: 'progress', progress })).catch((e: Error) => {
         log(`a visitor's run failed: ${e.name}`)
         return { ok: false as const, why: 'failed' as const }
       })
@@ -158,8 +168,27 @@ export function pageServer(deps: PageDeps): Server {
   async function voice(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const type = String(req.headers['content-type'] ?? '')
     const audio = /^audio\/[\w.+-]+/.test(type) ? await read(req, MOST_AUDIO) : null
+    if (handOn && audio && audio.length >= 500 && await passedOn('/api/voice', type, audio, req, res)) return
     if (!deps.listen || !audio || audio.length < 500) return sendJson(res, 200, { ok: false, why: 'failed' })
-    sendJson(res, 200, await deps.listen(audio, type, whoIs(req, salt)).catch(() => ({ ok: false, why: 'failed' })))
+    sendJson(res, 200, await deps.listen(audio, type, whoIs(req, salt, frontKey)).catch(() => ({ ok: false, why: 'failed' })))
+  }
+
+  /** Hands a request on, and sends the answer back as it comes in. False when nothing came, so that a saved run can be shown instead. */
+  async function passedOn(path: string, type: string, body: Buffer, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+    const answer = await handOn!(path, { 'content-type': type, 'x-blitzened-visitor': whoIs(req, salt) }, body).catch(() => null)
+    if (!answer?.body || (answer.status !== 200 && answer.status !== 422)) {
+      log(`the machines did not answer: ${answer?.status ?? 'no line'}`)
+      return false
+    }
+    res.writeHead(answer.status, { ...HEADERS, 'content-type': answer.headers.get('content-type') ?? 'application/json', 'cache-control': 'no-store', 'x-accel-buffering': 'no' })
+    try {
+      for await (const chunk of answer.body) if (!res.destroyed) res.write(chunk)
+    } catch {
+      // The page notices that the last line is missing, and plays a saved run.
+      log('the line to the machines was cut')
+    }
+    res.end()
+    return true
   }
 
   return createServer(async (req, res) => {
@@ -167,7 +196,7 @@ export function pageServer(deps: PageDeps): Server {
       const url = new URL(req.url ?? '/', 'http://here')
       // Fly's proxy sets Host. It hands on x-forwarded-host as the visitor sent it, so that one is not believed.
       const host = req.headers.host ?? 'localhost'
-      const origin = `${/^(?:localhost|127\.)/.test(host) ? 'http' : 'https'}://${/^[\w.:-]+$/.test(host) ? host : 'localhost'}`
+      const origin = site ?? `${/^(?:localhost|127\.)/.test(host) ? 'http' : 'https'}://${/^[\w.:-]+$/.test(host) ? host : 'localhost'}`
       if (req.method === 'POST') {
         // Only this site's own pages may start paid work.
         const from = req.headers['sec-fetch-site']
@@ -178,6 +207,8 @@ export function pageServer(deps: PageDeps): Server {
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405, { allow: 'GET, HEAD, POST' }).end()
       if (url.pathname === '/health') return sendJson(res, 200, { ok: true, build: BUILD })
+      // The nights without their list of calls, for the server in front.
+      if (url.pathname === '/api/nights') return sendJson(res, 200, data().nights.slice(0, 30).map(({ calls: _, ...night }) => night))
       if (url.pathname === '/api/without') return sendJson(res, 200, withoutPapers(data(), url.searchParams.getAll('without')))
       if (url.pathname === '/api/saved') {
         const p = data().pages.find((x) => x.runId === url.searchParams.get('run'))

@@ -1,6 +1,7 @@
 import type { Server } from 'node:http'
 import { join } from 'node:path'
 import { savedData } from '../page/saved'
+import { SITE } from '../platform/site'
 import { pageServer, type RunAnswer } from '../page/server'
 import type { LogCall } from './calls'
 import { writeDown } from './deepgram'
@@ -19,6 +20,8 @@ export interface ServeOptions {
   /** Where to reach Deepgram, asked for only when somebody speaks. */
   deepgram: () => Promise<string>
   salt: string
+  /** Shared with the server in front. */
+  frontKey?: string
   log: (line: string) => void
   calls?: LogCall
   /** Told of every request, so that a missed night can be noticed. */
@@ -29,7 +32,7 @@ export interface ServeOptions {
 const tomorrow = (now: Date): string => new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10)
 
 /** The public page with real runs behind it. Whatever goes wrong with a run, the visitor sees a saved one. */
-export function serve({ app, nights, ledger, standin, deepgram, salt, log, calls, onVisit = () => {}, now = () => new Date() }: ServeOptions): Server {
+export function serve({ app, nights, ledger, standin, deepgram, salt, frontKey, log, calls, onVisit = () => {}, now = () => new Date() }: ServeOptions): Server {
   const site = (name: string) => join(app, 'site', name)
   const refused = (e: unknown): { ok: false; why: 'failed' } | Extract<RunAnswer, { ok: false }> => {
     if (e instanceof Refused) return { ok: false, why: e.why }
@@ -46,6 +49,8 @@ export function serve({ app, nights, ledger, standin, deepgram, salt, log, calls
       .then(({ text }) => (text ? { ok: true as const, text } : { ok: false as const, why: 'failed' as const }), refused),
     log,
     salt,
+    ...(frontKey ? { frontKey } : {}),
+    site: SITE,
     now,
   })
   server.on('request', () => onVisit())

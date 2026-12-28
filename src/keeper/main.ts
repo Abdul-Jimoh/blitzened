@@ -34,7 +34,7 @@ const standinDoor = (): StandinDoor => {
   }
 }
 
-/** Made here once and never sent anywhere. */
+/** Made here once. Only the front key ever leaves: it is given to the server in front, which proves with it that it may speak for a visitor. */
 const secret = (name: string): string => {
   const file = join(HOME, name)
   if (!existsSync(file)) writeFileSync(file, randomBytes(24).toString('hex'), { mode: 0o600 })
@@ -98,7 +98,7 @@ if (command === 'seed') {
     setTimeout(catchUp, 5_000)
     onVisit = catchUp
   }
-  serve({ app: HOME, nights: state.nightsFolder, ledger, standin: standinDoor(), deepgram: () => serviceUrl('deepgram'), salt: secret('salt'), log: say, calls, onVisit: () => onVisit() }).listen({ port: at, backlog: 4096 }, () => say(`the page is on port ${at}`))
+  serve({ app: HOME, nights: state.nightsFolder, ledger, standin: standinDoor(), deepgram: () => serviceUrl('deepgram'), salt: secret('salt'), frontKey: secret('front-key'), log: say, calls, onVisit: () => onVisit() }).listen({ port: at, backlog: 4096 }, () => say(`the page is on port ${at}`))
 } else if (command === 'owner') {
   const root = home ?? ROOT
   const state = stateOf(root)

@@ -26,6 +26,7 @@ export function layout({ title, description, path, kind, body, head, assets, ori
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#101714">
+<link rel="canonical" href="${origin}${path}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="website">
