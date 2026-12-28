@@ -1,0 +1,107 @@
+/** Answering aloud. Holding the button is one way, a tap to start and a tap to end is the other, and typing always works. */
+const MOST_MS = 30_000
+const SILENCE_MS = 1_600
+const TAP_MS = 350
+
+const kindOfRecording = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) => MediaRecorder.isTypeSupported(t))
+
+export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (value: number | null) => void, changed: () => void): void {
+  const button = form.querySelector<HTMLButtonElement>('[data-voice]')
+  const note = form.querySelector<HTMLElement>('.voice-note')
+  const wrong = form.querySelector<HTMLElement>('.wrong')
+  if (!button || !note || !wrong || typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) return
+  button.hidden = note.hidden = false
+  let stream: MediaStream | undefined
+  let recorder: MediaRecorder | undefined
+  let pressed = 0
+  let keep = true
+  let timers: number[] = []
+
+  const say = (text: string) => { wrong.hidden = false; wrong.textContent = text; changed() }
+  const end = (use: boolean) => {
+    keep = use
+    if (recorder?.state === 'recording') recorder.stop()
+  }
+  const quiet = () => {
+    for (const t of timers.splice(0)) clearInterval(t)
+    level(null)
+  }
+
+  const start = () => {
+    if (!stream) return
+    const chunks: Blob[] = []
+    const type = kindOfRecording()
+    recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32_000 })
+    recorder.ondataavailable = (e) => chunks.push(e.data)
+    recorder.onstop = () => {
+      quiet()
+      button.textContent = 'Hold and say it'
+      if (keep) void write(new Blob(chunks, { type: recorder?.mimeType || type || 'audio/webm' }))
+    }
+    keep = true
+    recorder.start()
+    button.textContent = 'Listening. Tap to end'
+    wrong.hidden = true
+    follow(stream)
+    timers.push(window.setTimeout(() => end(true), MOST_MS))
+  }
+
+  /** The lamp climbs with the voice and never falls while somebody speaks, so it can't flicker. */
+  const follow = (from: MediaStream) => {
+    const context = new AudioContext()
+    const listener = context.createAnalyser()
+    context.createMediaStreamSource(from).connect(listener)
+    const wave = new Float32Array(listener.fftSize)
+    let top = 0
+    let heard = 0
+    timers.push(window.setInterval(() => {
+      if (recorder?.state !== 'recording') return void context.close()
+      listener.getFloatTimeDomainData(wave)
+      const loud = Math.sqrt(wave.reduce((n, v) => n + v * v, 0) / wave.length)
+      if (loud > 0.015) heard = performance.now()
+      top = Math.max(top, Math.min(1, loud * 9))
+      level(top)
+      if (heard && performance.now() - heard > SILENCE_MS && performance.now() - pressed > 1200) end(true)
+    }, 80))
+  }
+
+  const write = async (audio: Blob) => {
+    button.disabled = true
+    button.textContent = 'Writing it down'
+    try {
+      const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': audio.type.split(';')[0]! }, body: audio })
+      const answer = await res.json() as { ok: boolean; text?: string; why?: string }
+      if (answer.ok && answer.text) {
+        field.value = answer.text
+        field.focus()
+      } else say(answer.why === 'day' || answer.why === 'tries' ? "Today's listening is used up. Type it, or use the owner's answer." : "I couldn't make that out. Say it again, or type it.")
+    } catch {
+      say('That could not be written down. Type it instead.')
+    }
+    button.disabled = false
+    button.textContent = 'Hold and say it'
+  }
+
+  const press = async () => {
+    if (recorder?.state === 'recording') return end(true)
+    pressed = performance.now()
+    if (stream) return start()
+    // The first press only asks for the microphone, so that nobody speaks into a question from their browser.
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true } }).catch(() => undefined)
+    if (stream) button.textContent = 'Ready. Hold and say it'
+    else { button.hidden = note.hidden = true; say('No microphone, then. Type it instead.'); field.focus() }
+  }
+  button.addEventListener('pointerdown', (e) => { button.setPointerCapture(e.pointerId); void press() })
+  button.addEventListener('pointerup', (e) => {
+    const box = button.getBoundingClientRect()
+    const away = e.clientX < box.left - 20 || e.clientX > box.right + 20 || e.clientY < box.top - 20 || e.clientY > box.bottom + 20
+    if (away) end(false)
+    else if (performance.now() - pressed > TAP_MS) end(true)
+  })
+  button.addEventListener('pointercancel', () => end(false))
+  button.addEventListener('contextmenu', (e) => e.preventDefault())
+  button.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') end(false)
+    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); void press() }
+  })
+}

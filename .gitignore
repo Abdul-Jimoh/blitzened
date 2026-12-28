@@ -14,3 +14,6 @@ docs/
 
 # Downloaded models and materials; art/fetch.py gets them again.
 art/cache/
+
+# Built by npm run site.
+site/assets/

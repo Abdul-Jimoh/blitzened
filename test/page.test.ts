@@ -1,0 +1,133 @@
+import { readFileSync } from 'node:fs'
+import type { Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { publicData } from '../scripts/public-data'
+import { esc, html, jsonScript, marked } from '../src/page/html'
+import { savedData } from '../src/page/saved'
+import { pageServer, type RunAnswer, whoIs } from '../src/page/server'
+import { pageOf } from '../src/keeper/visitor'
+
+const ROOT = join(import.meta.dirname, '..')
+const site = (name: string) => join(ROOT, 'site', name)
+const data = savedData(join(ROOT, 'data', 'public'))
+let server: Server
+let base = ''
+let answer: () => Promise<RunAnswer> = async () => ({ ok: false, why: 'total' })
+const seen: string[] = []
+
+beforeAll(async () => {
+  server = pageServer({ data, folders: { pictures: site('pictures'), house: site('house'), fonts: site('fonts') }, runOver: async (page) => { seen.push(page.text); return answer() } })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+})
+afterAll(() => { server.closeAllConnections(); server.close() })
+const get = async (path: string) => { const r = await fetch(base + path); return { status: r.status, text: await r.text(), headers: r.headers } }
+const words = (text: string) => text.replace(/<script[^]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ')
+const runOver = async (body: unknown, headers: Record<string, string> = {}) => {
+  const r = await fetch(`${base}/api/run-me-over`, { method: 'POST', headers, body: JSON.stringify(body) })
+  return { status: r.status, lines: (await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l) as { type: string; why?: string; outcome?: { score: string; saved?: string; log: unknown[]; page: string } }) }
+}
+const PAGE = { name: 'Aunt Vera.md', text: 'The spare key is under the blue pot by the back door.' }
+
+describe('the public data', () => {
+  it('is what the saved drills say', () => {
+    for (const [name, value] of Object.entries(publicData())) expect(JSON.parse(readFileSync(join(ROOT, 'data', 'public', `${name}.json`), 'utf8')), name).toEqual(JSON.parse(JSON.stringify(value)))
+  })
+})
+
+describe('the page without a script', () => {
+  it.each(['/', '/report', '/report/day-4', '/take-a-page-out', '/run-me-over', '/the-test-of-the-test', '/how-it-works', '/papers/start-here.md'])('%s is there, with one heading at the top', async (path) => {
+    const { status, text, headers } = await get(path)
+    expect(status).toBe(200)
+    expect(text.match(/<h1/g)).toHaveLength(1)
+    expect(text).toContain('<html lang="en-GB"')
+    expect(headers.get('content-security-policy')).toContain("default-src 'none'")
+  })
+  it('tells the whole drill, to the day it stops, and the question', async () => {
+    const text = words((await get('/')).text)
+    for (const part of ['It managed 3 of 12 days', 'Day 4 of 12', 'I need a phone number for Ines. No paper gives it.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)
+  })
+  it('shows the days the answer bought once it is given, as an ordinary address', async () => {
+    expect((await get('/')).text).toMatch(/id="after" hidden/)
+    expect((await get('/?answer=Ines%20is%20on%20555-0147')).text).not.toMatch(/id="after" hidden/)
+  })
+  it('takes a page out by its address, and says what fell', async () => {
+    const text = words((await get('/take-a-page-out?without=start-here.md')).text)
+    expect(text).toContain('0 of 12 days')
+    expect(text).toContain('Without start-here.md it stops on day 1')
+    expect(words((await get('/take-a-page-out?without=car-sale.txt')).text)).toContain('Nothing changes. Nobody needed car-sale.txt.')
+  })
+  it('never calls the days measured', async () => {
+    for (const path of ['/', '/report', '/how-it-works', '/take-a-page-out']) expect(words((await get(path)).text)).not.toMatch(/\bmeasured\b/i)
+  })
+  it('says plainly that it has no such page', async () => {
+    for (const path of ['/nope', '/report/day-13', '/papers/..%2F..%2Fpackage.json', '/house/../package.json', '/constructor/x.json']) expect((await get(path)).status, path).toBe(404)
+  })
+})
+
+describe('"Run me over" when a new run can’t be made', () => {
+  it.each([['total', 'used up for now'], ['day', 'used up'], ['tries', 'your two runs'], ['busy', 'only one stand-in'], ['failed', 'could not be finished']] as const)('%s: a real saved run is played, and says that it is saved', async (why, says) => {
+    answer = async () => ({ ok: false, why })
+    const { status, lines } = await runOver(PAGE)
+    expect(status).toBe(200)
+    const last = lines.at(-1)!
+    expect(last.type).toBe('instead')
+    expect(last.why).toContain(says)
+    expect(last.outcome!.saved).toMatch(/^Saved run, \w+ \d+ \w+: /)
+    expect(last.outcome!.score).toMatch(/^\d+ of 12 days$/)
+  })
+  it('does the same when the machines are gone altogether', async () => {
+    answer = async () => { throw new Error('no Sprite') }
+    expect((await runOver(PAGE)).lines.at(-1)).toMatchObject({ type: 'instead', outcome: { saved: expect.any(String) } })
+  })
+  it('plays more than one', async () => {
+    answer = async () => ({ ok: false, why: 'total' })
+    const all = await Promise.all(Array.from({ length: 40 }, () => runOver(PAGE)))
+    expect(new Set(all.map((r) => r.lines.at(-1)!.outcome!.saved)).size).toBeGreaterThan(2)
+  })
+})
+
+describe('what a visitor hands over', () => {
+  it('is refused, with a reason, when it is empty, too long or not text', async () => {
+    for (const [text, problem] of [['', 'empty'], ['x'.repeat(9_000), 'big'], ['%PDF-1.7\u0000\u0001 and more of it', 'kind']]) expect(await runOver({ name: 'a.txt', text })).toMatchObject({ status: 422, lines: [{ problem }] })
+  })
+  it('is refused from another site', async () => {
+    expect((await runOver(PAGE, { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+  })
+  it('loses its own file name', () => {
+    expect(pageOf(PAGE)).toEqual({ name: 'your-page.md', text: PAGE.text })
+  })
+  it('comes back with nothing in it that the browser would run', async () => {
+    const nasty = '<img src=x onerror=alert(1)> The spare key is under the blue pot by the back door.'
+    const run = data().pages[0]!
+    answer = async () => ({ ok: true, run: { result: run.result, spent: { usd: 0, backupUsd: 0 }, handedOver: '2026-12-28T14:02:03.000Z', reset: '2026-12-28T14:02:19.000Z' } })
+    const { outcome } = (await runOver({ name: 'a.txt', text: nasty })).lines.at(-1)!
+    expect(outcome!.page).not.toContain('<img')
+    expect(outcome!.log).toEqual([{ what: 'Page handed over', at: '14:02:03 UTC' }, { what: 'Machine reset, page gone', at: '14:02:19 UTC' }])
+    expect(outcome!.saved).toBeUndefined()
+  })
+})
+
+describe('counting visitors', () => {
+  const req = (address: string) => ({ headers: { 'fly-client-ip': address }, socket: {} }) as unknown as Parameters<typeof whoIs>[0]
+  it('never keeps an address, and takes a whole IPv6 network for one visitor', () => {
+    expect(whoIs(req('203.0.113.7'), 'salt')).not.toContain('203')
+    expect(whoIs(req('203.0.113.7'), 'salt')).not.toBe(whoIs(req('203.0.113.8'), 'salt'))
+    expect(whoIs(req('2001:db8:1:2:aaaa::1'), 'salt')).toBe(whoIs(req('2001:db8:1:2:bbbb::9'), 'salt'))
+    expect(whoIs(req('203.0.113.7'), 'salt')).not.toBe(whoIs(req('203.0.113.7'), 'pepper'))
+  })
+})
+
+describe('writing HTML', () => {
+  it('escapes everything that a template didn’t make', () => {
+    expect(html`<p>${'<b>'}${html`<i>${"it's"}</i>`}${false}${undefined}</p>`.text).toBe('<p>&lt;b&gt;<i>it&#39;s</i></p>')
+    expect(jsonScript('x', { a: '</script>' }).text).not.toContain('</script>"')
+    expect(esc('"')).toBe('&quot;')
+  })
+  it('marks a quoted line however it is spaced, and nothing twice', () => {
+    expect(marked('Pay  the\nbill. Now', ['Pay the bill.']).text.replace(/<span.*?<\/span>/g, '')).toBe('<mark>Pay  the\nbill.</mark> Now')
+    expect(marked('one two three', ['one two', 'two three']).text.match(/<mark>/g)).toHaveLength(2)
+  })
+})

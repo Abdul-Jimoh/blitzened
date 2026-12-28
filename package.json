@@ -10,17 +10,27 @@
   "scripts": {
     "build": "esbuild src/keeper/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/keeper.mjs && esbuild src/standin/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/standin.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
     "score": "esbuild scripts/make-or-break.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/make-or-break.mjs --log-level=warning && node dist/make-or-break.mjs",
     "unseen": "esbuild scripts/unseen.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/unseen.mjs --log-level=warning && node dist/unseen.mjs",
     "plan-drills": "esbuild scripts/plan-drills.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/plan-drills.mjs --log-level=warning && node dist/plan-drills.mjs",
     "plan-summary": "esbuild scripts/plan-summary.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/plan-summary.mjs --log-level=warning && node dist/plan-summary.mjs",
-    "pictures": "esbuild art/pack.ts --bundle --platform=node --format=esm --target=node22 --external:sharp --outfile=dist/pack.mjs --log-level=warning && node dist/pack.mjs"
+    "pictures": "esbuild art/pack.ts --bundle --platform=node --format=esm --target=node22 --external:sharp --outfile=dist/pack.mjs --log-level=warning && node dist/pack.mjs",
+    "plan-pages": "esbuild scripts/plan-pages.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/plan-pages.mjs --log-level=warning && node dist/plan-pages.mjs",
+    "public-data": "esbuild scripts/public-data.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/public-data.mjs --log-level=warning && node dist/public-data.mjs",
+    "finished": "esbuild scripts/pictures.ts --bundle --platform=node --format=esm --target=node22 --external:sharp --outfile=dist/pictures.mjs --log-level=warning && node dist/pictures.mjs",
+    "site": "esbuild src/page/client/main.ts --bundle --splitting --format=esm --minify --target=es2022 --outdir=site/assets --entry-names=site --chunk-names=[name]-[hash] --log-level=warning && esbuild src/page/site.css --bundle --minify --external:/fonts/* --outfile=site/assets/site.css --log-level=warning",
+    "page": "npm run -s site && esbuild scripts/page.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/page.mjs --log-level=warning && node dist/page.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource-variable/besley": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible-mono": "^6.0.0",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
     "sharp": "^0.35.6",
+    "three": "^0.188.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

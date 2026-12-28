@@ -1,0 +1,71 @@
+import type { Paper } from '../core/types'
+import { hangingAll, inWords, type Scene } from '../story/scene'
+import { type Job, LAMP_NAMES, type Story, storyOf } from '../story/story'
+import { takeOut } from '../story/take-out'
+import type { PublicData } from './data'
+import { type Html, html, jsonScript, marked } from './html'
+
+export interface Without {
+  without: string[]
+  daysCoped: number
+  days: number
+  /** One sentence that says what happened. */
+  says: string
+  lost: { title: string; day: number; nobodyKnows: boolean }[]
+  scene: Scene
+  words: string
+}
+
+const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
+
+/** What the answered house does without some of its papers. */
+export function withoutPapers(data: PublicData, wanted: string[]): Without {
+  const { saved, papers } = data.answered
+  const without = papers.map((p) => p.name).filter((n) => wanted.includes(n))
+  const out = takeOut(saved.result, papers, without)
+  const story = storyOf(saved, papers, out.verdicts)
+  const lost = out.lost.map((id) => story.jobs.find((j) => j.id === id) as Job)
+  const lamps = [...new Set(lost.flatMap((j) => (j.lamp ? [LAMP_NAMES[j.lamp].toLowerCase()] : [])))]
+  const first = lost[0]
+  const scene = hangingAll(story.jobs)
+  const says = without.length === 0 ? `Every paper is in its place, and the house gets through all ${story.days} days.`
+    : !first ? `Nothing changes. Nobody needed ${list(without)}.`
+    : `Without ${list(without)} it stops on day ${first.day}: ${first.title}${out.unknown.includes(first.id) ? ' Nobody even knows it is due.' : ''}${lamps.length > 0 ? ` Lights out: ${list(lamps)}.` : ''}`
+  return { without, daysCoped: out.daysCoped, days: story.days, says, lost: lost.map((j) => ({ title: j.title, day: j.day, nobodyKnows: out.unknown.includes(j.id) })), scene, words: inWords(scene) }
+}
+
+const address = (names: string[]) => (names.length === 0 ? '/take-a-page-out' : `/take-a-page-out?${names.map((n) => `without=${encodeURIComponent(n)}`).join('&')}`)
+
+function holds(paper: Paper, story: Story): Job[] {
+  return story.jobs.filter((j) => j.steps.some((s) => s.source.paper === paper.name))
+}
+
+export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; title: string } {
+  const { saved, papers } = data.answered
+  const story = storyOf(saved, papers)
+  const now = withoutPapers(data, wanted)
+  const quotes = (p: Paper) => [...new Set(story.jobs.flatMap((j) => j.steps.filter((s) => s.source.paper === p.name).map((s) => s.source.quote)))]
+  return {
+    title: 'Take a page out',
+    body: html`<div class="out">
+<div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/lit-small.avif 900w, /pictures/lit-large.avif 1400w" sizes="(min-width: 1024px) 60vw, 100vw"><img src="/pictures/lit-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div><p class="tally" data-score>${now.daysCoped} of ${now.days} days</p></div>
+<div class="pull">
+<h1>Take a page out</h1>
+<p>This is the sample house with all its questions answered: the drill got through ${story.daysCoped} of ${story.days} days. Take a paper away and see what was resting on it.</p>
+<div class="result"><p class="big-score" data-score>${now.daysCoped} of ${now.days} days</p>
+<p class="says" role="status" data-says>${now.says}</p>
+<ul class="also" data-lost>${now.lost.map((l) => html`<li><b>Day ${l.day}:</b> ${l.title}${l.nobodyKnows && ' Nobody knows.'}</li>`)}</ul>
+<p class="hush" data-words>${now.words}</p></div>
+<ul class="papers">${papers.map((p) => {
+      const out = now.without.includes(p.name)
+      const jobs = holds(p, story)
+      const next = out ? now.without.filter((n) => n !== p.name) : [...now.without, p.name]
+      return html`<li${out && html` class="gone"`} data-name="${p.name}"><details><summary><span class="file">${p.name}</span> <span class="rests">${jobs.length === 0 ? 'Nothing rests on it' : jobs.length === 1 ? '1 job rests on it' : `${jobs.length} jobs rest on it`}</span></summary><pre>${marked(p.text, quotes(p))}</pre></details>
+<a class="button" role="button" href="${address(next)}" data-toggle="${p.name}">${out ? 'Put it back' : 'Take it out'}<span class="hush">: ${p.name}</span></a></li>`
+    })}</ul>
+<p class="small">No model is asked here. Code checks the drill's own plans again with that paper gone, so the answer is instant and always the same. It can't know whether the stand-in would have found another way. That drill ran on ${saved.through ? 'the builder’s computer through Claude Code' : 'the Sprites'}, with the same model and checks.</p>
+</div>
+${jsonScript('out', { scene: now.scene, papers })}
+</div>`,
+  }
+}
