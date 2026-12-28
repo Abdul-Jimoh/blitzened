@@ -269,7 +269,7 @@ q { quotes: none; font: 400 .9375rem/1.5 var(--mono); background: var(--marker);
 .spread { font: 750 2rem/1.2 var(--display) }
 .whole { padding: 1.25rem 1.4rem; background: var(--sheet); border-radius: 4px 7px 5px 8px; box-shadow: 0 .4rem 1.4rem rgb(20 33 63 / .16) }
 .file-title { font-family: var(--mono) !important; font-weight: 400 !important; overflow-wrap: anywhere }
-.figures { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1.25rem 1.5rem }
 .figures p { max-width: 18rem }
 .figures .big-score { display: block; margin-bottom: .3rem; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem); color: var(--text); white-space: nowrap }
 .kept { white-space: nowrap }
@@ -334,6 +334,7 @@ dialog.paper form { float: right }
   .js .quote blockquote p { -webkit-line-clamp: 2 }
   .js .ask textarea { height: 3.2rem; min-height: 0; padding-block: .55rem }
   .js .ask .small { font-size: .875rem; line-height: 1.35 }
+  .js .ask .said:not(.why) { display: none }
   .garland svg { width: 1.5rem; height: 2.2rem }
   .garland b { top: 1.02rem; font-size: .75rem }
   .garland [aria-current] b { top: 1.2rem; font-size: .8125rem }
@@ -376,7 +377,7 @@ dialog.paper form { float: right }
   .js .card .score { font-size: 2.25rem }
   .js .what { margin: .5rem 0 0; font-size: 1rem; line-height: 1.4 }
   .js .garland { left: 8.5rem; right: 9.5rem }
-  .js .ask .date, .js .ask .said { display: none }
+  .js .ask .date, .js .ask .said:not(.why) { display: none }
   .js .ask textarea { height: 3rem; min-height: 0; padding-block: .5rem }
   .js .ask .row { margin-top: .5rem }
   .js .ask .small { font-size: .875rem; line-height: 1.3 }

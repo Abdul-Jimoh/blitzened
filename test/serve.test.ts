@@ -72,7 +72,7 @@ describe('when a run can not be made', () => {
     ["today's money is gone", { day: 0.1 }],
   ])('%s: every page still opens, and a labelled saved run plays', async (_, money) => {
     const { url, over } = await page(money)
-    for (const path of ['/', '/report', '/take-a-page-out?without=start-here.md', '/run-me-over', '/papers/start-here.md', '/the-test-of-the-test', '/how-it-works', '/api/without?without=start-here.md']) expect((await fetch(url + path)).status, path).toBe(200)
+    for (const path of ['/', '/report', '/take-a-page-out?without=start-here.md', '/run-me-over', '/papers/start-here.md', '/can-you-trust-it', '/how-it-works', '/api/without?without=start-here.md']) expect((await fetch(url + path)).status, path).toBe(200)
     const { status, last } = await over()
     expect(status).toBe(200)
     expect(last.type).toBe('instead')

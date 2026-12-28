@@ -16,7 +16,7 @@ interface Page {
   nav?: [string, string][]
 }
 
-const NAV: [string, string][] = [['/', 'The drill'], ['/report', 'The report'], ['/take-a-page-out', 'Take a page out'], ['/run-me-over', 'Run me over'], ['/the-test-of-the-test', 'The test of the test'], ['/how-it-works', 'How it works']]
+const NAV: [string, string][] = [['/', 'The drill'], ['/report', 'The report'], ['/take-a-page-out', 'Take a page out'], ['/run-me-over', 'Run me over'], ['/can-you-trust-it', 'Can you trust it?'], ['/how-it-works', 'How it works']]
 
 /** What anybody can turn off. Each device remembers its own. */
 const SWITCHES: [string, string][] = [['music', 'Music'], ['narrator', 'Narrator'], ['festive', 'Snow and lights'], ['picture', 'Moving house']]
@@ -46,7 +46,7 @@ ${head}
 <script type="module" src="${assets.js}"></script>
 </head>
 <body>
-<a class="skip" href="${kind === 'home' ? '/report' : '#main'}">${kind === 'home' ? 'Skip to the report' : 'Skip to the page'}</a>
+<a class="skip" href="${kind === 'home' && nav.length > 0 ? '/report' : '#main'}">${kind === 'home' && nav.length > 0 ? 'Skip to the report' : 'Skip to the page'}</a>
 <header class="bar">
 <a class="name" href="/"${path === '/' && new Html(' aria-current="page"')}>Blitzened</a>
 <div class="tools"><button type="button" class="sound" data-sound aria-pressed="false" aria-label="Sound" title="Sound" hidden>${speaker}</button>

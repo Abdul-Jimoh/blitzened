@@ -47,7 +47,7 @@ describe('the page without a script', () => {
     }
     expect((await fetch(`${base}/?key=anything`, { redirect: 'manual' })).headers.get('set-cookie')).toBeNull()
   })
-  it.each(['/', '/report', '/report/day-4', '/take-a-page-out', '/run-me-over', '/the-test-of-the-test', '/how-it-works', '/papers/start-here.md'])('%s is there, with one heading at the top', async (path) => {
+  it.each(['/', '/report', '/report/day-4', '/take-a-page-out', '/run-me-over', '/can-you-trust-it', '/how-it-works', '/papers/start-here.md'])('%s is there, with one heading at the top', async (path) => {
     const { status, text, headers } = await get(path)
     expect(status).toBe(200)
     expect(text.match(/<h1/g)).toHaveLength(1)
@@ -68,11 +68,21 @@ describe('the page without a script', () => {
   it('says on the test page that every miss was too early, and how many gaps were found', async () => {
     const checks = data().scoreboard.checks
     expect(overall(checks)).toEqual({ found: 105, planted: 135, drills: 28, right: 16, early: 12, late: 0 })
-    const text = words((await get('/the-test-of-the-test')).text)
-    expect(text).toContain('105 of 135 hidden gaps found')
-    expect(text).toContain('Every miss was too early, never too late: all 12 wrong drills stopped before the right day.')
+    const text = words((await get('/can-you-trust-it')).text)
+    // The homes it had never seen come first, with what went wrong, and the sample house after them.
+    const order = ['6 of 10 homes right', '33 of 45 hidden gaps found', '14 false alarms', 'Every miss was too early, never too late: all 4 wrong drills stopped before the right day.', '16 of 28 drills right, 105 of 135 gaps found. Every miss was too early.', 'The sample house', '20 of 20 hidden facts found in the sample house'].map((part) => text.indexOf(part))
+    expect(order).not.toContain(-1)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
     const [c] = checks
     expect(overall([{ ...c!, houses: [{ ...c!.houses[0]!, right: 4, said: [5, 3, 4] }] }])).toMatchObject({ right: 1, early: 1, late: 1 })
+  })
+  it('still answers at the test page’s first address, and calls it by its new name everywhere', async () => {
+    const old = await fetch(`${base}/the-test-of-the-test`, { redirect: 'manual' })
+    expect([old.status, old.headers.get('location')]).toEqual([301, '/can-you-trust-it'])
+    for (const path of ['/', '/report', '/how-it-works', '/can-you-trust-it']) expect((await get(path)).text, path).not.toMatch(/test[- ]of[- ]the[- ]test/i)
+  })
+  it('says who Ines is before it asks for the number', async () => {
+    expect(words((await get('/')).text)).toContain("What is Ines's phone number? Ines has the account number for the electricity bill, but no paper says how to reach Ines.")
   })
   it('gives its own address, whatever a visitor claims it is', async () => {
     const text = await (await fetch(base, { headers: { 'x-forwarded-host': 'evil.example' } })).text()
@@ -87,7 +97,7 @@ describe('the page without a script', () => {
     for (const part of ['our sample house lasted 3 of 12 days', "You're hit by a reindeer.", 'The stand-in arrives and the door is locked.', 'Day 4 of 12', 'The stand-in needs a phone number for Ines. No paper gives it.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)
   })
   it('means the owner whenever it says "you", and never calls the one in charge a stranger on a page', async () => {
-    for (const path of ['/', '/report', '/take-a-page-out', '/run-me-over', '/how-it-works', '/the-test-of-the-test']) expect(words((await get(path)).text), path).not.toMatch(/stranger/i)
+    for (const path of ['/', '/report', '/take-a-page-out', '/run-me-over', '/how-it-works', '/can-you-trust-it']) expect(words((await get(path)).text), path).not.toMatch(/stranger/i)
     // What the stand-in wrote to itself is told about it, and the owner's phone stays yours.
     const steps = [...(await get('/report')).text.matchAll(/<ol class="tried">([^]*?)<\/ol>/g)].map((m) => words(m[1]!)).join(' ')
     expect(steps.length).toBeGreaterThan(500)

@@ -45,7 +45,7 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
 
   const show = (req: IncomingMessage, res: ServerResponse, more: Partial<OwnerView> = {}, status = 200) => {
     const { title, body, head } = ownerPage({ nights: state.nights(), answers: state.answers(), canRun: !running && mayRun(), ...(running ? { running } : {}), ...(notRun ? { notRun } : {}), ...more })
-    const text = layout({ title: `${title} Blitzened`, description: 'Your own home, and tonight’s one question.', path: '/', kind: 'paper', body, ...(head ? { head } : {}), assets: assets(), origin: '', nav: [] })
+    const text = layout({ title: `${title} Blitzened`, description: 'Your own home, and tonight’s one question.', path: '/', kind: 'home', body, ...(head ? { head } : {}), assets: assets(), origin: '', nav: [] })
     send(req, res, pack(text), { 'cache-control': 'no-store' }, status)
   }
   const back = (res: ServerResponse) => void res.writeHead(303, { ...HEADERS, location: '/' }).end()
@@ -59,7 +59,7 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
     // Pressed twice, or a page left open since before the last drill: the page as it is now says what happened.
     if (!question || answered || nights[0]!.runId !== form.get('run')) return back(res)
     const retry = (wrong: string) => show(req, res, { at, given: said, how, wrong }, 422)
-    if (!answers(question, said)) return retry(`That doesn't give me ${question.what}.`)
+    if (!answers(question, said)) return retry(`That doesn't give the stand-in ${question.what}.`)
     try {
       const name = await file(question.ask, said, how)
       state.addAnswer({ ask: question.ask, said, how, file: name, at: now().toISOString(), runId: nights[0]!.runId })

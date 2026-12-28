@@ -15,29 +15,39 @@ export function overall(checks: PublicData['scoreboard']['checks']): { found: nu
   return { found: add('found'), planted: add('planted'), drills: each.length, right: each.filter((d) => d === 0).length, early: each.filter((d) => d < 0).length, late: each.filter((d) => d > 0).length }
 }
 
+type Check = PublicData['scoreboard']['checks'][number]
+const checkTable = (c: Check): Html => html`<table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What ${c.houses.every((h) => h.drills === 1) ? 'the drill' : 'each drill'} said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} days</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>${h.drills === 1 ? 'Wrong' : `Wrong in ${h.drills - h.rightDrills} of ${h.drills}`}</b>`}</td></tr>`)}</tbody></table>`
+
 export function testPage(data: PublicData): { body: Html; title: string } {
   const { official, checks } = data.scoreboard
-  const sum = overall(checks)
+  // The last check has the most homes, so it comes first, whatever it says. The sample house, which the drill was built on, comes last.
+  const last = checks.at(-1)!
+  const earlier = checks.slice(0, -1)
+  const [sum, all] = [overall([last]), overall(checks)]
   return {
-    title: 'The test of the test',
+    title: 'Can you trust it?',
     body: html`<article class="report tested">
-<h1>The test of the test</h1>
-<p>We hid five facts in the sample house and checked whether the drill would notice.</p>
-<div class="figures"><p><span class="big-score">${official.found} of ${official.planted}</span> hidden facts found, over ${official.runs} drills of the same house</p>
-<p><span class="big-score">${official.falseAlarms.length}</span> false alarms in those ${official.runs} drills</p></div>
-<table><caption>The five hidden facts</caption><thead><tr><th scope="col">What was left out</th><th scope="col">Where</th><th scope="col">Day</th><th scope="col">Found</th></tr></thead>
-<tbody>${official.rows.map((r) => html`<tr><td data-head="What was left out">${r.fact}</td><td data-head="Where"><a href="/papers/${encodeURIComponent(r.paper)}">${r.paper}</a><q>${r.line}</q></td><td data-head="Day">${r.day}</td><td data-head="Found">${r.foundIn} of ${r.runs}</td></tr>`)}</tbody></table>
-${official.falseAlarms.length > 0 && html`<h3>The false alarms</h3><ul class="plain">${official.falseAlarms.map((f) => html`<li>${f.job}, in drill ${f.run}</li>`)}</ul>`}
-<h2>Homes it had never seen</h2>
-<p>The sample house is the one the drill was built on, so it proves little by itself. For these checks a model wrote new homes from a short brief, with five planted gaps in all but one, which has none. Each home and its answers were locked in before the first drill on it. Then we compared the day the drill stopped with the right day.</p>
-<div class="figures"><p><span class="big-score">${sum.found} of ${sum.planted}</span> hidden gaps found, over all ${checks.length === 3 ? 'three' : checks.length} checks</p>
-<p><span class="big-score">${sum.right} of ${sum.drills}</span> drills stopped on the right day</p></div>
+<h1>Can you trust it?</h1>
+<p>We hid gaps in ${last.houses.length} made-up homes that the drill had never seen. Then we checked what it noticed.</p>
+<div class="figures"><p><span class="big-score">${last.right} of ${last.drills}</span> homes right: the drill stopped on the right day</p>
+<p><span class="big-score">${last.found} of ${last.planted}</span> hidden gaps found</p>
+<p><span class="big-score">${last.falseAlarms}</span> false alarms: jobs it called stuck that weren't on our list</p></div>
 <p class="says">${sum.late === 0 ? `Every miss was too early, never too late: all ${sum.early} wrong drills stopped before the right day.` : `Of the wrong drills, ${sum.early} stopped too early and ${sum.late} too late.`}</p>
-<p>Too early means it called a job stuck that the papers did cover. It also walked past ${sum.planted - sum.found} gaps without noticing, so a good score is not a promise. The gaps are counted with today's rules, and the days are what each drill said when it ran.</p>
-${checks.map((c) => html`<details class="check"><summary><h3>${c.name}: ${c.right} of ${c.drills} right</h3></summary><p>${c.bar} ${c.note}</p>
+<p>Too early means it called a job stuck that the papers did cover. It also walked past ${last.planted - last.found} gaps without noticing, so a good score is not a promise. We had asked for 9 of 10 right, and it didn't get there.</p>
+<details class="check"><summary><h3>The ${last.houses.length} homes, one by one</h3></summary>${checkTable(last)}<p>${last.note}</p></details>
+<details class="check"><summary><h3>How the check was done</h3></summary><p>A model wrote the homes from a short brief, with five planted gaps in all but one, which has none. Each home and its answers were locked in before the first drill on it. Then we compared the day the drill stopped with the right day. The days are what each drill said when it ran. The gaps and false alarms are counted with today's rules, some of which were put right after this check.</p></details>
+${earlier.map((c) => html`<details class="check"><summary><h3>${c.name}: ${c.right} of ${c.drills} right</h3></summary><p>${c.bar} ${c.note}</p>
 <p>Marked with today's rules, these drills found ${c.found} of ${c.planted} planted gaps, and ${c.falseAlarms} of the jobs they called stuck were not on our list.</p>
-<table><thead><tr><th scope="col">Home</th><th scope="col">Right answer</th><th scope="col">What each drill said</th></tr></thead><tbody>${c.houses.map((h) => html`<tr${h.rightDrills < h.drills && html` class="miss"`}><td data-head="Home">${h.home}</td><td data-head="Right answer">${h.right} days</td><td data-head="What each drill said">${h.said.join(', ')}${h.rightDrills < h.drills && html` <b>Wrong in ${h.drills - h.rightDrills} of ${h.drills}</b>`}</td></tr>`)}</tbody></table></details>`)}
-<p class="small">Scores are what each drill said when it ran. These drills ran on the builder's computer through Claude Code, with the same model, instructions and checks as the live machines, to save the live site's credit.</p>
+${checkTable(c)}</details>`)}
+<p class="small">All ${checks.length === 3 ? 'three' : checks.length} checks together: ${all.right} of ${all.drills} drills right, ${all.found} of ${all.planted} gaps found.${all.late === 0 && ' Every miss was too early.'}</p>
+<h2>The sample house</h2>
+<p>This is the house on the first page, and the drill was built on it. So these scores prove little by themselves.</p>
+<div class="figures"><p><span class="big-score">${official.found} of ${official.planted}</span> hidden facts found in the sample house, over ${official.runs} drills</p>
+<p><span class="big-score">${official.falseAlarms.length}</span> false alarms in those ${official.runs} drills</p></div>
+<details class="check"><summary><h3>The five facts we hid in it</h3></summary><table><thead><tr><th scope="col">What was left out</th><th scope="col">Where</th><th scope="col">Day</th><th scope="col">Found</th></tr></thead>
+<tbody>${official.rows.map((r) => html`<tr><td data-head="What was left out">${r.fact}</td><td data-head="Where"><a href="/papers/${encodeURIComponent(r.paper)}">${r.paper}</a><q>${r.line}</q></td><td data-head="Day">${r.day}</td><td data-head="Found">${r.foundIn} of ${r.runs}</td></tr>`)}</tbody></table></details>
+${official.falseAlarms.length > 0 && html`<h3>The false alarms</h3><ul class="plain">${official.falseAlarms.map((f) => html`<li>${f.job}, in drill ${f.run}</li>`)}</ul>`}
+<p class="small">The checks on new homes ran on the builder's computer through Claude Code, with the same model, instructions and checks as the live machines, to save the live site's credit.</p>
 </article>`,
   }
 }
@@ -56,7 +66,7 @@ export function howPage(data: PublicData): { body: Html; title: string } {
 <li><h2>One question a night</h2><p>Code counts which single answer would buy the most days, and you are asked only that. You say it or type it, the answer becomes a paper in your folder, and the next drill lasts longer.</p></li>
 </ol>
 <h2>What it doesn't do</h2>
-<ul class="plain"><li>The days are simulated. Nobody rings anybody.</li><li>It takes each day by itself, so it misses a job that has to be started the day before.</li><li>It can be wrong. <a href="/the-test-of-the-test">The test of the test</a> shows how often, misses included.</li></ul>
+<ul class="plain"><li>The days are simulated. Nobody rings anybody.</li><li>It takes each day by itself, so it misses a job that has to be started the day before.</li><li>It can be wrong. <a href="/can-you-trust-it">Can you trust it?</a> shows how often, misses included.</li></ul>
 <p class="small">Last official drill: ${dateLine(last.runId.slice(0, 10))}.</p>
 </article>`,
   }

@@ -59,7 +59,7 @@ describe("the owner's page", () => {
     const { send, fake } = await open()
     const { status, text } = await send('I will look it up tomorrow')
     expect(status).toBe(422)
-    expect(text).toContain("That doesn't give me a phone number for Ines.")
+    expect(text).toContain("That doesn't give the stand-in a phone number for Ines.")
     expect(text).toContain('I will look it up tomorrow')
     expect(fake.items.some((i) => i.name.startsWith('answer-'))).toBe(false)
   })

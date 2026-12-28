@@ -97,9 +97,9 @@ export function pageServer(deps: PageDeps): Server {
       const { body, title } = runPage(all, all.pages.find((p) => p.runId === url.searchParams.get('saved')))
       return page(`${title}. Blitzened`, 'Hand over one page of your own and see how long a stand-in could run your home on it.', 'home', body)
     }
-    if (path === '/the-test-of-the-test') {
+    if (path === '/can-you-trust-it') {
       const { body, title } = testPage(all)
-      return page(`${title}. Blitzened`, 'Facts were hidden in invented homes on purpose. How many does the drill find, and where was it wrong?', 'paper', body)
+      return page(`${title} Blitzened`, 'Facts were hidden in invented homes on purpose. How many does the drill find, and where was it wrong?', 'paper', body)
     }
     if (path === '/how-it-works') {
       const { body, title } = howPage(all)
@@ -215,6 +215,8 @@ export function pageServer(deps: PageDeps): Server {
       }
       const file = fileAt(url.pathname === '/icon.svg' ? '/pictures/icon.svg' : url.pathname)
       if (file) return send(req, res, file, fileCaching(url))
+      // The page's first name. Links to it still work.
+      if (url.pathname === '/the-test-of-the-test') return void res.writeHead(301, { ...HEADERS, location: '/can-you-trust-it', 'cache-control': 'no-cache' }).end()
       const page = pageAt(url, origin)
       send(req, res, page, { 'cache-control': 'no-cache' }, page.status)
     } catch (e) {

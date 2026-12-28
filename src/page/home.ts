@@ -51,6 +51,13 @@ export function sampleAnswer({ what, kind }: Pick<Question, 'what' | 'kind'>): s
   return undefined
 }
 
+/** Why this is asked, for somebody who has never heard of the person or the thing in the question. */
+export function whyAsked(q: Question, story: Story): string {
+  const job = story.jobs.find((j) => j.id === q.jobs[0])!
+  if (/phone number for Ines\b/.test(q.what) && job.stuck?.evidence.some((e) => /Ines has the account number/.test(e))) return 'Ines has the account number for the electricity bill, but no paper says how to reach Ines.'
+  return `The stand-in needs it for this: ${job.title}`
+}
+
 function questionSection(step: Step, story: Story, given: string): Html {
   const q = story.questions[0]!
   const line = sampleAnswer(q)
@@ -58,6 +65,7 @@ function questionSection(step: Step, story: Story, given: string): Html {
 <div class="card">
 <p class="date">One question a night. Tonight's:</p>
 <h2 class="question">${q.ask}</h2>
+<p class="said why">${whyAsked(q, story)}</p>
 <p class="said">${q.copes > story.daysCoped ? `This answer takes the house from ${story.daysCoped} days to ${q.copes}.` : 'More than one thing stops the house that day. This is the first of them.'}</p>
 <form action="/" method="get" data-answer>
 <div class="ask-row"><label for="answer">Your answer</label>${line && html`<button type="button" class="link" data-fill="${line}">Use the sample answer</button>`}</div>
@@ -78,7 +86,7 @@ function filedSection(step: Step, story: Story): Html {
 <div class="card">
 <p class="date">The paper holds it now</p>
 <h2>You can let go.</h2>
-<p class="said">One answer, and the house lasts ${q.copes} of ${story.days} days instead of ${story.daysCoped}. That is counted from the same drill.</p>
+<p class="said">One answer, and the house lasts ${q.copes} of ${story.days} days instead of ${story.daysCoped}.</p>
 ${seen(step)}
 </div>
 </section>`
@@ -151,7 +159,7 @@ ${warm}
 <ul class="doors">
 <li><a href="/run-me-over">${door('reindeer', '#1f7a52', '#0f4a31')}<span>Run me over</span></a><p>Give it one page of your own. See how long your home lasts.</p></li>
 <li><a href="/take-a-page-out">${door('paper', '#c2322f', '#7a1719')}<span>Take a page out</span></a><p>Lose one paper from the sample house. See what goes dark.</p></li>
-<li><a href="/the-test-of-the-test">${door('magnifier', '#2f55a8', '#183068')}<span>The test of the test</span></a><p>We hid gaps on purpose. See how many it found.</p></li>
+<li><a href="/can-you-trust-it">${door('magnifier', '#2f55a8', '#183068')}<span>Can you trust it?</span></a><p>We hid gaps on purpose. See how many it found.</p></li>
 </ul>
 <p class="foot">Blitzened is for the person who knows where everything is. Your papers stay in your own Box folder, as plain files. <a href="/how-it-works">How it works</a></p>
 </section>
