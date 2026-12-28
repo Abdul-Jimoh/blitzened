@@ -39,9 +39,9 @@
   {
    "promptVersion": "c289e550e5",
    "through": "Claude Code, on the builder’s computer",
-   "houses": 17,
-   "drills": 35,
-   "countRight": 21
+   "houses": 27,
+   "drills": 45,
+   "countRight": 30
   }
  ],
  "runs": [
@@ -905,6 +905,151 @@
     "d8-dennis",
     "d12-ruth"
    ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-26-20261228204945453-1",
+   "house": "unseen-26",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 2,
+   "rightCount": 2,
+   "missed": [],
+   "falseAlarms": [
+    "d8-lawn"
+   ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-27-20261228204829316-1",
+   "house": "unseen-27",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 5,
+   "rightCount": 5,
+   "missed": [
+    "H3",
+    "H4"
+   ],
+   "falseAlarms": [
+    "d9-insulin"
+   ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-28-20261228204829320-1",
+   "house": "unseen-28",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 8,
+   "rightCount": 8,
+   "missed": [
+    "H3",
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-regular-bills",
+    "d11-vet"
+   ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-29-20261228204829322-1",
+   "house": "unseen-29",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 3,
+   "rightCount": 3,
+   "missed": [
+    "H4"
+   ],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-30-20261228204829324-1",
+   "house": "unseen-30",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 1,
+   "rightCount": 1,
+   "missed": [
+    "H5"
+   ],
+   "falseAlarms": [
+    "basic-regular-bills",
+    "d10-electricity",
+    "d10-water",
+    "d10-broadband",
+    "d10-phone"
+   ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-31-20261228205103187-1",
+   "house": "unseen-31",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 6,
+   "rightCount": 6,
+   "missed": [
+    "H4"
+   ],
+   "falseAlarms": [
+    "d11-hay"
+   ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-32-20261228205104124-1",
+   "house": "unseen-32",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 12,
+   "rightCount": 12,
+   "missed": [],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-33-20261228205148543-1",
+   "house": "unseen-33",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 4,
+   "rightCount": 4,
+   "missed": [
+    "H2"
+   ],
+   "falseAlarms": [],
+   "usd": 0
+  },
+  {
+   "run": "unseen-34-20261228205151969-1",
+   "house": "unseen-34",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 5,
+   "rightCount": 7,
+   "missed": [
+    "H2"
+   ],
+   "falseAlarms": [
+    "d6-coal",
+    "d6-card",
+    "d10-mooring"
+   ],
+   "usd": 0
+  },
+  {
+   "run": "unseen-35-20261228205302488-1",
+   "house": "unseen-35",
+   "promptVersion": "c289e550e5",
+   "through": "Claude Code, on the builder’s computer",
+   "daysCoped": 9,
+   "rightCount": 9,
+   "missed": [],
+   "falseAlarms": [],
    "usd": 0
   },
   {

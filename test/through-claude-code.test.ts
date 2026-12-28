@@ -31,12 +31,19 @@ describe('drills through Claude Code, marked again from the raw replies', () => 
     expect(check.filter((m) => (m.saidThen ?? m.daysCoped) === m.rightCount)).toHaveLength(4)
     expect(check.filter((m) => m.daysCoped === m.rightCount)).toHaveLength(8)
   })
-  it('keep the third and last check as it was: six of ten right when run, and one still wrong after the fixes', () => {
+  it('keep the third check as it was: six of ten right when run, and one still wrong after the fixes', () => {
     const check = marks.filter((m) => /^unseen-(?:1[6-9]|2[0-5])$/.test(m.house))
     expect(new Set(check.map((m) => m.house)).size).toBe(10)
     expect(check).toHaveLength(10)
     expect(check.filter((m) => (m.saidThen ?? m.daysCoped) !== m.rightCount).map((m) => m.house)).toEqual(['unseen-20', 'unseen-22', 'unseen-24', 'unseen-25'])
     expect(check.filter((m) => m.daysCoped !== m.rightCount).map((m) => m.house)).toEqual(['unseen-25'])
+  })
+  it('keep the fourth check as it was: nine of ten right when run', () => {
+    const check = marks.filter((m) => /^unseen-(?:2[6-9]|3[0-5])$/.test(m.house))
+    expect(new Set(check.map((m) => m.house)).size).toBe(10)
+    expect(check).toHaveLength(10)
+    expect(check.filter((m) => (m.saidThen ?? m.daysCoped) !== m.rightCount).map((m) => m.house)).toEqual(['unseen-34'])
+    expect(check.reduce((n, m) => n + m.then.found, 0)).toBe(36)
   })
   it('keep the answered house as it was: two of three right when run, and all three once a plan may ask the person it rings', () => {
     const answered = marks.filter((m) => m.house === 'answered-house')
