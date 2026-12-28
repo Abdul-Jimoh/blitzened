@@ -22,6 +22,9 @@ export const MONEY = {
   /** The most one visitor's run may cost. */
   visitor: 0.03,
   visitorTries: 2,
+  /** Of the visitors' money, this much waits for the judges, who look from this day on. */
+  judges: 1,
+  judgesFrom: '2027-01-04',
   /** The most half a minute of listening may cost. Deepgram is paid from its own credit, so it counts only towards the day. */
   voice: 0.005,
 }
@@ -87,7 +90,8 @@ export class Ledger {
     if (kind === 'visitor') {
       const { tries } = this.db.prepare("SELECT count(*) AS tries FROM runs WHERE day = ? AND kind = 'visitor' AND who = ?").get(day, who) as { tries: number }
       if (tries >= money.visitorTries) return { why: 'tries' }
-      if (!fits(sums.total + this.nightsAhead(day, sums) * money.usualNight + money.visitor, money.total)) return { why: 'total' }
+      const kept = this.nightsAhead(day, sums) * money.usualNight + (day < money.judgesFrom ? money.judges : 0)
+      if (!fits(sums.total + kept + money.visitor, money.total)) return { why: 'total' }
     }
     const most = money[kind]
     const tonight = sums.nightDone ? 0 : Math.max(0, money.night - sums.nightToday)
@@ -121,11 +125,17 @@ export class Ledger {
       .run({ id, now: now.toISOString(), good: good ? 1 : 0, note, usd: spent?.usd ?? null, backup: spent?.backupUsd ?? null })
   }
 
+  /** Why a run of this kind would be turned down right now, without starting one. */
+  refusal(kind: Kind, who: string, now = new Date()): Refusal | null {
+    const answer = this.decide(kind, who, now)
+    return 'why' in answer ? answer.why : null
+  }
+
   /** For the page and the log. */
-  standing(now = new Date()): { today: number; total: number; backup: number; nightsKept: number } {
+  standing(now = new Date()): { today: number; total: number; backup: number; nightsKept: number; judgesKept: number } {
     const day = now.toISOString().slice(0, 10)
     const sums = this.sums(day)
-    return { today: sums.day, total: sums.total, backup: sums.backup, nightsKept: this.nightsAhead(day, sums) }
+    return { today: sums.day, total: sums.total, backup: sums.backup, nightsKept: this.nightsAhead(day, sums), judgesKept: day < this.money.judgesFrom ? this.money.judges : 0 }
   }
 
   close(): void {

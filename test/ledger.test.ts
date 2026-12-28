@@ -63,6 +63,25 @@ describe('what visitors may do', () => {
     }
     expect(ledger.standing(at('2027-01-31')).total).toBeLessThanOrEqual(MONEY.total)
   })
+  it('stops a dollar short until the judges look, and has that dollar from then on', () => {
+    const spend = (from: string, to: string, ledger = new Ledger(':memory:')) => {
+      let n = 0
+      for (let day = Date.parse(from); day < Date.parse(to); day += 86_400_000) {
+        const today = new Date(day).toISOString().slice(0, 10)
+        run(ledger, 'night', 'house', at(today, '02:14:00'), 0.02)
+        while (ledger.start('visitor', `v${from}${n++}`, at(today)).ok) ledger.end(rows(ledger), cost(MONEY.visitor), at(today))
+      }
+      return ledger
+    }
+    const ledger = spend('2026-12-28', '2027-01-04')
+    const eve = at('2027-01-03', '23:59:00')
+    const before = ledger.standing(eve)
+    expect(ledger.refusal('visitor', 'new', eve)).toBe('total')
+    expect(before.total + before.nightsKept * MONEY.usualNight).toBeLessThanOrEqual(MONEY.total - MONEY.judges)
+    expect(ledger.refusal('visitor', 'new', at('2027-01-04', '00:01:00'))).toBeNull()
+    spend('2027-01-04', '2027-01-08', ledger)
+    expect(ledger.standing(at('2027-01-07')).total - before.total).toBeGreaterThan(0.9)
+  })
   it('counts listening towards the day but not towards the Claude credit', () => {
     const ledger = new Ledger(':memory:')
     run(ledger, 'voice', 'ann', at(DAY), 0.004)
