@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds both programs and puts them on the two Sprites.
+# Builds both programs and the page, and puts them on the two Sprites.
 # Usage: FLY_ORG=<your org> scripts/deploy.sh
 set -euo pipefail
 : "${FLY_ORG:?set FLY_ORG to your Fly.io organisation}"
@@ -10,7 +10,10 @@ APP=/home/sprite/blitzened
 UP=/tmp/blitzened-$(date +%s)
 cd "$(dirname "$0")/.."
 
-npm run --silent build
+npm run --silent build & build=$!
+npm run --silent site
+wait "$build"
+tar -czf dist/page.tgz -C site assets fonts house pictures -C ../data public
 
 on() { # on <sprite> [--file src:dest]... -- <command> [args...]
   local sprite=$1; shift
@@ -30,7 +33,15 @@ put_standin() {
 put_keeper() {
   local files=(--file "dist/keeper.mjs:$UP/keeper.mjs" --file "data/sample-house/house.json:$UP/sample-house/house.json")
   for f in data/sample-house/papers/*; do files+=(--file "$f:$UP/sample-house/papers/$(basename "$f")"); done
-  on "$KEEPER" "${files[@]}" -- bash -c "mkdir -p $APP && rm -rf $APP/sample-house && cp -R $UP/. $APP/ && ls $APP"
+  files+=(--file "dist/page.tgz:$UP/page.tgz")
+  on "$KEEPER" "${files[@]}" -- bash -c "
+    set -e
+    mkdir -p $APP && rm -rf $APP/sample-house && cp -R $UP/. $APP/ && cd $APP
+    rm -rf site.new && mkdir site.new && tar -xzf page.tgz -C site.new && rm -rf public && mv site.new/public public && rm -rf site && mv site.new site && rm page.tgz
+    sprite-env services delete page >/dev/null 2>&1 || true
+    sprite-env services create page --cmd \$(command -v node) --args $APP/keeper.mjs,serve --http-port 8080 >/dev/null
+    for _ in \$(seq 40); do curl -sf -m 2 http://127.0.0.1:8080/health && exit 0; sleep 0.5; done
+    echo 'the page did not start' >&2; sprite-env services logs page --lines 20 >&2; exit 1"
 }
 
 put_keeper & keeper=$!

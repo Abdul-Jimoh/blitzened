@@ -57,6 +57,7 @@ textarea { display: block; width: 100%; padding: .6rem .7rem; border: 1.5px soli
 .card h2 { font-size: 1.5rem }
 .card > * + * { margin-top: .45rem }
 .card .date { font-size: .9375rem }
+.card p { text-wrap: pretty }
 .card .job { font: 600 1.1875rem/1.35 var(--display) }
 .card .row { margin-top: .75rem }
 .card .question { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem) }
@@ -210,6 +211,7 @@ dialog.paper form { float: right }
   html { font-size: 1.125rem }
   .js .drill .card, .js .controls { left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); width: min(38vw, 34rem); transform: none }
   .js .drill .card { bottom: calc(var(--row) + 1.5rem + var(--low)) }
+  .js .drill .ask .card { max-height: calc(100svh - var(--bar) - var(--row) - 3rem) }
   .js .drill.at-start .card { bottom: calc(1.5rem + var(--low)); padding-bottom: 1.25rem; border-radius: 2px }
   .js .controls { bottom: calc(1.5rem + var(--low)); border-radius: 0 0 2px 2px }
   .js .opening h1 { position: absolute; left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); top: 1.5rem; width: 39vw; max-width: 40rem; padding: 0; text-align: left }

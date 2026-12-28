@@ -22,6 +22,7 @@ export const MONEY = {
   /** The most one visitor's run may cost. */
   visitor: 0.03,
   visitorTries: 2,
+  voiceTries: 8,
   /** Of the visitors' money, this much waits for the judges, who look from this day on. */
   judges: 1,
   judgesFrom: '2027-01-04',
@@ -87,9 +88,9 @@ export class Ledger {
       if (usd < money.usualNight) return { why: fits(sums.total + money.usualNight, money.total) ? 'day' : 'total' }
       return { usd, backupUsd: backupUsd(usd) }
     }
+    const { tries } = this.db.prepare('SELECT count(*) AS tries FROM runs WHERE day = ? AND kind = ? AND who = ?').get(day, kind, who) as { tries: number }
+    if (tries >= (kind === 'voice' ? money.voiceTries : money.visitorTries)) return { why: 'tries' }
     if (kind === 'visitor') {
-      const { tries } = this.db.prepare("SELECT count(*) AS tries FROM runs WHERE day = ? AND kind = 'visitor' AND who = ?").get(day, who) as { tries: number }
-      if (tries >= money.visitorTries) return { why: 'tries' }
       const kept = this.nightsAhead(day, sums) * money.usualNight + (day < money.judgesFrom ? money.judges : 0)
       if (!fits(sums.total + kept + money.visitor, money.total)) return { why: 'total' }
     }
