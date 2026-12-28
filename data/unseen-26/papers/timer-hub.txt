@@ -1,0 +1,6 @@
+SWITCHHUB MINI - quick guide (maker's leaflet, kept in the garage)
+Hub is on the wall above the workbench in the garage. It switches the garden lights and the studio lights.
+On time 07:00 and off time 23:00 every night.
+Any change to a setting, including the off time, asks for the admin password first.
+Only Bernard set up the hub and he holds the admin password.
+(pen) Studio tenant asked for lights off at 22:30 from Wed 8 May. Change off time to 22:30.

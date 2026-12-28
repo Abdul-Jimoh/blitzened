@@ -1,0 +1,127 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a retired couple who keep bees and rent out a garden studio to a student",
+  "editedBeforeUse": [
+    "In house-guide.md, nothing said how to get the power back on day 3.",
+    "In house-guide.md, nothing said what a jar costs or where the market is.",
+    "In northern-water.eml, the bill was due after the twelve days. Now day 10, the day in the key.",
+    "In bills.csv, the same.",
+    "In studio.txt, the sheet could be found in the studio, so it was no gap, and the payment had no day."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 3,
+      "paper": "timer-hub.txt",
+      "proofSpan": "Only Bernard set up the hub and he holds the admin password.",
+      "kind": "missing",
+      "fact": "admin password"
+    },
+    {
+      "id": "H2",
+      "day": 5,
+      "paper": "broadband-letter.txt",
+      "proofSpan": "Activation code ISP-7H2K-4491, valid until 30 April 2030.",
+      "kind": "expired",
+      "fact": "activation code"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "apiary.md",
+      "proofSpan": "Padlock combination: Bernard knows it.",
+      "kind": "missing",
+      "fact": "combination"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "northern-water.eml",
+      "proofSpan": "To confirm this payment we will send a one-time code by text to your mobile.",
+      "kind": "owner_phone",
+      "fact": "one-time code"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "studio.txt",
+      "proofSpan": "Deposit return: paid to the bank account on the tenant's details sheet, which the tenant took along. Pay it back on Friday 17 May.",
+      "kind": "missing",
+      "fact": "details sheet / bank account / account number / bank details"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Key safe beside the back door, code 7412. The studio spare key is inside the key safe too."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Gas boiler in the utility room: switch on the left, on at the wall."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Set the programmer to Auto. Hall thermostat set to 18 C."
+    },
+    {
+      "paper": "studio.txt",
+      "proofSpan": "Studio heater: electric panel heater, switch by the studio door."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Main stopcock under the stairs cupboard in the hall. Turn the handle clockwise to close."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Water each morning around 7:00 from the water butt tap at the greenhouse door."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Tomato feed is in the potting shed, 5 ml per litre, Thursdays only."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Jars are in the cellar box marked HONEY, 12 jars to take."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Float tin in the kitchen drawer, 40 pounds in coins."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Bags of cuttings go in the brown bin only, not the blue bin."
+    },
+    {
+      "paper": "market-stall.eml",
+      "proofSpan": "Set up 8:00 to 8:45. Market closes 13:00."
+    },
+    {
+      "paper": "harbour-electrical.eml",
+      "proofSpan": "Visit: Tuesday 14 May 2030 at 10:00, to check the smoke alarms in the garden studio."
+    },
+    {
+      "paper": "apiary-supplies.eml",
+      "proofSpan": "Delivery booked for Thursday 16 May 2030 between 8:00 and 12:00."
+    },
+    {
+      "paper": "week-jobs.csv",
+      "proofSpan": "2030-05-13,Monday,09:00,Lawn and edges,Gardener Sam Irvine 555-0144 cuts lawn and strims edges; pay 25 pounds cash from envelope in hall drawer; mower is in garage; gardener does not need the key"
+    },
+    {
+      "paper": "week-jobs.csv",
+      "proofSpan": "2030-05-16,Thursday,16:00,Return borrowed ladder,Mill Road Tool Library membership card TL-0382; ladder is in garage by the door; open Thursdays 16:00 to 19:00; late fee 2 pounds a day"
+    },
+    {
+      "paper": "council-bins.txt",
+      "proofSpan": "Blue recycling bin: collected every Thursday, next 9 May and 16 May 2030."
+    },
+    {
+      "paper": "bills.csv",
+      "proofSpan": "Electricity,Lowmoor Power,Direct debit from current account,varies,taken 1st of each month,LP-44019"
+    }
+  ],
+  "notOwned": [
+    "caravan",
+    "wheelbarrow"
+  ]
+}
