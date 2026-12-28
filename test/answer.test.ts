@@ -1,0 +1,106 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { fileAnswer, papersFrom } from '../src/keeper/commands'
+import { night } from '../src/keeper/night'
+import { ownerServer } from '../src/keeper/owner'
+import { afresh, aHome, NOW, standin } from './a-home'
+import { closeAll, listen } from './fakes'
+
+beforeEach(afresh)
+afterEach(closeAll)
+
+describe("the owner's page", () => {
+  const KEY = 'a-long-secret'
+  async function open(over: Partial<Parameters<typeof ownerServer>[0]> = {}) {
+    const s = await aHome()
+    await night(s.options)
+    const url = await listen(ownerServer({
+      state: s.state, key: KEY, folders: {}, log: () => {}, mayRun: () => true, now: () => NOW,
+      file: (ask, said, how) => fileAnswer(s.box, { ask }, said, { now: NOW, how }), run: (say) => night({ ...s.options, say, again: true }),
+      listen: async () => ({ ok: true, text: 'Ines is on 555-0147.' }), ...over,
+    }))
+    const cookie = `blitzened_owner=${KEY}`
+    const page = async (path = '/') => { const r = await fetch(url + path, { headers: { cookie }, redirect: 'manual' }); return { status: r.status, text: (await r.text()).replace(/&#39;/g, "'") } }
+    const send = async (answer: string, path = '/answer', headers: Record<string, string> = {}, how = 'typed') => { const r = await fetch(url + path, { method: 'POST', redirect: 'manual', headers: { cookie, ...headers }, body: new URLSearchParams({ q: '0', run: s.state.nights()[0]!.runId, answer, how }) }); return { status: r.status, text: (await r.text()).replace(/&#39;/g, "'") } }
+    return { ...s, url, page, send }
+  }
+  it('opens only with the link, and takes the secret out of the address', async () => {
+    const { url } = await open()
+    expect((await fetch(url)).status).toBe(403)
+    expect((await fetch(`${url}/?key=wrong`)).status).toBe(403)
+    const r = await fetch(`${url}/?key=${KEY}`, { redirect: 'manual' })
+    expect(r.status).toBe(303)
+    expect(r.headers.get('location')).toBe('/')
+    expect(r.headers.get('set-cookie')).toMatch(/HttpOnly; Secure; SameSite=Strict/)
+    expect((await fetch(`${url}/answer`, { method: 'POST', body: 'answer=x' })).status).toBe(403)
+  })
+  it('asks the one question, files the answer beside the papers in Box, and lets go', async () => {
+    const { page, send, fake, box, state } = await open()
+    expect((await page()).text).toContain("<h1>What is Ines's phone number?</h1>")
+    expect((await send('Ines is on 555-0147. She works days.')).status).toBe(303)
+    const { text } = await page()
+    expect(text).toContain('The paper holds it now. You can let go.')
+    expect(text).toContain('7 of 12 days with this answer')
+    const name = 'answer-2026-12-29-ines-phone-number.md'
+    expect(state.answers()[0]).toMatchObject({ file: name, said: 'Ines is on 555-0147. She works days.' })
+    expect((await papersFrom(box)).papers.find((p) => p.name === name)!.text).toBe("Question: What is Ines's phone number?\nAnswered by the owner on 29 December 2026, typed.\n\nInes is on 555-0147. She works days.\n")
+    // Pressed twice, it is still filed once.
+    await send('Ines is on 555-0147. She works days.')
+    expect(fake.items.find((i) => i.name === name)!.versions).toHaveLength(1)
+  })
+  it('hands the next drill the answer', async () => {
+    const { send, state, options } = await open()
+    await send('Ines is on 555-0147.')
+    standin.asked = []
+    await night({ ...options, again: true, now: () => new Date('2026-12-30T02:14:00Z') })
+    expect(standin.asked[0]!.papers.some((p) => p.text.includes('555-0147'))).toBe(true)
+    expect(state.nights()).toHaveLength(2)
+  })
+  it('does not file words that hold no answer, and keeps what was typed', async () => {
+    const { send, fake } = await open()
+    const { status, text } = await send('I will look it up tomorrow')
+    expect(status).toBe(422)
+    expect(text).toContain("That doesn't give me a phone number for Ines.")
+    expect(text).toContain('I will look it up tomorrow')
+    expect(fake.items.some((i) => i.name.startsWith('answer-'))).toBe(false)
+  })
+  it('says so and keeps the words when Box fails', async () => {
+    const { send, state } = await open({ file: async () => { throw new Error('Box POST: 503') } })
+    const { status, text } = await send('Ines is on 555-0147.')
+    expect(status).toBe(422)
+    expect(text).toContain('not filed yet')
+    expect(text).toContain('555-0147')
+    expect(state.answers()).toEqual([])
+  })
+  it('runs the drill again when asked, and refuses a form from another site', async () => {
+    const { send, page, state } = await open()
+    expect((await send('x', '/again', { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+    expect((await send('', '/again')).status).toBe(303)
+    await expect.poll(async () => (await page()).text.includes('struck by a reindeer')).toBe(false)
+    expect(state.nights().length).toBeGreaterThanOrEqual(1)
+  })
+  const say = (url: string, bytes: number, type = 'audio/webm') => fetch(`${url}/api/voice`, { method: 'POST', headers: { cookie: `blitzened_owner=${KEY}`, 'content-type': type }, body: new Uint8Array(bytes) }).then((r) => r.json())
+  it('writes down what was said and files nothing until it is confirmed; what is filed is the words as corrected', async () => {
+    const { url, send, state, fake } = await open()
+    expect(await say(url, 5000)).toEqual({ ok: true, text: 'Ines is on 555-0147.' })
+    expect(state.answers()).toEqual([])
+    expect(fake.items.some((i) => i.name.startsWith('answer-'))).toBe(false)
+    await send('Ines is on 555-0148.', '/answer', {}, 'aloud')
+    const filed = fake.items.find((i) => i.name.startsWith('answer-'))!.versions[0]
+    expect(filed).toContain('said aloud and checked by them.\n\nInes is on 555-0148.')
+    expect(filed).not.toContain('0147')
+  })
+  it('refuses a recording that is too long or is no recording', async () => {
+    const heard: number[] = []
+    const { url } = await open({ listen: async (audio) => { heard.push(audio.length); return { ok: true, text: 'x' } } })
+    expect(await say(url, 2_000_001)).toEqual({ ok: false, why: 'failed' })
+    expect(await say(url, 5000, 'text/plain')).toEqual({ ok: false, why: 'failed' })
+    expect(await say(url, 10)).toEqual({ ok: false, why: 'failed' })
+    expect(heard).toEqual([])
+  })
+  it('still takes a typed answer when Deepgram is down', async () => {
+    const { url, send, state } = await open({ listen: async () => ({ ok: false, why: 'failed' }) })
+    expect(await say(url, 5000)).toEqual({ ok: false, why: 'failed' })
+    expect((await send('Ines is on 555-0147.')).status).toBe(303)
+    expect(state.answers()).toHaveLength(1)
+  })
+})

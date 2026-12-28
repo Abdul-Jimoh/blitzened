@@ -38,6 +38,13 @@ describe('the public data', () => {
 })
 
 describe('the page without a script', () => {
+  it('has none of the owner’s own routes', async () => {
+    for (const path of ['/answer', '/again']) {
+      expect((await get(path)).status, path).toBe(404)
+      expect((await fetch(base + path, { method: 'POST', body: 'answer=Ines is on 555-0147.' })).status, path).toBe(404)
+    }
+    expect((await fetch(`${base}/?key=anything`, { redirect: 'manual' })).headers.get('set-cookie')).toBeNull()
+  })
   it.each(['/', '/report', '/report/day-4', '/take-a-page-out', '/run-me-over', '/the-test-of-the-test', '/how-it-works', '/papers/start-here.md'])('%s is there, with one heading at the top', async (path) => {
     const { status, text, headers } = await get(path)
     expect(status).toBe(200)

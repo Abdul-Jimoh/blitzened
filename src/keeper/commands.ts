@@ -3,7 +3,7 @@ import type { DrillResult, Paper } from '../core/types'
 import type { House } from '../drill/problems'
 import type { Limits, Spent } from '../model/live'
 import type { Recording } from '../model/recorded'
-import { afterTrying, answerPaper, pretendAnswer, type Question, questions, type Tried } from '../story/question'
+import { afterTrying, answerPaper, type How, pretendAnswer, type Question, questions, type Tried } from '../story/question'
 import type { Box } from './box'
 import type { Call } from './calls'
 import { DrillFailed, drillOn, type StandinDoor, waitUntilHealthy } from './standin'
@@ -109,9 +109,9 @@ export async function drill(box: Box, standin: StandinDoor, say: (line: string) 
 const SMALL_WORDS = new Set('what is the are how can you say where who when does do somebody this a an of for to has have its it your without in on or and out run takes place'.split(' '))
 
 /** What the owner said becomes a paper of its own beside the others. Nothing they wrote is ever changed. */
-export async function fileAnswer(box: Box, question: Pick<Question, 'ask'>, said: string, { now = new Date(), root = ROOT }: { now?: Date; root?: string } = {}): Promise<string> {
+export async function fileAnswer(box: Box, question: Pick<Question, 'ask'>, said: string, { now = new Date(), root = ROOT, how }: { now?: Date; root?: string; how?: How } = {}): Promise<string> {
   const words = question.ask.toLowerCase().replace(/['’]s\b/g, '').split(/[^a-z0-9]+/).filter((w) => w && !SMALL_WORDS.has(w)).slice(0, 4)
   const name = `answer-${now.toISOString().slice(0, 10)}-${words.join('-') || 'note'}.md`
-  await box.upload(await box.folder(root, 'house'), name, answerPaper(question.ask, said, now))
+  await box.upload(await box.folder(root, 'house'), name, answerPaper(question.ask, said, now, how))
   return name
 }

@@ -107,7 +107,7 @@ if (command === 'seed') {
   ownerServer({
     state, key: secret('owner-key'), log: say,
     folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house') },
-    file: async (ask, said) => fileAnswer(await openBox(), { ask }, said, { root }),
+    file: async (ask, said, how) => fileAnswer(await openBox(), { ask }, said, { root, how }),
     run: (tell) => keepAwake(() => night({ ledger, box: openBox, standin: standinDoor(), state, root, say: tell, again: true })),
     mayRun: () => ledger.refusal('night', root) === null,
     listen: (audio, type) => paid(ledger, 'voice', `owner ${root}`, async () => writeDown(await serviceUrl('deepgram'), audio, type, calls))

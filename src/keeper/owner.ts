@@ -5,7 +5,7 @@ import { fileCaching, filesFrom, HEADERS, pack, sendJson } from '../page/files'
 import { layout } from '../page/layout'
 import { ownerPage, type OwnerView, questionAt } from '../page/owner-page'
 import { read } from '../page/server'
-import { answers } from '../story/question'
+import { answers, type How } from '../story/question'
 import type { Refusal } from './ledger'
 import type { NightEnd } from './night'
 import type { HomeState } from './state'
@@ -16,7 +16,7 @@ export interface OwnerDeps {
   key: string
   folders: Record<string, string>
   /** Files the answer in Box and gives the name it got. */
-  file: (ask: string, said: string) => Promise<string>
+  file: (ask: string, said: string, how: How) => Promise<string>
   run: (say: (line: string) => void) => Promise<NightEnd>
   mayRun: () => boolean
   listen: (audio: Buffer, type: string) => Promise<{ ok: true; text: string } | { ok: false; why: Refusal | 'failed' }>
@@ -52,15 +52,16 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const form = new URLSearchParams((await read(req, 10_000))?.toString('utf8') ?? '')
     const said = (form.get('answer') ?? '').trim().slice(0, 600)
+    const how: How = form.get('how') === 'aloud' ? 'aloud' : 'typed'
     const nights = state.nights()
     const { question, at, answered } = questionAt({ nights, answers: state.answers(), at: Number(form.get('q')) || 0 })
     // Pressed twice, or a page left open since before the last drill: the page as it is now says what happened.
     if (!question || answered || nights[0]!.runId !== form.get('run')) return back(res)
-    const retry = (wrong: string) => show(req, res, { at, given: said, wrong }, 422)
+    const retry = (wrong: string) => show(req, res, { at, given: said, how, wrong }, 422)
     if (!answers(question, said)) return retry(`That doesn't give me ${question.what}.`)
     try {
-      const name = await file(question.ask, said)
-      state.addAnswer({ ask: question.ask, said, file: name, at: now().toISOString(), runId: nights[0]!.runId })
+      const name = await file(question.ask, said, how)
+      state.addAnswer({ ask: question.ask, said, how, file: name, at: now().toISOString(), runId: nights[0]!.runId })
     } catch (e) {
       log(`an answer could not be filed: ${(e as Error).message.slice(0, 120)}`)
       return retry('Box did not take it, so it is not filed yet. Your words are still here: try again in a minute.')

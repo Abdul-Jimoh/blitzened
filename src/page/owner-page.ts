@@ -1,5 +1,5 @@
 import type { FiledAnswer } from '../keeper/state'
-import type { Question } from '../story/question'
+import type { How, Question } from '../story/question'
 import { inWords, stepsOf } from '../story/scene'
 import { dateLine, type SavedDrill, storyOf } from '../story/story'
 import { type Html, html, jsonScript } from './html'
@@ -12,6 +12,7 @@ export interface OwnerView {
   at?: number
   /** What was typed, when it could not be filed, and why not. */
   given?: string
+  how?: How
   wrong?: string
   /** What a drill that is under way has said so far. */
   running?: string[]
@@ -43,7 +44,7 @@ export function questionAt({ nights, answers, at = 0 }: Pick<OwnerView, 'nights'
 }
 
 export function ownerPage(view: OwnerView): { title: string; body: Html; head?: Html } {
-  const { nights, answers, given = '', wrong, running, notRun, canRun } = view
+  const { nights, answers, given = '', how = 'typed', wrong, running, notRun, canRun } = view
   const last = nights[0]
   const { question, of, at, answered } = questionAt(view)
   const story = last && storyOf(last, last.papers ?? [])
@@ -63,7 +64,7 @@ export function ownerPage(view: OwnerView): { title: string; body: Html; head?: 
     return { title: question.ask, body: html`<h1>${question.ask}</h1><div class="result">${score}
 <p class="says">${question.copes > story.daysCoped ? `Simulated: this answer takes your home from ${story.daysCoped} days to ${question.copes}.` : 'More than one thing stops your home that day, so no single answer buys a day yet. This is the first of them.'}</p>
 <form action="/answer" method="post" data-owner="${question.what}" data-kind="${question.kind}">
-<input type="hidden" name="q" value="${at}"><input type="hidden" name="run" value="${last.runId}">
+<input type="hidden" name="q" value="${at}"><input type="hidden" name="run" value="${last.runId}"><input type="hidden" name="how" value="${how}">
 <label for="answer">Your answer</label>
 <textarea id="answer" name="answer" rows="3" maxlength="600" autocomplete="off" required>${given}</textarea>
 <p class="wrong" role="alert"${!wrong && html` hidden`}>${wrong}</p>

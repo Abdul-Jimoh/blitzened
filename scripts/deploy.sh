@@ -6,6 +6,8 @@ set -euo pipefail
 KEEPER=${KEEPER:-blitzened-keeper}
 STANDIN=${STANDIN:-blitzened-standin}
 APP=/home/sprite/blitzened
+# The folder in Box whose owner is asked. The public sample house has another, so that its question stays open.
+OWNER_HOME=${OWNER_HOME:-Blitzened owner}
 # Uploads arrive owned by root, so they are copied out of a new folder each time, not moved.
 UP=/tmp/blitzened-$(date +%s)
 cd "$(dirname "$0")/.."
@@ -40,8 +42,12 @@ put_keeper() {
     rm -rf site.new && mkdir site.new && tar -xzf page.tgz -C site.new && rm -rf public && mv site.new/public public && rm -rf site && mv site.new site && rm page.tgz
     sprite-env services delete page >/dev/null 2>&1 || true
     sprite-env services create page --cmd \$(command -v node) --args $APP/keeper.mjs,serve --http-port 8080 >/dev/null
-    for _ in \$(seq 40); do curl -sf -m 2 http://127.0.0.1:8080/health && exit 0; sleep 0.5; done
-    echo 'the page did not start' >&2; sprite-env services logs page --lines 20 >&2; exit 1"
+    # The owner's page is a service of its own, so it has its own address. That address stays private: only the page is ever made public.
+    sprite-env services delete owner >/dev/null 2>&1 || true
+    sprite-env services create owner --cmd \$(command -v node) --args \"$APP/keeper.mjs,owner,--home,$OWNER_HOME\" --http-port 8081 >/dev/null
+    for port in 8080 8081; do
+      for i in \$(seq 40); do curl -sf -m 2 http://127.0.0.1:\$port/health && break; [ \$i = 40 ] && { echo \"nothing answers on \$port\" >&2; sprite-env services logs page --lines 20 >&2; sprite-env services logs owner --lines 20 >&2; exit 1; }; sleep 0.5; done
+    done"
 }
 
 put_keeper & keeper=$!

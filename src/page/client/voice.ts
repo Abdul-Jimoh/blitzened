@@ -73,6 +73,8 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
       const answer = await res.json() as { ok: boolean; text?: string; why?: string }
       if (answer.ok && answer.text) {
         field.value = answer.text
+        const how = form.querySelector<HTMLInputElement>('input[name=how]')
+        if (how) how.value = 'aloud'
         field.focus()
       } else say(answer.why === 'day' || answer.why === 'tries' ? "Today's listening is used up. Type it, or use the owner's answer." : "I couldn't make that out. Say it again, or type it.")
     } catch {

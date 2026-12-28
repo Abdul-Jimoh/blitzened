@@ -80,9 +80,12 @@ export function afterTrying(found: Question[], tried: Tried[], { verdicts, days 
   }).sort(best)
 }
 
-export function answerPaper(ask: string, said: string, now: Date): string {
+/** Said aloud and written down by Deepgram, or typed. It is in the paper because a misheard digit looks like any other. */
+export type How = 'aloud' | 'typed'
+
+export function answerPaper(ask: string, said: string, now: Date, how: How = 'typed'): string {
   const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(now)
-  return `Question: ${ask}\nAnswered by the owner on ${day}.\n\n${said.trim()}\n`
+  return `Question: ${ask}\nAnswered by the owner on ${day}, ${how === 'aloud' ? 'said aloud and checked by them' : 'typed'}.\n\n${said.trim()}\n`
 }
 
 export const PRETEND_PAPER = 'answer-pretend.md'

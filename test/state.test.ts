@@ -17,7 +17,7 @@ it('gives the nights newest first', () => {
 it('still has the state from before when a write is cut off halfway', () => {
   const at = folder()
   const state = new HomeState(at)
-  state.addAnswer({ ask: 'Who?', said: 'Ines', file: 'a.md', at: '', runId: '1' })
+  state.addAnswer({ ask: 'Who?', said: 'Ines', how: 'typed', file: 'a.md', at: '', runId: '1' })
   state.addNight(nightOf('2026-12-28-021400000'))
   // What a crash leaves behind: part of a new file, beside the whole old one.
   writeFileSync(join(at, 'answers.json.part'), '[{"ask":"Wh')

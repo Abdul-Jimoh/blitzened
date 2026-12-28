@@ -1,9 +1,10 @@
 /** What the keeper remembers besides money: every night, and every answer. Plain files that a person can open. */
 import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import type { How } from '../story/question'
 import type { SavedDrill } from '../story/story'
 
-export interface FiledAnswer { ask: string; said: string; file: string; at: string; /** The night that asked. */ runId: string }
+export interface FiledAnswer { ask: string; said: string; how: How; file: string; at: string; /** The night that asked. */ runId: string }
 
 /** Written whole and then given its name, so a crash can't leave half a file and nobody ever reads one. */
 export function writeWhole(file: string, value: unknown): void {

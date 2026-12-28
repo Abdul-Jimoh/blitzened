@@ -48,7 +48,7 @@ describe('the one question', () => {
   })
   it('is not asked again after it was answered, as long as something else is left', () => {
     const last = nights[0]!
-    const answers = [{ ask: questions(last.result)[0]!.ask, said: 'x', file: 'a.md', at: '', runId: 'earlier' }]
+    const answers = [{ ask: questions(last.result)[0]!.ask, said: 'x', how: 'typed' as const, file: 'a.md', at: '', runId: 'earlier' }]
     expect(questionAt({ nights: [last], answers }).question!.ask).not.toBe(answers[0]!.ask)
     expect(questionAt({ nights: [last], answers: [] }).question!.ask).toBe(answers[0]!.ask)
   })
@@ -76,6 +76,6 @@ describe('what the page says about the question', () => {
     expect(sampleAnswer({ what: 'a phone number for Ruth', kind: 'missing' })).toBeUndefined()
   })
   it('files the answer in the owner’s own words, under the question', () => {
-    expect(answerPaper('Who?', ' Ines. ', new Date('2026-12-28T00:00:00Z'))).toBe('Question: Who?\nAnswered by the owner on 28 December 2026.\n\nInes.\n')
+    expect(answerPaper('Who?', ' Ines. ', new Date('2026-12-28T00:00:00Z'))).toBe('Question: Who?\nAnswered by the owner on 28 December 2026, typed.\n\nInes.\n')
   })
 })
