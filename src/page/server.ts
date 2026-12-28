@@ -34,7 +34,7 @@ const MOST_JSON = 60_000
 const MOST_AUDIO = 2_000_000
 const HEARTBEAT_MS = 10_000
 
-/** A visitor for the day's count: their address, hashed. A whole IPv6 network counts as one, because one person can have all of it. */
+/** A visitor for the day's count: their address, hashed. Fly's proxy sets fly-client-ip itself, over anything a visitor sends (checked on the live address, 28 December). A whole IPv6 network counts as one, because one person can have all of it. */
 export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: string): string {
   const given = req.headers['fly-client-ip'] ?? req.headers['x-forwarded-for']
   const address = (Array.isArray(given) ? given[0] : given)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown'
@@ -160,7 +160,8 @@ export function pageServer(deps: PageDeps): Server {
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://here')
-      const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? 'localhost')
+      // Fly's proxy sets Host. It hands on x-forwarded-host as the visitor sent it, so that one is not believed.
+      const host = req.headers.host ?? 'localhost'
       const origin = `${/^(?:localhost|127\.)/.test(host) ? 'http' : 'https'}://${/^[\w.:-]+$/.test(host) ? host : 'localhost'}`
       if (req.method === 'POST') {
         // Only this site's own pages may start paid work.

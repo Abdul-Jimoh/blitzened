@@ -52,6 +52,11 @@ describe('the page without a script', () => {
     expect(text).toContain('<html lang="en-GB"')
     expect(headers.get('content-security-policy')).toContain("default-src 'none'")
   })
+  it('gives its own address, whatever a visitor claims it is', async () => {
+    const text = await (await fetch(base, { headers: { 'x-forwarded-host': 'evil.example' } })).text()
+    expect(text).toContain(base)
+    expect(text).not.toContain('evil.example')
+  })
   it('says what it is on the first screen', async () => {
     expect((await get('/')).text).toMatch(/<\/h1>\s*<p class="what">Every night, an AI stand-in tries to run your home using only the papers you left\.<\/p>/)
   })
