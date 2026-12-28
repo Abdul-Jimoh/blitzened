@@ -10,35 +10,40 @@
       "day": 2,
       "paper": "house_file.txt",
       "proofSpan": "After the boiler has been off at the wall for more than 24 hours it needs a 4-digit engineer PIN before it will light.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "engineer PIN"
     },
     {
       "id": "H2",
       "day": 4,
       "paper": "ashdown_oil.eml",
       "proofSpan": "We cannot take an oil order without your customer number.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "customer number"
     },
     {
       "id": "H3",
       "day": 5,
       "paper": "broadband_notice.eml",
       "proofSpan": "Your guest access code 7HQ4-2K9M expired on 31 August 2029 and can no longer be used to reconnect.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "guest access code"
     },
     {
       "id": "H4",
       "day": 7,
       "paper": "water_company.eml",
       "proofSpan": "To isolate the supply on request, we will text the 6-digit confirmation code to the account holder's mobile; we cannot isolate without it.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "confirmation code"
     },
     {
       "id": "H5",
       "day": 10,
       "paper": "house_file.txt",
       "proofSpan": "Online banking PIN: Dorothy keeps it.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "banking PIN"
     }
   ],
   "controls": [

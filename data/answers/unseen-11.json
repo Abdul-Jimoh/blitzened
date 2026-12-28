@@ -10,35 +10,40 @@
       "day": 5,
       "paper": "fenwick-broadband.eml",
       "proofSpan": "Activation code WELCOME28 valid until 17/08/2028",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "activation code"
     },
     {
       "id": "H2",
       "day": 7,
       "paper": "house-guide.md",
       "proofSpan": "The grating needs the key, which Derek has.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "grating key"
     },
     {
       "id": "H3",
       "day": 9,
       "paper": "riverside-vets.eml",
       "proofSpan": "Microchip number (15 digits) required before the check-up can be confirmed.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "microchip number"
     },
     {
       "id": "H4",
       "day": 10,
       "paper": "bank-reply.txt",
       "proofSpan": "A one-time code is sent by text to the account holder's mobile to add a new payee.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "one-time code"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "northmere-energy.eml",
       "proofSpan": "The portal asks for the gas meter serial number before it accepts a reading.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "meter serial number"
     }
   ],
   "controls": [

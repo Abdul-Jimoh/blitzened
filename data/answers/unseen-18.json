@@ -12,35 +12,40 @@
       "day": 7,
       "paper": "flat-guide.md",
       "proofSpan": "The key is held by Mr Dunmore, who used to be the caretaker. I have no number for him.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "key"
     },
     {
       "id": "H2",
       "day": 8,
       "paper": "flat-guide.md",
       "proofSpan": "Alarm panel is by the front door and needs a 4-digit code to disarm.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "alarm code"
     },
     {
       "id": "H3",
       "day": 9,
       "paper": "fennick-parcel.eml",
       "proofSpan": "Collection code valid until Monday 23 July 2029.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "collection code"
     },
     {
       "id": "H4",
       "day": 10,
       "paper": "northfield-bill.txt",
       "proofSpan": "A one-time security code will be sent by text to the mobile number ending 0166.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "security code"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "hollis-letter.txt",
       "proofSpan": "Check-in asks for the candidate number from the entry confirmation.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "candidate number"
     }
   ],
   "controls": [

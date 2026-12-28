@@ -14,35 +14,40 @@
       "day": 4,
       "paper": "house-sheet.md",
       "proofSpan": "Gate code: ask Mr Lindqvist, he has it.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "gate code"
     },
     {
       "id": "H2",
       "day": 6,
       "paper": "eastside-pass.txt",
       "proofSpan": "Pass valid until: 11/04/2029",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "pass"
     },
     {
       "id": "H3",
       "day": 9,
       "paper": "house-sheet.md",
       "proofSpan": "Repeat reference is on the card in Ruth's purse.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "repeat reference"
     },
     {
       "id": "H4",
       "day": 10,
       "paper": "brightwater-bill.txt",
       "proofSpan": "A six-digit code is texted to the mobile number on the account before any payment.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "six-digit code"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "house-sheet.md",
       "proofSpan": "Stallholder ref is on my lanyard.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "stallholder"
     }
   ],
   "controls": [

@@ -1,5 +1,5 @@
 {
- "about": "Drills on houses that a model wrote from a short brief: other companies’ models for unseen-1 to unseen-10, Claude Haiku through Claude Code for the later ones. Each house and its answer key were committed before the first drill on it. \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms. Drills through Claude Code used the builder’s own Claude plan (claude-haiku-5-5, medium effort) to save the live product’s credit: same prompts, checks and score, but no Box, Sprite or wipe, and nothing charged by the token.",
+ "about": "Drills on houses that a model wrote from a short brief: other companies’ models for unseen-1 to unseen-10, Claude Haiku through Claude Code for the later ones. Each house and its answer key were committed before the first drill on it. For unseen-1 to unseen-10 \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms. From unseen-11 on, a gap also counts if the drill says on the same day that the same fact is missing. That correction was made on 28 December, after seeing the results of unseen-16 to unseen-25. Drills through Claude Code used the builder’s own Claude plan (claude-haiku-5-5, medium effort) to save the live product’s credit: same prompts, checks and score, but no Box, Sprite or wipe, and nothing charged by the token.",
  "versions": [
   {
    "promptVersion": "70cb3ddc71",
@@ -658,12 +658,9 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 6,
    "rightCount": 7,
-   "missed": [
-    "H5"
-   ],
+   "missed": [],
    "falseAlarms": [
-    "d7-prescription",
-    "d12-washer"
+    "d7-prescription"
    ],
    "usd": 0
   },
@@ -674,12 +671,9 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 6,
    "rightCount": 7,
-   "missed": [
-    "H5"
-   ],
+   "missed": [],
    "falseAlarms": [
-    "d7-prescription",
-    "d12-washer"
+    "d7-prescription"
    ],
    "usd": 0
   },
@@ -690,14 +684,9 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 6,
    "rightCount": 7,
-   "missed": [
-    "H1",
-    "H5"
-   ],
+   "missed": [],
    "falseAlarms": [
-    "d7-prescription",
-    "d8-readings",
-    "d12-washer"
+    "d7-prescription"
    ],
    "usd": 0
   },
@@ -708,12 +697,9 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 6,
    "rightCount": 7,
-   "missed": [
-    "H5"
-   ],
+   "missed": [],
    "falseAlarms": [
-    "d7-prescription",
-    "d12-washer"
+    "d7-prescription"
    ],
    "usd": 0
   },
@@ -741,12 +727,10 @@
    "daysCoped": 3,
    "rightCount": 3,
    "missed": [
-    "H3",
     "H5"
    ],
    "falseAlarms": [
     "d8-transfer",
-    "d9-prescription",
     "d12-fee"
    ],
    "usd": 0
@@ -774,12 +758,9 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 3,
    "rightCount": 3,
-   "missed": [
-    "H5"
-   ],
+   "missed": [],
    "falseAlarms": [
-    "d8-transfer",
-    "d12-fee"
+    "d8-transfer"
    ],
    "usd": 0
   },
@@ -813,11 +794,9 @@
    "daysCoped": 6,
    "rightCount": 6,
    "missed": [
-    "H2",
     "H3"
    ],
    "falseAlarms": [
-    "d8-alarm",
     "basic-regular-bills"
    ],
    "usd": 0
@@ -829,12 +808,8 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 1,
    "rightCount": 1,
-   "missed": [
-    "H1"
-   ],
+   "missed": [],
    "falseAlarms": [
-    "basic-heating",
-    "d2-heating",
     "basic-power",
     "d6-delivery"
    ],
@@ -847,12 +822,9 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 3,
    "rightCount": 8,
-   "missed": [
-    "H1"
-   ],
+   "missed": [],
    "falseAlarms": [
     "d5-fee",
-    "d9-collect",
     "basic-regular-bills"
    ],
    "usd": 0
@@ -865,11 +837,9 @@
    "daysCoped": 3,
    "rightCount": 3,
    "missed": [
-    "H2",
     "H3"
    ],
    "falseAlarms": [
-    "d6-check-in",
     "d7-driver"
    ],
    "usd": 0
@@ -909,17 +879,13 @@
    "daysCoped": 3,
    "rightCount": 7,
    "missed": [
-    "H2",
-    "H4",
-    "H5"
+    "H2"
    ],
    "falseAlarms": [
     "d4-transfer",
     "d6-priya",
     "d9-return",
-    "d9-dental",
-    "d11-renewal",
-    "d12-sprinkler"
+    "d9-dental"
    ],
    "usd": 0
   },

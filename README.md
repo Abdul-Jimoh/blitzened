@@ -48,11 +48,13 @@ Partly, and the site says how far. We hid gaps in ten made-up homes that the dri
 | | Result |
 |---|---|
 | Homes where it stopped on the right day | 6 of 10. We had asked for 9 |
-| Hidden gaps it found | 33 of 45 |
-| False alarms | 14 |
+| Hidden gaps it found | 39 of 45 |
+| False alarms | 15 |
 | Wrong drills that stopped too early | 4 of 4 |
 
-Every wrong drill stopped too early, never too late. It also walked past 12 gaps without noticing, so a good score is not a promise. The gaps and false alarms are counted with today's rules, some of which were put right after this check.
+Every wrong drill stopped too early, never too late. It also walked past 6 gaps without noticing, so a good score is not a promise. These are the results from when the drills ran, before any rule was put right.
+
+We corrected the marking after seeing these results. At first a gap counted only if the drill quoted the same line as our answer, which gave 33 of 45. Now it also counts if the drill says that the same fact is missing.
 
 In the sample house it found 20 of 20 hidden facts over four drills, with no false alarms. That proves less, because the drill was built on that house.
 

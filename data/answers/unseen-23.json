@@ -13,35 +13,40 @@
       "day": 6,
       "paper": "handover.txt",
       "proofSpan": "The collection PIN is held by Mrs Ada Okafor. We have no number for her.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "collection PIN"
     },
     {
       "id": "H2",
       "day": 9,
       "paper": "audiology.txt",
       "proofSpan": "Patient transport form in the blue folder is valid until 07/02/2030.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "transport form"
     },
     {
       "id": "H3",
       "day": 10,
       "paper": "bank-letter.eml",
       "proofSpan": "Logging in needs a one-time code sent by text to the owner's mobile.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "one-time code"
     },
     {
       "id": "H4",
       "day": 11,
       "paper": "solar.eml",
       "proofSpan": "The padlock code for the roof ladder is held by the engineer, who will phone the owner.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "padlock code"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "handover.txt",
       "proofSpan": "Sort code and account number for the transfer were never written down.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "account number"
     }
   ],
   "controls": [

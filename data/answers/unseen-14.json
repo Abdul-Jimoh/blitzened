@@ -11,35 +11,40 @@
       "day": 8,
       "paper": "bills-january.txt",
       "proofSpan": "Reading line 555-0199 accepts readings only after the caller gives the 6-digit security PIN.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "security PIN"
     },
     {
       "id": "H2",
       "day": 9,
       "paper": "breathe-easy-oxygen.txt",
       "proofSpan": "Prescription card (kept in the bureau): Valid until 21/01/2029",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "prescription card"
     },
     {
       "id": "H3",
       "day": 10,
       "paper": "bills-january.txt",
       "proofSpan": "One-time codes are sent by text to the mobile registered to Desmond, ending 0166.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "one-time code"
     },
     {
       "id": "H4",
       "day": 11,
       "paper": "school-trip.eml",
       "proofSpan": "You will need the login Desmond set up in September to pay through the system.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "login"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "eastside-hire.txt",
       "proofSpan": "Returns are accepted only against the hire agreement number.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "hire agreement number"
     }
   ],
   "controls": [

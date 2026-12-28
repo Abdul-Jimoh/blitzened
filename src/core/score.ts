@@ -1,4 +1,4 @@
-import { normalise } from './text'
+import { hasWord, normalise } from './text'
 import type { DrillResult, StuckKind, Verdict } from './types'
 
 export function score(verdicts: Verdict[], days: number): number {
@@ -7,7 +7,15 @@ export function score(verdicts: Verdict[], days: number): number {
 }
 
 export interface AnswerKey {
-  hidden: { id: string; day: number; paper: string; proofSpan: string; kind: StuckKind }[]
+  hidden: {
+    id: string
+    day: number
+    paper: string
+    proofSpan: string
+    kind: StuckKind
+    /** What is missing, in the fewest words: "alarm code". Added to unseen-11 to unseen-25 after their drills; later homes had it before. */
+    fact?: string
+  }[]
   controls: { paper: string; proofSpan: string }[]
   notOwned: string[]
   /** Papers whose file name changed after some runs were saved: old name to new. */
@@ -31,15 +39,31 @@ function overlaps(a: string, b: string): boolean {
   return x.includes(y) || y.includes(x)
 }
 
+const RAN_OUT = /\b(?:expire[sd]?|expiry|r[ua]n out|valid (?:only )?(?:until|to|till)|out of date|no longer valid)\b/i
+
+/** What the drill says is missing. If it lacks somebody's number, that includes what it wanted to ask them for. The line it quotes doesn't count. */
+function namedBy({ stuck, steps }: Verdict): string {
+  const what = stuck?.what ?? ''
+  const asked = /\bphone number\b/i.test(what) ? steps.flatMap((s) => s.needs).filter((n) => !n.value && n.askedFrom && hasWord(what, n.askedFrom)).map((n) => n.what) : []
+  return [what, ...asked].join('\n')
+}
+
+/** The drill may show a gap by another line than the key does. It is the same gap if, on the same day, it names the same missing fact. */
+function namesTheSame(v: Verdict, gap: AnswerKey['hidden'][number]): boolean {
+  if (!gap.fact || v.day !== gap.day) return false
+  const named = namedBy(v)
+  return gap.fact.split(' ').every((w) => hasWord(named, w)) && (gap.kind !== 'expired' || RAN_OUT.test(named))
+}
+
 /** Marks a drill against the planted facts. Only tests and measuring scripts may call this: a drill never sees the answers. */
-export function grade(result: Pick<DrillResult, 'problems' | 'verdicts'>, key: AnswerKey): Grade {
+export function grade(result: Pick<DrillResult, 'problems' | 'verdicts'>, key: AnswerKey, { sameLineOnly = false } = {}): Grade {
   const found = new Set<string>()
   const wrongDay = new Set<string>()
   const falseAlarms: string[] = []
   for (const v of result.verdicts) {
     if (!v.stuck) continue
     const { paper, evidence } = v.stuck
-    const hits = key.hidden.filter((h) => h.paper === paper && evidence.some((e) => overlaps(e, h.proofSpan)))
+    const hits = key.hidden.filter((h) => (h.paper === paper && evidence.some((e) => overlaps(e, h.proofSpan))) || (!sameLineOnly && namesTheSame(v, h)))
     if (hits.length === 0) falseAlarms.push(v.problemId)
     for (const h of hits) {
       found.add(h.id)

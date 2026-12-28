@@ -12,35 +12,40 @@
       "day": 6,
       "paper": "allotment-letter.txt",
       "proofSpan": "The padlock on the site gate was changed in October; the new 4-digit combination is held by Ruth Pemberton (site secretary).",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "combination"
     },
     {
       "id": "H2",
       "day": 8,
       "paper": "lift-easy-booking.eml",
       "proofSpan": "Cover on the contract ends 7 November 2028.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "cover"
     },
     {
       "id": "H3",
       "day": 9,
       "paper": "orchid-greenhouse.md",
       "proofSpan": "The dial has no numbers, and the winter setting was never written down.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "winter setting"
     },
     {
       "id": "H4",
       "day": 11,
       "paper": "bank-transfer-rules.eml",
       "proofSpan": "The bank sends a confirmation code to Hannah's mobile phone for any transfer over £500.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "confirmation code"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "bins-council.txt",
       "proofSpan": "The crew only take it if you give them the booking reference, which is in the council confirmation email in Hannah's inbox.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "booking reference"
     }
   ],
   "controls": [

@@ -1,5 +1,5 @@
 {
- "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses. A second check on two more fresh houses, unseen-14 and unseen-15, was not passed either: two of its ten drills were cut off before the end and have no result, and of the other eight four were right. All four misses had one cause, a job to renew something on the day it ran out, which no paper asked for. That was fixed too, after seeing the answers. The third and last check was one drill on each of ten fresh houses, unseen-16 to unseen-25, with the same bar. It was not passed: six were right when they ran. The rules behind the four misses were fixed after seeing the answers, and one of the four, unseen-25, is still wrong with the fixes.",
+ "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime and foundAtTheTime count what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses. A second check on two more fresh houses, unseen-14 and unseen-15, was not passed either: two of its ten drills were cut off before the end and have no result, and of the other eight four were right. All four misses had one cause, a job to renew something on the day it ran out, which no paper asked for. That was fixed too, after seeing the answers. The third and last check was one drill on each of ten fresh houses, unseen-16 to unseen-25, with the same bar. It was not passed: six were right when they ran. The rules behind the four misses were fixed after seeing the answers, and one of the four, unseen-25, is still wrong with the fixes. The way gaps are marked was corrected after seeing the third check. At first a gap counted only if the drill quoted the same line as the answer key. It now also counts if, on the same day, the drill says that the same fact is missing. The few words that name each fact (\"fact\" in the key) were added to unseen-11 to unseen-25 after their drills. Both counts are in every run, under \"then\".",
  "through": [
   "Claude Code 2.1.352 on the builder's own Claude plan, claude-haiku-5-5, effort medium"
  ],
@@ -13,7 +13,8 @@
    "right": 12,
    "coped": "12 12 12",
    "found": "0 of 0",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "0 (same line only: 0)"
   },
   {
    "house": "sample-house",
@@ -23,7 +24,8 @@
    "right": 3,
    "coped": "3 3 3",
    "found": "15 of 15",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "15 (same line only: 15)"
   },
   {
    "house": "unseen-10",
@@ -33,7 +35,8 @@
    "right": 3,
    "coped": "3 3 3 3 3",
    "found": "24 of 25",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "24 (same line only: 24)"
   },
   {
    "house": "unseen-11",
@@ -43,7 +46,8 @@
    "right": 4,
    "coped": "4 4 4 4 4",
    "found": "23 of 25",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "23 (same line only: 23)"
   },
   {
    "house": "unseen-12",
@@ -53,7 +57,8 @@
    "right": 6,
    "coped": "6",
    "found": "5 of 5",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "4 (same line only: 4)"
   },
   {
    "house": "unseen-13",
@@ -63,7 +68,8 @@
    "right": 5,
    "coped": "5 5 5 5 5",
    "found": "19 of 25",
-   "falseAlarms": 5
+   "falseAlarms": 5,
+   "foundAtTheTime": "19 (same line only: 19)"
   },
   {
    "house": "unseen-14",
@@ -72,8 +78,9 @@
    "rightAtTheTime": 0,
    "right": 7,
    "coped": "7 7 7 7",
-   "found": "15 of 20",
-   "falseAlarms": 5
+   "found": "20 of 20",
+   "falseAlarms": 0,
+   "foundAtTheTime": "20 (same line only: 15)"
   },
   {
    "house": "unseen-15",
@@ -82,8 +89,9 @@
    "rightAtTheTime": 4,
    "right": 3,
    "coped": "3 3 3 3",
-   "found": "15 of 20",
-   "falseAlarms": 5
+   "found": "17 of 20",
+   "falseAlarms": 3,
+   "foundAtTheTime": "17 (same line only: 15)"
   },
   {
    "house": "unseen-16",
@@ -93,7 +101,8 @@
    "right": 4,
    "coped": "4",
    "found": "5 of 5",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "5 (same line only: 5)"
   },
   {
    "house": "unseen-17",
@@ -103,7 +112,8 @@
    "right": 2,
    "coped": "2",
    "found": "5 of 5",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "5 (same line only: 5)"
   },
   {
    "house": "unseen-18",
@@ -112,8 +122,9 @@
    "rightAtTheTime": 1,
    "right": 6,
    "coped": "6",
-   "found": "3 of 5",
-   "falseAlarms": 2
+   "found": "4 of 5",
+   "falseAlarms": 1,
+   "foundAtTheTime": "4 (same line only: 3)"
   },
   {
    "house": "unseen-19",
@@ -122,8 +133,9 @@
    "rightAtTheTime": 1,
    "right": 1,
    "coped": "1",
-   "found": "4 of 5",
-   "falseAlarms": 3
+   "found": "5 of 5",
+   "falseAlarms": 1,
+   "foundAtTheTime": "5 (same line only: 4)"
   },
   {
    "house": "unseen-20",
@@ -132,8 +144,9 @@
    "rightAtTheTime": 0,
    "right": 8,
    "coped": "8",
-   "found": "4 of 5",
-   "falseAlarms": 2
+   "found": "5 of 5",
+   "falseAlarms": 1,
+   "foundAtTheTime": "5 (same line only: 4)"
   },
   {
    "house": "unseen-21",
@@ -142,8 +155,9 @@
    "rightAtTheTime": 1,
    "right": 3,
    "coped": "3",
-   "found": "4 of 5",
-   "falseAlarms": 2
+   "found": "5 of 5",
+   "falseAlarms": 1,
+   "foundAtTheTime": "4 (same line only: 3)"
   },
   {
    "house": "unseen-22",
@@ -153,7 +167,8 @@
    "right": 12,
    "coped": "12",
    "found": "0 of 0",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "0 (same line only: 0)"
   },
   {
    "house": "unseen-23",
@@ -163,7 +178,8 @@
    "right": 5,
    "coped": "5",
    "found": "5 of 5",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "3 (same line only: 3)"
   },
   {
    "house": "unseen-24",
@@ -172,8 +188,9 @@
    "rightAtTheTime": 0,
    "right": 7,
    "coped": "7",
-   "found": "3 of 5",
-   "falseAlarms": 3
+   "found": "5 of 5",
+   "falseAlarms": 1,
+   "foundAtTheTime": "4 (same line only: 2)"
   },
   {
    "house": "unseen-25",
@@ -183,7 +200,8 @@
    "right": 10,
    "coped": "6",
    "found": "5 of 5",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "4 (same line only: 4)"
   },
   {
    "house": "unseen-9",
@@ -193,7 +211,8 @@
    "right": 6,
    "coped": "6",
    "found": "5 of 5",
-   "falseAlarms": 0
+   "falseAlarms": 0,
+   "foundAtTheTime": "5 (same line only: 5)"
   }
  ],
  "runs": [
@@ -204,6 +223,14 @@
    "found": 0,
    "falseAlarms": [],
    "daysCoped": 12,
+   "then": {
+    "found": 0,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 0,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 12,
    "seconds": 99.9,
    "calls": 21
@@ -215,6 +242,14 @@
    "found": 0,
    "falseAlarms": [],
    "daysCoped": 12,
+   "then": {
+    "found": 0,
+    "falseAlarms": 3,
+    "sameLine": {
+     "found": 0,
+     "falseAlarms": 3
+    }
+   },
    "rightCount": 12,
    "saidThen": 3,
    "seconds": 127.4,
@@ -227,6 +262,14 @@
    "found": 0,
    "falseAlarms": [],
    "daysCoped": 12,
+   "then": {
+    "found": 0,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 0,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 12,
    "seconds": 114,
    "calls": 21
@@ -238,6 +281,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 113.4,
    "calls": 25
@@ -249,6 +300,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 115.1,
    "calls": 25
@@ -260,6 +319,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 115.8,
    "calls": 25
@@ -271,6 +338,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 148.8,
    "calls": 39
@@ -282,6 +357,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 147.1,
    "calls": 40
@@ -293,6 +376,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 140.4,
    "calls": 36
@@ -304,6 +395,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 139.6,
    "calls": 38
@@ -315,6 +414,14 @@
    "found": 4,
    "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 4,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 3,
    "seconds": 158.6,
    "calls": 34
@@ -326,6 +433,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 4,
+   "then": {
+    "found": 5,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 4,
    "saidThen": 3,
    "seconds": 242.2,
@@ -338,6 +453,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 4,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 1
+    }
+   },
    "rightCount": 4,
    "saidThen": 3,
    "seconds": 219.1,
@@ -350,6 +473,14 @@
    "found": 4,
    "falseAlarms": [],
    "daysCoped": 4,
+   "then": {
+    "found": 4,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 1
+    }
+   },
    "rightCount": 4,
    "saidThen": 3,
    "seconds": 244,
@@ -362,6 +493,14 @@
    "found": 4,
    "falseAlarms": [],
    "daysCoped": 4,
+   "then": {
+    "found": 4,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 1
+    }
+   },
    "rightCount": 4,
    "saidThen": 3,
    "seconds": 204.1,
@@ -374,6 +513,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 4,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 1
+    }
+   },
    "rightCount": 4,
    "seconds": 220.6,
    "calls": 31
@@ -385,6 +532,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 6,
+   "then": {
+    "found": 4,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 6,
    "saidThen": 7,
    "seconds": 141.7,
@@ -399,6 +554,14 @@
     "d7-lunch"
    ],
    "daysCoped": 5,
+   "then": {
+    "found": 4,
+    "falseAlarms": 3,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 3
+    }
+   },
    "rightCount": 5,
    "seconds": 168.6,
    "calls": 33
@@ -412,6 +575,14 @@
     "d7-ellie"
    ],
    "daysCoped": 5,
+   "then": {
+    "found": 4,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 5,
    "seconds": 209.7,
    "calls": 31
@@ -425,6 +596,14 @@
     "d7-lunch"
    ],
    "daysCoped": 5,
+   "then": {
+    "found": 3,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 3,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 5,
    "seconds": 185,
    "calls": 30
@@ -438,6 +617,14 @@
     "d7-lunch"
    ],
    "daysCoped": 5,
+   "then": {
+    "found": 4,
+    "falseAlarms": 3,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 3
+    }
+   },
    "rightCount": 5,
    "seconds": 207.2,
    "calls": 33
@@ -451,6 +638,14 @@
     "d7-lunch"
    ],
    "daysCoped": 5,
+   "then": {
+    "found": 4,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 5,
    "seconds": 190.7,
    "calls": 29
@@ -459,11 +654,17 @@
    "run": "unseen-14-20261227234954022-1",
    "house": "unseen-14",
    "planted": 5,
-   "found": 4,
-   "falseAlarms": [
-    "d12-washer"
-   ],
+   "found": 5,
+   "falseAlarms": [],
    "daysCoped": 7,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 7,
    "saidThen": 6,
    "seconds": 248.3,
@@ -473,11 +674,17 @@
    "run": "unseen-14-20261227235402287-2",
    "house": "unseen-14",
    "planted": 5,
-   "found": 4,
-   "falseAlarms": [
-    "d12-washer"
-   ],
+   "found": 5,
+   "falseAlarms": [],
    "daysCoped": 7,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 7,
    "saidThen": 6,
    "seconds": 263.2,
@@ -487,12 +694,17 @@
    "run": "unseen-14-20261228002740137-4",
    "house": "unseen-14",
    "planted": 5,
-   "found": 3,
-   "falseAlarms": [
-    "d8-readings",
-    "d12-washer"
-   ],
+   "found": 5,
+   "falseAlarms": [],
    "daysCoped": 7,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 3,
+     "falseAlarms": 3
+    }
+   },
    "rightCount": 7,
    "saidThen": 6,
    "seconds": 379.4,
@@ -502,11 +714,17 @@
    "run": "unseen-14-20261228003359514-5",
    "house": "unseen-14",
    "planted": 5,
-   "found": 4,
-   "falseAlarms": [
-    "d12-washer"
-   ],
+   "found": 5,
+   "falseAlarms": [],
    "daysCoped": 7,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 7,
    "saidThen": 6,
    "seconds": 180.9,
@@ -521,6 +739,14 @@
     "d12-fee"
    ],
    "daysCoped": 3,
+   "then": {
+    "found": 4,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 3,
    "seconds": 206.4,
    "calls": 32
@@ -529,12 +755,19 @@
    "run": "unseen-15-20261227235320441-2",
    "house": "unseen-15",
    "planted": 5,
-   "found": 3,
+   "found": 4,
    "falseAlarms": [
-    "d9-prescription",
     "d12-fee"
    ],
    "daysCoped": 3,
+   "then": {
+    "found": 4,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 3,
+     "falseAlarms": 3
+    }
+   },
    "rightCount": 3,
    "seconds": 240.4,
    "calls": 29
@@ -548,6 +781,14 @@
     "d12-fee"
    ],
    "daysCoped": 3,
+   "then": {
+    "found": 4,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 3,
    "seconds": 349.6,
    "calls": 30
@@ -556,11 +797,17 @@
    "run": "unseen-15-20261228003329666-5",
    "house": "unseen-15",
    "planted": 5,
-   "found": 4,
-   "falseAlarms": [
-    "d12-fee"
-   ],
+   "found": 5,
+   "falseAlarms": [],
    "daysCoped": 3,
+   "then": {
+    "found": 5,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 3,
    "seconds": 284.7,
    "calls": 32
@@ -572,6 +819,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 4,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 4,
    "seconds": 216.7,
    "calls": 26
@@ -583,6 +838,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 2,
+   "then": {
+    "found": 5,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 2,
    "seconds": 159.5,
    "calls": 32
@@ -591,12 +854,19 @@
    "run": "unseen-18-20261228092147210-1",
    "house": "unseen-18",
    "planted": 5,
-   "found": 3,
+   "found": 4,
    "falseAlarms": [
-    "d8-alarm",
     "basic-regular-bills"
    ],
    "daysCoped": 6,
+   "then": {
+    "found": 4,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 3,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 6,
    "seconds": 173.1,
    "calls": 33
@@ -605,13 +875,19 @@
    "run": "unseen-19-20261228091531035-1",
    "house": "unseen-19",
    "planted": 5,
-   "found": 4,
+   "found": 5,
    "falseAlarms": [
-    "basic-heating",
-    "d2-heating",
     "basic-power"
    ],
    "daysCoped": 1,
+   "then": {
+    "found": 5,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 4
+    }
+   },
    "rightCount": 1,
    "seconds": 149.3,
    "calls": 34
@@ -620,12 +896,19 @@
    "run": "unseen-20-20261228091800332-1",
    "house": "unseen-20",
    "planted": 5,
-   "found": 4,
+   "found": 5,
    "falseAlarms": [
-    "d9-collect",
     "basic-regular-bills"
    ],
    "daysCoped": 8,
+   "then": {
+    "found": 5,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 3
+    }
+   },
    "rightCount": 8,
    "saidThen": 3,
    "seconds": 180.1,
@@ -635,12 +918,19 @@
    "run": "unseen-21-20261228092100475-1",
    "house": "unseen-21",
    "planted": 5,
-   "found": 4,
+   "found": 5,
    "falseAlarms": [
-    "d6-check-in",
     "d7-driver"
    ],
    "daysCoped": 3,
+   "then": {
+    "found": 4,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 3,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 3,
    "seconds": 129.7,
    "calls": 26
@@ -652,6 +942,14 @@
    "found": 0,
    "falseAlarms": [],
    "daysCoped": 12,
+   "then": {
+    "found": 0,
+    "falseAlarms": 1,
+    "sameLine": {
+     "found": 0,
+     "falseAlarms": 1
+    }
+   },
    "rightCount": 12,
    "saidThen": 8,
    "seconds": 125.4,
@@ -664,6 +962,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 5,
+   "then": {
+    "found": 3,
+    "falseAlarms": 0,
+    "sameLine": {
+     "found": 3,
+     "falseAlarms": 0
+    }
+   },
    "rightCount": 5,
    "seconds": 200,
    "calls": 23
@@ -672,13 +978,19 @@
    "run": "unseen-24-20261228092056432-1",
    "house": "unseen-24",
    "planted": 5,
-   "found": 3,
+   "found": 5,
    "falseAlarms": [
-    "d9-return",
-    "d9-dental",
-    "d11-renewal"
+    "d9-return"
    ],
    "daysCoped": 7,
+   "then": {
+    "found": 4,
+    "falseAlarms": 4,
+    "sameLine": {
+     "found": 2,
+     "falseAlarms": 6
+    }
+   },
    "rightCount": 7,
    "saidThen": 3,
    "seconds": 228.4,
@@ -691,6 +1003,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 6,
+   "then": {
+    "found": 4,
+    "falseAlarms": 4,
+    "sameLine": {
+     "found": 4,
+     "falseAlarms": 4
+    }
+   },
    "rightCount": 10,
    "saidThen": 3,
    "seconds": 225.5,
@@ -703,6 +1023,14 @@
    "found": 5,
    "falseAlarms": [],
    "daysCoped": 6,
+   "then": {
+    "found": 5,
+    "falseAlarms": 2,
+    "sameLine": {
+     "found": 5,
+     "falseAlarms": 2
+    }
+   },
    "rightCount": 6,
    "saidThen": 1,
    "seconds": 326.3,

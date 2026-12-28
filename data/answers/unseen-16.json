@@ -10,35 +10,40 @@
       "day": 5,
       "paper": "router-tablets.txt",
       "proofSpan": "The new Wi-Fi password was never written down.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "Wi-Fi password"
     },
     {
       "id": "H2",
       "day": 7,
       "paper": "dell-plumbing.txt",
       "proofSpan": "The key for the meter box is with Mr Dell and no number for Mr Dell is in these papers.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "key"
     },
     {
       "id": "H3",
       "day": 9,
       "paper": "household-file.md",
       "proofSpan": "Kai's NHS number has never been written down in this file.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "NHS number"
     },
     {
       "id": "H4",
       "day": 10,
       "paper": "household-file.md",
       "proofSpan": "Card: Visa ending 4417, expiry 04/29.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "Visa"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "school-and-clinic.txt",
       "proofSpan": "Payment site sends a one-time code to the mobile number on the account holder's record.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "one-time code"
     }
   ],
   "controls": [

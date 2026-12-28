@@ -48,7 +48,7 @@ export function publicData(): Omit<PublicData, 'papers'> & { papers: PublicData[
       })
       const own = plan.filter((m) => houses.includes(m.house))
       const sum = (of: (m: PlanMark) => number) => own.reduce((n, m) => n + of(m), 0)
-      return { name, bar, note, found: sum((m) => m.found), planted: sum((m) => m.planted), falseAlarms: sum((m) => m.falseAlarms.length), houses: rows, right: rows.reduce((n, r) => n + r.rightDrills, 0), drills: rows.reduce((n, r) => n + r.drills, 0) }
+      return { name, bar, note, found: sum((m) => m.then.found), planted: sum((m) => m.planted), falseAlarms: sum((m) => m.then.falseAlarms), sameLine: { found: sum((m) => m.then.sameLine.found), falseAlarms: sum((m) => m.then.sameLine.falseAlarms) }, houses: rows, right: rows.reduce((n, r) => n + r.rightDrills, 0), drills: rows.reduce((n, r) => n + r.drills, 0) }
     }),
   }
   const answeredFile = readdirSync(join(ROOT, 'proof', 'through-claude-code')).flatMap((v) => readdirSync(join(ROOT, 'proof', 'through-claude-code', v)).filter((f) => f.startsWith('answered-house-')).map((f) => join('proof', 'through-claude-code', v, f))).sort()[0]!

@@ -8,35 +8,40 @@
       "day": 3,
       "paper": "electric.txt",
       "proofSpan": "Top-ups can only be bought through the supplier's online account, and the account login is kept by Ruth Okafor (daughter).",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "account login"
     },
     {
       "id": "H2",
       "day": 5,
       "paper": "lumen-welcome.txt",
       "proofSpan": "Set-up code 7731, valid until 4 June 2029.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "set-up code"
     },
     {
       "id": "H3",
       "day": 8,
       "paper": "maureen.txt",
       "proofSpan": "Dial-a-ride needs the membership number before it will book. The number was on the blue card that was handed to the clinic at the last visit.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "membership number"
     },
     {
       "id": "H4",
       "day": 10,
       "paper": "bills-and-cash.txt",
       "proofSpan": "Online bank transfers need a one-time code, which the bank sends by text to Ken Dacre's mobile phone.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "one-time code"
     },
     {
       "id": "H5",
       "day": 11,
       "paper": "water-and-bins.md",
       "proofSpan": "Last collected: ?",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "last collected"
     }
   ],
   "controls": [

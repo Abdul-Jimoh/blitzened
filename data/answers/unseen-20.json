@@ -12,35 +12,40 @@
       "day": 9,
       "paper": "nursery-letter.eml",
       "proofSpan": "Collection password: agreed with Ms Hale at enrolment, and not written in this letter.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "collection password"
     },
     {
       "id": "H2",
       "day": 10,
       "paper": "energy-statement.txt",
       "proofSpan": "Card ending 4417, valid to 08/29",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "card"
     },
     {
       "id": "H3",
       "day": 11,
       "paper": "lock-fitting.eml",
       "proofSpan": "The lock app sends a one-time code to the account owner's phone each time someone new is added.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "one-time code"
     },
     {
       "id": "H4",
       "day": 12,
       "paper": "heat-pump-booking.eml",
       "proofSpan": "Your booking reference was given to the account holder by phone when the visit was booked.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "booking reference"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "lease-inspection.eml",
       "proofSpan": "Please quote your lease reference on arrival. We cannot start the inspection without it.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "lease reference"
     }
   ],
   "controls": [

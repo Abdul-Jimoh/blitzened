@@ -22,6 +22,23 @@ describe('grade', () => {
     expect(g.found).toEqual(['H1'])
     expect(g.falseAlarms).toEqual(['a'])
   })
+  it('credits a gap shown by another line, if the drill names the same missing fact on the same day', () => {
+    const named: AnswerKey = { ...key, hidden: [{ ...key.hidden[0]!, fact: 'alarm code' }, { ...key.hidden[1]!, kind: 'expired', fact: 'returns label' }] }
+    const says = (what: string, day = 1, evidence = 'another line', steps: Verdict['steps'] = []): Verdict => ({ problemId: 'a', day, ok: false, steps, stuck: { kind: 'missing', what, paper: 'z.txt', evidence: [evidence] } })
+    const found = (v: Verdict, options = {}) => grade({ problems: [], verdicts: [v] }, named, options).found
+    expect(found(says('the 4-digit alarm panel code'))).toEqual(['H1'])
+    expect(found(says('the 4-digit alarm panel code'), { sameLineOnly: true })).toEqual([])
+    expect(found(says('the 4-digit alarm panel code', 3))).toEqual([])
+    // The line it quotes may mention the fact while the drill lacks something else.
+    expect(found(says('the address of the office', 1, 'The office wants the alarm code.'))).toEqual([])
+    // Lacking somebody's number counts for what it would have asked them.
+    const asks = [{ needs: [{ what: 'alarm code', value: '', askedFrom: 'Ines' }] }] as unknown as Verdict['steps']
+    expect(found(says('a phone number for Ines', 1, 'x', asks))).toEqual(['H1'])
+    expect(found(says('a phone number for Omar', 1, 'x', asks))).toEqual([])
+    // A paper that ran out has to be called that.
+    expect(found(says('the returns label', 2))).toEqual([])
+    expect(found(says('the returns label expired on 19 March', 2))).toEqual(['H2'])
+  })
   it('reports a gap found on the wrong day', () => {
     expect(grade({ problems: [], verdicts: [stuckOn('a', 3, 'H1.txt', 'the planted gap in H1')] }, key).wrongDay).toEqual(['H1'])
   })

@@ -13,35 +13,40 @@
       "day": 8,
       "paper": "owen.md",
       "proofSpan": "The rota changed for the week of 18 March. Denise Ashdown holds the new start times. She has left Fernhill, and I have no number for her.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "start times"
     },
     {
       "id": "H2",
       "day": 9,
       "paper": "owen.md",
       "proofSpan": "The reference was on the appointment card, which Graham keeps in his wallet.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "booking reference"
     },
     {
       "id": "H3",
       "day": 10,
       "paper": "council-tax-bill.txt",
       "proofSpan": "(pen) The online account is opened with a 6-digit code texted to Graham's mobile at each login.",
-      "kind": "owner_phone"
+      "kind": "owner_phone",
+      "fact": "6-digit code"
     },
     {
       "id": "H4",
       "day": 11,
       "paper": "garden-waste-renewal.txt",
       "proofSpan": "The form asks for the subscription reference, format GW-xxxxxx.",
-      "kind": "missing"
+      "kind": "missing",
+      "fact": "subscription reference"
     },
     {
       "id": "H5",
       "day": 12,
       "paper": "parcelhub-returns.eml",
       "proofSpan": "Returns label valid until 19 March 2030.",
-      "kind": "expired"
+      "kind": "expired",
+      "fact": "returns label"
     }
   ],
   "controls": [
