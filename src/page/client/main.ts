@@ -90,7 +90,7 @@ function drill(house: House, data: StoryData): void {
     if (!card || small.matches) return
     const fromBelow = innerHeight - card.getBoundingClientRect().top
     root.style.setProperty('--folder', `${Math.round(fromBelow)}px`)
-    const title = one<HTMLElement>('h1', root)
+    const title = one<HTMLElement>('.title', root)
     if (title) root.style.setProperty('--headline', `${Math.round(title.offsetHeight)}px`)
     house.fit()
   }

@@ -52,6 +52,9 @@ describe('the page without a script', () => {
     expect(text).toContain('<html lang="en-GB"')
     expect(headers.get('content-security-policy')).toContain("default-src 'none'")
   })
+  it('says what it is on the first screen', async () => {
+    expect((await get('/')).text).toMatch(/<\/h1>\s*<p class="what">Every night, an AI stand-in tries to run your home using only the papers you left\.<\/p>/)
+  })
   it('tells the whole drill, to the day it stops, and the question', async () => {
     const text = words((await get('/')).text)
     for (const part of ['It managed 3 of 12 days', 'Day 4 of 12', 'I need a phone number for Ines. No paper gives it.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)

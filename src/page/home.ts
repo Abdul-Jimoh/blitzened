@@ -133,7 +133,8 @@ export function home(data: PublicData, options: { today: string; answer?: string
   const section = (s: Step): Html => {
     switch (s.kind) {
       case 'opening': return html`<section class="step opening" id="start" data-step="start">
-<h1>Could your home cope if you were away for ${story.days} days?</h1>
+<div class="title"><h1>Could your home cope if you were away for ${story.days} days?</h1>
+<p class="what">Every night, an AI stand-in tries to run your home using only the papers you left.</p></div>
 <div class="card">
 <p class="date">Sample house, invented. ${whenRun(story.ranOn, options.today)}.</p>
 <p class="job">It managed ${story.daysCoped} of ${story.days} days.</p>

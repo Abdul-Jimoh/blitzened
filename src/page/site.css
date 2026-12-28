@@ -52,7 +52,9 @@ textarea { display: block; width: 100%; padding: .6rem .7rem; border: 1.5px soli
 .stage .frame { position: relative; width: min(100%, 26rem); margin: 0 auto }
 .stage img { display: block; width: 100%; height: auto }
 .step { padding: 1rem 0 }
-.opening h1 { font-size: clamp(1.625rem, .4rem + min(7vw, 7.2vh), 4rem); line-height: 1.12; margin-bottom: 1rem }
+.opening h1 { font-size: clamp(1.625rem, .4rem + min(7vw, 7.2vh), 4rem); line-height: 1.12 }
+.opening .title { margin-bottom: 1rem }
+.what { margin-top: .5rem; max-width: 34rem; text-wrap: balance }
 .card { padding: 1rem 1.1rem 1.1rem; background: var(--manila); color: var(--ink); border-radius: 2px }
 .card h2 { font-size: 1.5rem }
 .card > * + * { margin-top: .45rem }
@@ -90,7 +92,7 @@ textarea { display: block; width: 100%; padding: .6rem .7rem; border: 1.5px soli
 .js .step.opening { min-height: 100vh; min-height: calc(100svh - var(--bar)) }
 .js .step.stop, .js .step.ask { min-height: 160vh; min-height: 160svh }
 .js .step.accident { min-height: 100vh; min-height: 100svh }
-.js .opening h1 { padding: .35rem var(--side) 0; margin: 0; max-width: 40rem }
+.js .opening .title { padding: .35rem var(--side) 0; margin: 0; max-width: 40rem }
 .js .drill .card { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(var(--row) + var(--low)); max-height: 56svh; overflow-y: auto; overscroll-behavior: contain; padding: .9rem var(--side) .35rem; border-radius: 0; opacity: 0; pointer-events: none }
 .js .drill .step.now .card { opacity: 1; pointer-events: auto }
 .js .drill .step:not(.now) .card { visibility: visible }
@@ -205,7 +207,8 @@ dialog.paper form { float: right }
   .js .drill .card, .js .controls { left: 50%; right: auto; width: 35rem; transform: translateX(-50%) }
   .js .drill .card { padding-inline: 1.25rem; border-radius: 2px 2px 0 0 }
   .js .controls { padding-inline: 1.25rem }
-  .js .opening h1 { text-align: center; margin-inline: auto; max-width: 44rem }
+  .js .opening .title { text-align: center; margin-inline: auto; max-width: 44rem }
+  .js .what { margin-inline: auto; font-size: 1.1875rem }
 }
 @media (min-width: 64rem), (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) {
   html { font-size: 1.125rem }
@@ -214,7 +217,8 @@ dialog.paper form { float: right }
   .js .drill .ask .card { max-height: calc(100svh - var(--bar) - var(--row) - 3rem) }
   .js .drill.at-start .card { bottom: calc(1.5rem + var(--low)); padding-bottom: 1.25rem; border-radius: 2px }
   .js .controls { bottom: calc(1.5rem + var(--low)); border-radius: 0 0 2px 2px }
-  .js .opening h1 { position: absolute; left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); top: 1.5rem; width: 39vw; max-width: 40rem; padding: 0; text-align: left }
+  .js .what { margin: .9rem 0 0 }
+  .js .opening .title { position: absolute; left: max(var(--side), calc((100vw - 90rem) / 2 + 2rem)); top: 1.5rem; width: 39vw; max-width: 40rem; padding: 0; text-align: left }
   .js .stage .area, .js .drill.at-start .stage .area { left: 42%; top: var(--bar); bottom: 1rem }
   .js .out { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 0 2rem; max-width: 90rem; padding-inline: max(var(--side), 2rem) }
   .js .out > .stage { grid-column: 2; grid-row: 1; position: sticky; top: var(--bar); height: calc(100svh - var(--bar)) }
@@ -231,7 +235,9 @@ dialog.paper form { float: right }
   html { font-size: 1rem }
   .js .drill .card { width: 48vw; left: var(--side); max-height: 72svh; bottom: calc(var(--row) + var(--low)) }
   .js .controls { width: 48vw; left: var(--side); bottom: 0 }
-  .js .opening h1 { left: var(--side); width: 46vw; top: .25rem; font-size: 1.5rem }
+  .js .opening .title { left: var(--side); width: 46vw; top: .25rem }
+  .js .opening h1 { font-size: 1.5rem }
+  .js .what { margin-top: .35rem; font-size: .9375rem; line-height: 1.4 }
   .js .stage .area, .js .drill.at-start .stage .area { left: 52% }
   .js .controls button { padding-inline: .55rem; font-size: 1rem }
 }
@@ -263,7 +269,7 @@ dialog.paper form { float: right }
   .js .drill > .steps { pointer-events: auto }
   .js .drill .card { position: static; opacity: 1; pointer-events: auto; max-height: none; padding: 1rem }
   .js .controls { display: none }
-  .js .opening h1 { padding: 0 0 .75rem }
+  .js .opening .title { padding: 0 0 .75rem }
 }
 @media (max-width: 34rem) {
   .form div { grid-template-columns: 1fr; gap: 0 }
