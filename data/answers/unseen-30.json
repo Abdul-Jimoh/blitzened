@@ -1,0 +1,205 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a couple who run a small bakery from home, with a sourdough starter and a delivery bicycle",
+  "editedBeforeUse": [
+    "In welcome.txt, nothing said what is in the key safe.",
+    "In welcome.txt, nothing said which card pays for the bike.",
+    "In starter.md, nothing said where the flour and the scales are.",
+    "In biscuit.txt, nothing said what the cat eats.",
+    "In biscuit.txt, nothing said how the vet is paid.",
+    "In ridgeway-mill.eml, flour also came on day 1, so the account number was missing from day 1 and not from day 8 as the key says.",
+    "In ridgeway-mill.eml, the mill could be rung for the number, so it was no gap.",
+    "In house-manual.md, somebody could go to the depot for the key, so it was no gap.",
+    "In market-stall.txt, nothing said who bakes or what is sold.",
+    "In hobbs-returns.txt, the return had no clear day.",
+    "In bills.csv, the bills were due on day 4, not on day 10 as the key says.",
+    "In bills.csv, the same.",
+    "In bills.csv, the same.",
+    "In bills.csv, the same.",
+    "In cafe-order.csv, nothing said who bakes the order, and the cafe had no address."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 2,
+      "paper": "house-manual.md",
+      "proofSpan": "Controller PIN: set by Marguerite Osei at installation.",
+      "kind": "missing",
+      "fact": "PIN"
+    },
+    {
+      "id": "H2",
+      "day": 5,
+      "paper": "northfield-welcome.eml",
+      "proofSpan": "Your one-time setup code is 504771. It is valid until 4 October 2030.",
+      "kind": "expired",
+      "fact": "setup code / set-up code"
+    },
+    {
+      "id": "H3",
+      "day": 7,
+      "paper": "house-manual.md",
+      "proofSpan": "Water key: ours went missing in the spring, and I haven't found another.",
+      "kind": "missing",
+      "fact": "water key"
+    },
+    {
+      "id": "H4",
+      "day": 8,
+      "paper": "ridgeway-mill.eml",
+      "proofSpan": "Our driver will ask for your customer account number before handing over any sacks.",
+      "kind": "missing",
+      "fact": "account number"
+    },
+    {
+      "id": "H5",
+      "day": 10,
+      "paper": "harbourside-bank.eml",
+      "proofSpan": "Approval codes are sent by text message to the owner's mobile only.",
+      "kind": "owner_phone",
+      "fact": "approval code"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "welcome.txt",
+      "proofSpan": "Key safe is on the back gate post. Code 4417."
+    },
+    {
+      "paper": "welcome.txt",
+      "proofSpan": "The spare key hangs in the bakery back room, on the hook by the door."
+    },
+    {
+      "paper": "welcome.txt",
+      "proofSpan": "The delivery bike is kept in the back yard, by the back door."
+    },
+    {
+      "paper": "welcome.txt",
+      "proofSpan": "Bike lock key is on the hook by the back door."
+    },
+    {
+      "paper": "welcome.txt",
+      "proofSpan": "Pocket 1: receipts, including the Hobbs and Lane receipt for the mixer."
+    },
+    {
+      "paper": "welcome.txt",
+      "proofSpan": "Pocket 4: the Carrow Street Cafe weekly order sheet."
+    },
+    {
+      "paper": "starter.md",
+      "proofSpan": "Starter jar is on the shelf above the proving cabinet."
+    },
+    {
+      "paper": "starter.md",
+      "proofSpan": "Each feed: 25 g starter, 25 g flour, 25 g water (ratio 1:1:1 by weight)."
+    },
+    {
+      "paper": "starter.md",
+      "proofSpan": "Feed twice a day, at 8am and 6pm, every day of the week."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "Consumer unit (fuse board) is in the hall cupboard."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "If a circuit trips, switch the RCD (big switch on the left) back up."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "If the whole supply is out, call the network operator on 555-0141 (fault line, 24 hours)."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "Torch is in the drawer under the consumer unit."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "Green-lidded general waste and blue recycling are collected on Thursdays."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "Bins go out to the kerb Wednesday evening."
+    },
+    {
+      "paper": "house-manual.md",
+      "proofSpan": "Bin keys: none needed."
+    },
+    {
+      "paper": "ridgeway-mill.eml",
+      "proofSpan": "Deliveries run Mondays between 9am and 11am, to the back gate."
+    },
+    {
+      "paper": "market-stall.txt",
+      "proofSpan": "Pitch E14."
+    },
+    {
+      "paper": "market-stall.txt",
+      "proofSpan": "Market opens 7:30am. Set up by 7am."
+    },
+    {
+      "paper": "market-stall.txt",
+      "proofSpan": "Float tin is in the bakery cupboard. It starts with £80 in coins and notes."
+    },
+    {
+      "paper": "market-stall.txt",
+      "proofSpan": "Card reader is charged in the office. Charger is by the printer."
+    },
+    {
+      "paper": "market-stall.txt",
+      "proofSpan": "Stall gazebo is in the shed."
+    },
+    {
+      "paper": "biscuit.txt",
+      "proofSpan": "Appointment: Parkside Vets, 2:30pm Tuesday 15 October, booked under Helen Marsh."
+    },
+    {
+      "paper": "biscuit.txt",
+      "proofSpan": "Parkside Vets, 22 Parkside Road. Phone 555-0162."
+    },
+    {
+      "paper": "biscuit.txt",
+      "proofSpan": "Cat carrier is in the hall, by the coat stand."
+    },
+    {
+      "paper": "biscuit.txt",
+      "proofSpan": "Vaccination card is in the folder, pocket 3. Take it with you."
+    },
+    {
+      "paper": "hobbs-returns.txt",
+      "proofSpan": "Returns desk open 9am to 5pm Tuesday."
+    },
+    {
+      "paper": "hobbs-returns.txt",
+      "proofSpan": "Bring the receipt (folder, pocket 1) and the mixer in its box."
+    },
+    {
+      "paper": "hobbs-returns.txt",
+      "proofSpan": "Mixer and its box are in the office."
+    },
+    {
+      "paper": "bike-service.eml",
+      "proofSpan": "Your service is booked for 9:30am Thursday 17 October at Cycle Works, 22 Harbour Lane."
+    },
+    {
+      "paper": "bike-service.eml",
+      "proofSpan": "Booking ref CW-88213."
+    },
+    {
+      "paper": "bike-service.eml",
+      "proofSpan": "Service costs £45. Pay on collection by card."
+    },
+    {
+      "paper": "cafe-order.csv",
+      "proofSpan": "Carrow Street Cafe,Sourdough loaf,12,8am Friday 18 October,back door of the cafe,555-0177"
+    },
+    {
+      "paper": "cafe-order.csv",
+      "proofSpan": "Delivery bag is on the bike rack."
+    }
+  ],
+  "notOwned": [
+    "van",
+    "wheelbarrow"
+  ]
+}

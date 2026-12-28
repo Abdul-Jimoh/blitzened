@@ -35,6 +35,8 @@ describe('grade', () => {
     const asks = [{ needs: [{ what: 'alarm code', value: '', askedFrom: 'Ines' }] }] as unknown as Verdict['steps']
     expect(found(says('a phone number for Ines', 1, 'x', asks))).toEqual(['H1'])
     expect(found(says('a phone number for Omar', 1, 'x', asks))).toEqual([])
+    const other: AnswerKey = { ...key, hidden: [{ ...key.hidden[0]!, fact: 'bank details / account number' }] }
+    expect(['her account number', 'her bank details', 'her bank'].map((what) => grade({ problems: [], verdicts: [says(what)] }, other).found.length)).toEqual([1, 1, 0])
     // A paper that ran out has to be called that.
     expect(found(says('the returns label', 2))).toEqual([])
     expect(found(says('the returns label expired on 19 March', 2))).toEqual(['H2'])

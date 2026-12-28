@@ -1,0 +1,120 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "two brothers who look after a village hall and its keys, and live next door with a ferret",
+  "editedBeforeUse": [
+    "In household_sheet.md, nothing said how the ferret is fed.",
+    "In household_sheet.md, nothing said how to get the power back on day 3.",
+    "In household_sheet.md, a bank transfer also needs a code from the owner's phone, so two gaps were one.",
+    "In hollin_water_bill.txt, the same.",
+    "In hall_diary.csv, the same.",
+    "In hall_routines.md, nothing said how the alarm is turned off again.",
+    "In hall_diary.csv, the same.",
+    "In hollin_lane_vets.eml, the booster could be booked on any earlier day, not on day 11 as the key says.",
+    "In hall_diary.csv, the same.",
+    "In brackenfield_order.eml, the order could be placed on any earlier day, and the shop could be rung for the number."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 10,
+      "paper": "hollin_water_bill.txt",
+      "proofSpan": "Quote your account reference on every payment. Your reference is on the reference card sent to you in 2029, not on this bill.",
+      "kind": "missing",
+      "fact": "account reference / water reference"
+    },
+    {
+      "id": "H2",
+      "day": 11,
+      "paper": "hollin_lane_vets.eml",
+      "proofSpan": "We cannot give the booster without the microchip number, which is on the vet card.",
+      "kind": "missing",
+      "fact": "microchip number"
+    },
+    {
+      "id": "H3",
+      "day": 11,
+      "paper": "bank_security.eml",
+      "proofSpan": "The bank sends a 6-digit approval code to the mobile phone of Callum Reddick, the account holder, to confirm each new payee and payment.",
+      "kind": "owner_phone",
+      "fact": "approval code"
+    },
+    {
+      "id": "H4",
+      "day": 12,
+      "paper": "hall_lettings.md",
+      "proofSpan": "Hall public liability certificate: expires 15 April 2031.",
+      "kind": "expired",
+      "fact": "certificate"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "brackenfield_order.eml",
+      "proofSpan": "The driver will ask for the trade account number at the door and can't leave the order without it. We don't give it out by phone.",
+      "kind": "missing",
+      "fact": "trade account number"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "household_sheet.md",
+      "proofSpan": "Front door key: in the lockbox by the back door. Lockbox code 2719."
+    },
+    {
+      "paper": "household_sheet.md",
+      "proofSpan": "Hall side door key: in the hall key safe, on the wall by the hall side door. Hall key safe code 4081."
+    },
+    {
+      "paper": "utility_room.txt",
+      "proofSpan": "Programmer switch: on the left-hand side of the boiler."
+    },
+    {
+      "paper": "utility_room.txt",
+      "proofSpan": "Set the wall thermostat to 19 C."
+    },
+    {
+      "paper": "utility_room.txt",
+      "proofSpan": "To switch them off now, press the middle button and hold for 3 seconds."
+    },
+    {
+      "paper": "household_sheet.md",
+      "proofSpan": "Grey bin: kept in the side passage. Collected every Thursday. Put it at the kerb by 7am on the day."
+    },
+    {
+      "paper": "northline_bill.txt",
+      "proofSpan": "Your router is in the front room. The Wi-Fi name and password are printed on the label on the back."
+    },
+    {
+      "paper": "household_sheet.md",
+      "proofSpan": "Worming paste (Ferrexil): 1 ml per kg, so 1.1 ml. Syringe and paste: bathroom cabinet, top shelf."
+    },
+    {
+      "paper": "household_sheet.md",
+      "proofSpan": "Stopcock: cupboard under the stairs. Turn clockwise until it stops."
+    },
+    {
+      "paper": "hall_routines.md",
+      "proofSpan": "Parcels: Courier leaves parcels only at the hall side door, and needs a signature. Store parcels in the hall store cupboard."
+    },
+    {
+      "paper": "hall_routines.md",
+      "proofSpan": "Window cleaner: Brightside Windows visits every four weeks. Next visit Tuesday 15 April at 08:30. Gate code 5530. Their phone 555-0177. Pay cash £40 on the day from the office tin."
+    },
+    {
+      "paper": "hall_routines.md",
+      "proofSpan": "Cleaner: Janet Pryce cleans the hall every Wednesday 09:00 to 11:00. Hall key safe code 4081. Her pay is £25 cash in an envelope in the office drawer, marked JP."
+    },
+    {
+      "paper": "hall_routines.md",
+      "proofSpan": "Library: books are due back Tuesday 15 April. Books are in the green bag in the hall porch. Village library drop box is on Church Lane, by the front door, open 9am to 5pm daily."
+    },
+    {
+      "paper": "household_sheet.md",
+      "proofSpan": "Blue box: collected every Thursday. Put it out on Wednesday night."
+    }
+  ],
+  "notOwned": [
+    "minibus",
+    "ladder"
+  ]
+}

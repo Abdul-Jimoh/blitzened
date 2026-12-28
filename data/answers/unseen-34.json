@@ -1,0 +1,129 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a houseboat owner on a canal mooring, with a parrot and a solid fuel stove",
+  "editedBeforeUse": [
+    "In welcome.md, the owner had a real person's surname.",
+    "In lockgate.eml, the same.",
+    "In licence.txt, the same.",
+    "In ashgrove.txt, the same.",
+    "In brannock.eml, the same.",
+    "In hallam.eml, the same.",
+    "In dates-and-returns.txt, the same.",
+    "In licence.txt, he could be rung at the licensing office, so it was no gap.",
+    "In licence.txt, the same.",
+    "In ashgrove.txt, the medicine could be fetched before the slip ran out. Now day 9, the day in the key.",
+    "In captain.txt, the vet had no address, and nothing said if it was paid.",
+    "In captain.txt, nothing said how much the parrot eats or where the food is.",
+    "In brannock.eml, the payment had no day, and nothing said where the card is.",
+    "In keysafe-and-visitors.md, the key had no clear day, and nothing said where it is.",
+    "In dates-and-returns.txt, the station could be rung for the code, so it was no gap."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 8,
+      "paper": "licence.txt",
+      "proofSpan": "The paper licence is with Nasser Feld.",
+      "kind": "missing",
+      "fact": "licence number"
+    },
+    {
+      "id": "H2",
+      "day": 9,
+      "paper": "ashgrove.txt",
+      "proofSpan": "Collect by 14 Mar 2031.",
+      "kind": "expired",
+      "fact": "slip / prescription"
+    },
+    {
+      "id": "H3",
+      "day": 10,
+      "paper": "hallam.eml",
+      "proofSpan": "Each new payment is approved with a six-digit code sent by text to your mobile.",
+      "kind": "owner_phone",
+      "fact": "six-digit code / approval code"
+    },
+    {
+      "id": "H4",
+      "day": 11,
+      "paper": "dates-and-returns.txt",
+      "proofSpan": "The code is in the booking confirmation email, which is not in these papers.",
+      "kind": "missing",
+      "fact": "code"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "dates-and-returns.txt",
+      "proofSpan": "Yard check-in needs the hire agreement number.",
+      "kind": "missing",
+      "fact": "agreement number"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "welcome.md",
+      "proofSpan": "Keysafe is on the gate post. Code 4417. It holds the boat key and the gate fob."
+    },
+    {
+      "paper": "welcome.md",
+      "proofSpan": "Gate fob opens the towpath barrier."
+    },
+    {
+      "paper": "welcome.md",
+      "proofSpan": "Router is under the chart table."
+    },
+    {
+      "paper": "welcome.md",
+      "proofSpan": "Refuse day is Tuesday. Bags and recycling crate go to the wharf skip by the gate before 09:00."
+    },
+    {
+      "paper": "stove.txt",
+      "proofSpan": "Kindling basket and firelighter tin are under the stove bench."
+    },
+    {
+      "paper": "electrics.txt",
+      "proofSpan": "Saloon switchboard, red RCD switch on the left: push up to reset."
+    },
+    {
+      "paper": "electrics.txt",
+      "proofSpan": "Spare fuses are in the drawer under the switchboard."
+    },
+    {
+      "paper": "captain.txt",
+      "proofSpan": "Appointment Thu 13 Mar 14:20 at Holloway Bird Clinic, 555-0142."
+    },
+    {
+      "paper": "captain.txt",
+      "proofSpan": "Carrier is in the hall cupboard."
+    },
+    {
+      "paper": "keysafe-and-visitors.md",
+      "proofSpan": "Adaeze arrives Fri 14 Mar about 17:30 at the bow mooring."
+    },
+    {
+      "paper": "keysafe-and-visitors.md",
+      "proofSpan": "Nell Okafor waters the herb trough and the bow plants at 10:00 Wed 19 Mar."
+    },
+    {
+      "paper": "keysafe-and-visitors.md",
+      "proofSpan": "Spare key for the bow locker goes to Ruth Haddon on the boat Brindle, moored opposite."
+    },
+    {
+      "paper": "brannock.eml",
+      "proofSpan": "Pay by card over the phone, card ending 4421 (slip in the sideboard), helpline 555-0177."
+    },
+    {
+      "paper": "dates-and-returns.txt",
+      "proofSpan": "Courier leaves parcel at the wharf office on Thu 20 Mar, office open 09:00 to 17:00."
+    },
+    {
+      "paper": "dates-and-returns.txt",
+      "proofSpan": "Books in the blue bag by the door go to Sallow Cut library before 17:00 Fri 21 Mar."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

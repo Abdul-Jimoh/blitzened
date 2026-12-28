@@ -1,0 +1,114 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "three students who share a house with a rabbit, and one of them pays all the bills",
+  "editedBeforeUse": [
+    "In house-guide.md, nothing said how the rabbit is fed.",
+    "In house-guide.md, the cleaner could be rung for her bank details, so they were no gap.",
+    "In house-guide.md, the cleaner came on day 4 and could be asked then.",
+    "In cleaner-invoice.txt, the cleaner could be rung for her bank details, so they were no gap.",
+    "In cleaner-invoice.txt, the same visit, moved to before the twelve days.",
+    "In cleaner-invoice.txt, the payment was due after the visit, not on day 12 as the key says.",
+    "In jobs-calendar.csv, an ordinary job in place of the cleaner's visit.",
+    "In jobs-calendar.csv, the same visit, moved to before the twelve days.",
+    "In blue-folder-index.txt, the photo ID could have meant the owner's, who is away.",
+    "In heating-and-lights.txt, nothing said how to get the power back on day 3.",
+    "In kettle-receipt.txt, the receipt might have done instead of the label.",
+    "In energy-bill.txt, the serial number can be read off the meter, so it was no gap."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 9,
+      "paper": "kettle-receipt.txt",
+      "proofSpan": "Returns label RL-30718, printed 1 July 2030, valid until 22 July 2030.",
+      "kind": "expired",
+      "fact": "label"
+    },
+    {
+      "id": "H2",
+      "day": 10,
+      "paper": "energy-bill.txt",
+      "proofSpan": "Brightwater sends a one-time code by text to the mobile phone registered to Tomasz Brandt.",
+      "kind": "owner_phone",
+      "fact": "one-time code"
+    },
+    {
+      "id": "H3",
+      "day": 11,
+      "paper": "riverside-vet.eml",
+      "proofSpan": "We cannot confirm the booking until we have the microchip number for Mira.",
+      "kind": "missing",
+      "fact": "microchip number"
+    },
+    {
+      "id": "H4",
+      "day": 12,
+      "paper": "energy-bill.txt",
+      "proofSpan": "Brightwater needs the 5-digit reading PIN on the form before it accepts a reading. You chose it when you opened the account.",
+      "kind": "missing",
+      "fact": "reading PIN"
+    },
+    {
+      "id": "H5",
+      "day": 12,
+      "paper": "cleaner-invoice.txt",
+      "proofSpan": "Bank details: see Tomasz's phone contacts, entry Grace O.",
+      "kind": "missing",
+      "fact": "bank details / account number / sort code"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Lockbox code: 4190"
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Hale and Price Lettings: 555-0133. Bathroom extractor fan repair, reference HP-6602. Weekdays 09:00 to 17:30."
+    },
+    {
+      "paper": "heating-and-lights.txt",
+      "proofSpan": "Hall thermostat: set to 18 C."
+    },
+    {
+      "paper": "heating-and-lights.txt",
+      "proofSpan": "Landing light has no switch. Set fuse box switch 6 (labelled Landing) to OFF."
+    },
+    {
+      "paper": "around-the-house.txt",
+      "proofSpan": "Recycling bin: blue lid. Collected Thursdays. Put it on the kerb by 07:00 on Thursday 18 July."
+    },
+    {
+      "paper": "lumen-bill.txt",
+      "proofSpan": "Helpline: 555-0155"
+    },
+    {
+      "paper": "around-the-house.txt",
+      "proofSpan": "Tomato plants on the patio: 1 litre per plant."
+    },
+    {
+      "paper": "around-the-house.txt",
+      "proofSpan": "Kitchen stopcock: under the sink, white lever. Quarter turn clockwise to close."
+    },
+    {
+      "paper": "northgate-booking.eml",
+      "proofSpan": "Booking reference: NH-44871"
+    },
+    {
+      "paper": "blue-folder-index.txt",
+      "proofSpan": "- Shed padlock code: 0826"
+    },
+    {
+      "paper": "hay-order.eml",
+      "proofSpan": "Delivery: Thursday 25 July 2030, 09:00 to 13:00"
+    },
+    {
+      "paper": "around-the-house.txt",
+      "proofSpan": "Library books are in the blue bag under the stairs. Return them to the book drop at Eastfield Library, Church Lane, before 18:00."
+    }
+  ],
+  "notOwned": [
+    "landline",
+    "ladder"
+  ]
+}

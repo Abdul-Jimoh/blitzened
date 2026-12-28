@@ -1,0 +1,12 @@
+ELECTRICS - 9 Tanners Close
+
+Consumer unit (fuse box) is in the utility room.
+Lighting circuit is the MCB labelled LIGHTS.
+Reset a tripped MCB by switching it fully off, then on.
+
+Hall and landing lights are LED, 9W GU10 bulbs.
+Spare bulbs are in the cupboard under the stairs.
+
+If the lights go out, check the bulb first, then the LIGHTS MCB.
+
+(pen) the landing one flickers when the boiler kicks in, that's normal

@@ -1,0 +1,17 @@
+BRIGHTWATER ENERGY
+Your bill
+Account number: BW-5501827
+Account holder: Tomasz Brandt
+Service address: 17 Larch Terrace, Eastfield EF4 2LT
+Bill date: 30 June 2030
+Period: 1 May to 30 June 2030
+Charges this period: GBP 96.40
+Amount due: GBP 96.40 by 28 July 2030
+How to pay
+Pay by card at brightwater.example, signing in with the account number above.
+Brightwater sends a one-time code by text to the mobile phone registered to Tomasz Brandt.
+Enter the code on the website to confirm the card payment.
+Gas meter reading
+Submit it at brightwater.example under Meter readings.
+Brightwater needs the 5-digit reading PIN on the form before it accepts a reading. You chose it when you opened the account.
+(pencil, bottom) Pay this one on the 24th. T.

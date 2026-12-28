@@ -1,0 +1,95 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "an organised accountant with a cello, a robot vacuum and an elderly mother who visits on Sundays",
+  "editedBeforeUse": [
+    "In home-guide.md, nothing said how to get the power back on day 3.",
+    "In home-guide.md, nothing said which card pays, or its PIN.",
+    "In home-guide.md, the pharmacy had no address.",
+    "In home-guide.md, nothing said who makes the lunch.",
+    "In home-guide.md, the check-up was the owner's own, who is away, and the dentist had no address.",
+    "In brightside-dental.eml, the check-up was the owner's own, who is away.",
+    "In brightside-dental.eml, the same.",
+    "In home-guide.md, nothing said where the brush is.",
+    "In home-guide.md, nothing said how a cleaner takes a card.",
+    "In home-guide.md, the shop had no address."
+  ],
+  "hidden": [],
+  "controls": [
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Front door keys are in the grey key safe by the back gate, code 2064."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "The front door keypad takes the same code followed by #."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Boiler is a Hartwell 24, in the utility room."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Press the Heat button on the hall thermostat and set it to 19 C."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Before you leave the house, switch off the wall switches in the hall and kitchen."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Spare 9W E27 LED bulbs (box of 6) are in the cupboard under the stairs."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Put both at the kerb on Wednesday evening, lids closed."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Router is a Netwave Hub in the hall cupboard. Wi-Fi network name FernHill-Net, password lamplight-4471."
+    },
+    {
+      "paper": "parkside-prescription.eml",
+      "proofSpan": "Ready from 09:00 Friday 17 January. We close at 18:00."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "The driver rings the doorbell. Put chilled items in the fridge and frozen items in the freezer straight away."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Robot vacuum is a Rovi X3 in the living room. Every Saturday, empty the dustbin into the black bin outside. Spare filter is in the drawer under the cello stand."
+    },
+    {
+      "paper": "lakeshore-water.txt",
+      "proofSpan": "Turn it a quarter turn so the lever lies across the pipe to close it."
+    },
+    {
+      "paper": "brightside-dental.eml",
+      "proofSpan": "The co-pay of $45 is paid at the desk by card."
+    },
+    {
+      "paper": "hollis-return.eml",
+      "proofSpan": "Drop the parcel at Mill Road Post Office, open 09:00 to 17:30 Monday to Saturday."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "The regular bills come out by direct debit on the 22nd from Northside Bank current account ending 6612. Amounts are in bills.csv. Direct debits total $412.60 this month. Nothing needs paying by hand."
+    },
+    {
+      "paper": "home-guide.md",
+      "proofSpan": "Every Thursday give 200 ml of water each to the hall fern, the kitchen pothos and the conservatory lemon tree. Watering can is in the utility room."
+    },
+    {
+      "paper": "cleaner-hanna.eml",
+      "proofSpan": "Pay $24 per hour by card on arrival."
+    },
+    {
+      "paper": "carrow-ticket.txt",
+      "proofSpan": "Balance of $120 is paid at the counter by card. Bring this ticket."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

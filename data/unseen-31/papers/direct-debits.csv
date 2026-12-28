@@ -1,0 +1,5 @@
+payee,amount_gbp,due_date,method,bank,sort_code,account
+Greenfield Power (electricity),84.20,20/11/2030,direct debit,Harrow and Vale Bank,20-44-16,61290375
+Hillcrest Fibre (broadband),29.99,20/11/2030,direct debit,Harrow and Vale Bank,20-44-16,61290375
+Council tax,142.50,20/11/2030,direct debit,Harrow and Vale Bank,20-44-16,61290375
+Phone,18.00,20/11/2030,direct debit,Harrow and Vale Bank,20-44-16,61290375

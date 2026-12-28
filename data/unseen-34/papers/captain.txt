@@ -1,0 +1,9 @@
+CAPTAIN
+Parrot is called Captain, grey.
+Avian vet: Holloway Bird Clinic, 6 Lock Road, 555-0142. The visit is paid for.
+Appointment Thu 13 Mar 14:20 at Holloway Bird Clinic, 555-0142.
+Carrier is in the hall cupboard.
+Vet asks for the parrot's food sheet, kept in the cupboard with the carrier.
+Food: one scoop of seed mix in the morning, one scoop of pellets at night, both in the cupboard with the carrier. Fresh greens in the bowl by the sink.
+Captain goes for fingers if you reach in from the side. Put a towel over the carrier from the top.
+Antibiotic: see ashgrove.txt.

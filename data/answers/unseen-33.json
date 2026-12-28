@@ -1,0 +1,106 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a mother of a newborn and a five-year-old, with a night nurse and a nappy laundry service",
+  "editedBeforeUse": [
+    "In week-at-home.md, nothing said how the children are looked after.",
+    "In boiler-and-meter.txt, nothing said how to get the power back on day 3.",
+    "In boiler-and-meter.txt, nothing said how the top-up is paid.",
+    "In health-visit.eml, the visit could be confirmed on any earlier day, or not at all.",
+    "In kingsway-booking.txt, the vet had no address, and nothing said if it was paid.",
+    "In kingsway-booking.txt, the number was only asked for, so it was no gap.",
+    "In bills-due.csv, it was not clear whose phone was meant.",
+    "In sandhill-repeat.eml, the pharmacy had no address."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 5,
+      "paper": "broadband-welcome.txt",
+      "proofSpan": "Your activation code FLX-4482-QM is valid until 2 February 2031.",
+      "kind": "expired",
+      "fact": "activation code"
+    },
+    {
+      "id": "H2",
+      "day": 7,
+      "paper": "northgate-water.txt",
+      "proofSpan": "Their script says the unseal code is sent by text to the account holder's mobile before anyone can be let in to the boundary box.",
+      "kind": "owner_phone",
+      "fact": "unseal code"
+    },
+    {
+      "id": "H3",
+      "day": 8,
+      "paper": "health-visit.eml",
+      "proofSpan": "Your health visitor will ask for the baby's NHS number at the door and can't go ahead without it.",
+      "kind": "missing",
+      "fact": "NHS number"
+    },
+    {
+      "id": "H4",
+      "day": 9,
+      "paper": "kingsway-booking.txt",
+      "proofSpan": "Please bring the microchip number. We can't vaccinate without it.",
+      "kind": "missing",
+      "fact": "microchip number"
+    },
+    {
+      "id": "H5",
+      "day": 10,
+      "paper": "bills-due.csv",
+      "proofSpan": "Tern Mobile,58.20,2031-02-12,bank transfer from joint account using the bank app,TM-40917,app passcode is not written down",
+      "kind": "missing",
+      "fact": "passcode"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-entry.txt",
+      "proofSpan": "Front-door key safe: code 3812"
+    },
+    {
+      "paper": "house-entry.txt",
+      "proofSpan": "Enter the code within 30 seconds of opening the front door, or the alarm goes off."
+    },
+    {
+      "paper": "cat-biscuit.md",
+      "proofSpan": "Dry food is in the blue tub in the utility room."
+    },
+    {
+      "paper": "night-nurse.eml",
+      "proofSpan": "She has the key safe code 3812 and will let herself in at the front door."
+    },
+    {
+      "paper": "boiler-and-meter.txt",
+      "proofSpan": "Thermostat in the hall: set to 19°C."
+    },
+    {
+      "paper": "boiler-and-meter.txt",
+      "proofSpan": "Top up at Kestrel Power at Corner Post Office on Hollin Road, or by phone 555-0177."
+    },
+    {
+      "paper": "week-at-home.md",
+      "proofSpan": "Mabel's Nappy Service, 555-0155, collects every Thursday from the back gate. Member number MNS-20417."
+    },
+    {
+      "paper": "ruth-visit.eml",
+      "proofSpan": "When you drive into our road, the visitor gate code for the drive is 9061. Type it into the keypad on the gate."
+    },
+    {
+      "paper": "week-at-home.md",
+      "proofSpan": "Put the black bin out on Wednesday evening, lid shut, bin tag facing the road."
+    },
+    {
+      "paper": "week-at-home.md",
+      "proofSpan": "Brightwell Home returns desk open until 18:00 on Friday 14 February."
+    },
+    {
+      "paper": "week-at-home.md",
+      "proofSpan": "Watering can is in the conservatory. Water the fern and the lemon tree once a week, about one litre each. Do not water the cacti. The window box on the front step needs the same amount on Saturdays."
+    }
+  ],
+  "notOwned": [
+    "dishwasher",
+    "ladder"
+  ]
+}

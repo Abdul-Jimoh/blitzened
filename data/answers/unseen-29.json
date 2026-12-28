@@ -1,0 +1,98 @@
+{
+  "writtenBy": "claude-haiku-5-5, through Claude Code",
+  "home": "a man who looks after his blind father, with a guide dog and a wood pellet boiler",
+  "editedBeforeUse": [
+    "In house-guide.md, nothing said how the dog is fed or if the father needs help.",
+    "In house-guide.md, the neighbour with the lock code could be asked by knocking, so it was no gap.",
+    "In hallowell.eml, the neighbour with the lock code could be asked by knocking, so it was no gap.",
+    "In house-guide.md, the parcel had no day, and nothing said where it is.",
+    "In vet-form.txt, the vet had no address.",
+    "In vet-form.txt, the form could be handed in on any earlier day.",
+    "In appointments.csv, the hearing centre had no address, and nothing said where the case is.",
+    "In appointments.csv, the firm could be rung for the reference, so it was no gap."
+  ],
+  "hidden": [
+    {
+      "id": "H1",
+      "day": 4,
+      "paper": "hallowell.eml",
+      "proofSpan": "The lock code for the store is held by Ines Carvalho, who keeps the spare key.",
+      "kind": "missing",
+      "fact": "lock code / store code"
+    },
+    {
+      "id": "H2",
+      "day": 8,
+      "paper": "transport.eml",
+      "proofSpan": "Travel Assist card: TA-55093, valid until 31 August 2030.",
+      "kind": "expired",
+      "fact": "Travel Assist card / travel card"
+    },
+    {
+      "id": "H3",
+      "day": 9,
+      "paper": "vet-form.txt",
+      "proofSpan": "Microchip number (required):",
+      "kind": "missing",
+      "fact": "microchip number"
+    },
+    {
+      "id": "H4",
+      "day": 10,
+      "paper": "bank.eml",
+      "proofSpan": "For your protection we will text an approval code to your registered mobile for any payment over £250.",
+      "kind": "owner_phone",
+      "fact": "approval code"
+    },
+    {
+      "id": "H5",
+      "day": 11,
+      "paper": "appointments.csv",
+      "proofSpan": "Thu 12 Sep 2030,14:00-17:00,Hospital bed collection,Ferncombe Medequip,555-0199,Bed is in the front room and Medequip needs the collection reference given by phone at booking before they will collect. They give it only once.",
+      "kind": "missing",
+      "fact": "collection reference"
+    }
+  ],
+  "controls": [
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Front door key is in the key safe beside the porch light. Code 4417. Spare front door key is also in the key safe."
+    },
+    {
+      "paper": "pelletmaster.txt",
+      "proofSpan": "Hold ON for 5 seconds to start."
+    },
+    {
+      "paper": "electrics.txt",
+      "proofSpan": "Lighting circuit is the MCB labelled LIGHTS."
+    },
+    {
+      "paper": "bramley.eml",
+      "proofSpan": "Standing order: 2 x 15 kg Tracker Adult, every Wednesday."
+    },
+    {
+      "paper": "brightline.txt",
+      "proofSpan": "Wi-Fi network name and password are on the sticker on the underside of the router."
+    },
+    {
+      "paper": "pharmacy.txt",
+      "proofSpan": "Collection day: Friday 6 September 2030."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Ferncombe Road Post Office is open Saturday 9 to 12:30."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Turn the stopcock clockwise to shut off."
+    },
+    {
+      "paper": "house-guide.md",
+      "proofSpan": "Collected on alternate Fridays. Friday 13 September is a collection day. Put it out on the pavement Thursday evening, 12 September."
+    }
+  ],
+  "notOwned": [
+    "car",
+    "ladder"
+  ]
+}

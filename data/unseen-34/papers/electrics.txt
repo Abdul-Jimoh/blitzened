@@ -1,0 +1,5 @@
+ELECTRICS
+Saloon switchboard, red RCD switch on the left: push up to reset.
+If it trips again, switch off the kettle and heater before resetting.
+Spare fuses are in the drawer under the switchboard.
+Shore power comes from the pedestal on the wharf. Top-up is one of the regular bills (bills.csv).

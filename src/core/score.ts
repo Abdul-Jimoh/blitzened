@@ -13,7 +13,7 @@ export interface AnswerKey {
     paper: string
     proofSpan: string
     kind: StuckKind
-    /** What is missing, in the fewest words: "alarm code". Added to unseen-11 to unseen-25 after their drills; later homes had it before. */
+    /** What is missing, in the fewest words: "alarm code". Other names for it come after " / ". Added to unseen-11 to unseen-25 after their drills; later homes had it before. */
     fact?: string
   }[]
   controls: { paper: string; proofSpan: string }[]
@@ -52,7 +52,7 @@ function namedBy({ stuck, steps }: Verdict): string {
 function namesTheSame(v: Verdict, gap: AnswerKey['hidden'][number]): boolean {
   if (!gap.fact || v.day !== gap.day) return false
   const named = namedBy(v)
-  return gap.fact.split(' ').every((w) => hasWord(named, w)) && (gap.kind !== 'expired' || RAN_OUT.test(named))
+  return gap.fact.split(' / ').some((name) => name.split(' ').every((w) => hasWord(named, w))) && (gap.kind !== 'expired' || RAN_OUT.test(named))
 }
 
 /** Marks a drill against the planted facts. Only tests and measuring scripts may call this: a drill never sees the answers. */

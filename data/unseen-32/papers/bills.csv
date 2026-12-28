@@ -1,0 +1,7 @@
+payee,service,account_ref,amount_usd,debit_day,paid_from
+Harlow Power and Gas,electricity and gas,HPG-220817,146.76,22,Northside Bank ending 6612
+Lakeshore Water,water,40-553-102,41.20,22,Northside Bank ending 6612
+Clearwire Fibre,internet,88-2417,59.99,22,Northside Bank ending 6612
+Tallis Mobile,phone,TM-7741093,38.50,22,Northside Bank ending 6612
+Stoneway Home Insurance,home insurance,SHI-552016,126.15,22,Northside Bank ending 6612
+Total,,,412.60,,
