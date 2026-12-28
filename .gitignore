@@ -11,6 +11,7 @@ docs/
 !README.md
 !AGENTS.md
 !data/*/papers/*.md
+!data/notes/*.md
 
 # Downloaded models and materials; art/fetch.py gets them again.
 art/cache/

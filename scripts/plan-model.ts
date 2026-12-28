@@ -11,6 +11,8 @@ import type { Model, ModelReply, ModelRequest } from '../src/model/model'
 export const PLAN_MODEL = 'claude-haiku-5-5'
 export const EFFORT = 'medium'
 const TIMEOUT_MS = 1_200_000
+/** How much of the plan's week may be used, as a share. PLAN_WEEK raises it for one run. */
+const WEEK = Number(process.env.PLAN_WEEK ?? 0.5)
 
 export interface PlanUse { fiveHour: number; week: number }
 
@@ -44,7 +46,7 @@ export class PlanModel implements Model {
   // An empty folder, so that no project's instructions are read in.
   private readonly folder = mkdtempSync(join(tmpdir(), 'plan-'))
 
-  constructor(private readonly most: PlanUse = { fiveHour: 0.75, week: 0.5 }, private readonly model = PLAN_MODEL) {}
+  constructor(private readonly most: PlanUse = { fiveHour: 0.75, week: WEEK }, private readonly model = PLAN_MODEL) {}
 
   async ask(request: ModelRequest): Promise<ModelReply> {
     if (this.use && (this.use.fiveHour > this.most.fiveHour || this.use.week > this.most.week)) {

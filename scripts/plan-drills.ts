@@ -2,9 +2,10 @@
  * Drills on the builder's computer through Claude Code, for testing without spending the live product's credit.
  * The prompts, checks and score are the ones the Sprites run. Box, the Sprites and the wipe are not part of it.
  * Usage: npm run plan-drills -- <drills of each> <house>...
+ * A house that already has its drills is left alone, so a check that was cut off carries on where it stopped. AT_ONCE runs several houses together.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runDrill } from '../src/drill/run'
 import { promptVersion } from '../src/drill/version'
@@ -17,8 +18,11 @@ const through = `Claude Code ${execFileSync('claude', ['--version'], { encoding:
 const out = join(import.meta.dirname, '..', 'proof', 'through-claude-code', promptVersion())
 mkdirSync(out, { recursive: true })
 const plan = new PlanModel()
-for (let i = 1; i <= Number(count); i++) {
-  for (const name of houses) {
+const done = (name: string) => readdirSync(out).filter((f) => f.startsWith(`${name}-2`)).length
+const waiting = Array.from({ length: Number(count) }, (_, i) => houses.filter((name) => done(name) <= i).map((name) => ({ i: i + 1, name }))).flat()
+await Promise.all(Array.from({ length: Number(process.env.AT_ONCE ?? 1) }, async () => {
+  for (let next = waiting.shift(); next; next = waiting.shift()) {
+    const { i, name } = next
     const { house, papers } = readHouse(name)
     const model = new RecordingModel(plan)
     const runId = `${name}-${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}-${i}`
@@ -30,4 +34,4 @@ for (let i = 1; i <= Number(count); i++) {
       console.log(`${runId}: FAILED ${(e as Error).message}`)
     }
   }
-}
+}))
