@@ -12,7 +12,7 @@ import { type Call, callsFile } from './calls'
 import { writeDown } from './deepgram'
 import { drill, fileAnswer, ROOT, seed } from './commands'
 import { Ledger, MONEY } from './ledger'
-import { missed, night } from './night'
+import { missed, night, oncePer } from './night'
 import { ownerServer } from './owner'
 import { paid, Refused } from './paid'
 import { serve } from './serve'
@@ -51,7 +51,7 @@ const keepAwake = async <T>(work: () => Promise<T>): Promise<T> => {
   return work().finally(() => tell('--release'))
 }
 
-const { values: { record, home, port, again, 'no-money': noMoney }, positionals: [command, folder] } = parseArgs({ allowPositionals: true, options: { record: { type: 'boolean' }, home: { type: 'string' }, port: { type: 'string' }, again: { type: 'boolean' }, 'no-money': { type: 'boolean' } } })
+const { values: { record, home, port, again, began, 'no-money': noMoney }, positionals: [command, folder] } = parseArgs({ allowPositionals: true, options: { record: { type: 'boolean' }, home: { type: 'string' }, port: { type: 'string' }, again: { type: 'boolean' }, began: { type: 'string' }, 'no-money': { type: 'boolean' } } })
 const boxCalls: Call[] = []
 const openBox = async () => {
   const keep = callsFile(join(HOME, 'calls.jsonl'))
@@ -74,7 +74,7 @@ if (command === 'seed') {
   writeWhole(join(HOME, 'runs', `${done.runId}.json`), { ...done, calls: [...boxCalls, ...(done.calls ?? [])] })
 } else if (command === 'night') {
   const root = home ?? ROOT
-  const end = await keepAwake(() => night({ ledger: openLedger(), box: openBox, standin: standinDoor(), state: stateOf(root), root, say, calls: boxCalls, ...(again ? { again } : {}) }))
+  const end = await keepAwake(() => night({ ledger: openLedger(), box: openBox, standin: standinDoor(), state: stateOf(root), root, say, calls: boxCalls, began: began === 'scheduled' || began === 'made up' ? began : 'by hand', ...(again ? { again } : {}) }))
   if (end.ran) say(`it cost $${end.ran.spent.usd.toFixed(4)}`)
   else {
     say(`no drill: ${end.why}`)
@@ -86,18 +86,19 @@ if (command === 'seed') {
   const ledger = noMoney ? new Ledger(':memory:', { ...MONEY, day: 0, total: 0, backup: 0 }) : openLedger()
   const at = Number(port ?? 8080)
   const state = stateOf(ROOT)
+  let onVisit = () => {}
   if (!noMoney) {
     // If the schedule missed a night, the first visitor to wake the Sprite sets it going. In its own process, so the page stays quick.
-    const catchUp = () => {
+    const catchUp = oncePer(10 * 60_000, () => {
       if (!missed(state)) return
       say('a night was missed, so the drill runs now')
       const to = openSync(join(HOME, 'night.log'), 'a')
-      spawn(process.execPath, [process.argv[1]!, 'night'], { detached: true, stdio: ['ignore', to, to] }).unref()
-    }
-    setTimeout(catchUp, 20_000)
-    setInterval(catchUp, 30 * 60_000)
+      spawn(process.execPath, [process.argv[1]!, 'night', '--began', 'made up'], { detached: true, stdio: ['ignore', to, to] }).unref()
+    })
+    setTimeout(catchUp, 5_000)
+    onVisit = catchUp
   }
-  serve({ app: HOME, nights: state.nightsFolder, ledger, standin: standinDoor(), deepgram: () => serviceUrl('deepgram'), salt: secret('salt'), log: say, calls }).listen(at, () => say(`the page is on port ${at}`))
+  serve({ app: HOME, nights: state.nightsFolder, ledger, standin: standinDoor(), deepgram: () => serviceUrl('deepgram'), salt: secret('salt'), log: say, calls, onVisit: () => onVisit() }).listen(at, () => say(`the page is on port ${at}`))
 } else if (command === 'owner') {
   const root = home ?? ROOT
   const state = stateOf(root)

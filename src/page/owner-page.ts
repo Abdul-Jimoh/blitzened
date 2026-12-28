@@ -21,12 +21,14 @@ export interface OwnerView {
   canRun: boolean
 }
 
+const BEGAN = { scheduled: 'on schedule', 'made up': 'made up for a missed night', 'by hand': 'started by hand' }
+
 const again = (canRun: boolean, label: string): Html | false => canRun && html`<form action="/again" method="post"><button type="submit">${label}</button></form>`
 
 const history = (nights: SavedDrill[], answers: FiledAnswer[]): Html | false => nights.length > 0 && html`<h2>Nights so far</h2><ol class="nights">${nights.map((n) => {
   const s = storyOf(n, n.papers ?? [])
   const answer = answers.find((a) => a.runId === n.runId)
-  return html`<li><b>${s.daysCoped} of ${s.days} days.</b> ${dateLine(s.ranOn, false)}, ${s.ranAt} UTC, on ${s.papers} papers.${s.questions[0] && ` It asked: ${answer?.ask ?? s.questions[0].ask}`}${answer && ` You said: “${answer.said}”`}</li>`
+  return html`<li><b>${s.daysCoped} of ${s.days} days.</b> ${dateLine(s.ranOn, false)}, ${s.ranAt} UTC${n.began && `, ${BEGAN[n.began]}`}, on ${s.papers} papers.${s.questions[0] && ` It asked: ${answer?.ask ?? s.questions[0].ask}`}${answer && ` You said: “${answer.said}”`}</li>`
 })}</ol>`
 
 /** The question on show, and how many there are to choose from. */

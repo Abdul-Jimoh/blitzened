@@ -47,11 +47,16 @@ export interface Story {
   seconds: number
 }
 
+/** By the nightly schedule, by the check for a night the schedule missed, or by a person. */
+export type Began = 'scheduled' | 'made up' | 'by hand'
+
 /** A drill as it is kept for the page. */
 export interface SavedDrill {
   runId: string
   through?: string
   house: string
+  /** What set it going. Drills from before there was a schedule don't say. */
+  began?: Began
   result: DrillResult
   /** What happened when the best questions were tried as if they had been answered. */
   tried?: Tried[]

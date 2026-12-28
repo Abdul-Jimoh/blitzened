@@ -62,5 +62,5 @@ echo "deployed; the stand-in's clean checkpoint is $checkpoint"
 
 # The nightly drill costs a few cents each time, so it is only switched on when asked for: NIGHTLY=on scripts/deploy.sh
 if [ "${NIGHTLY:-}" = on ]; then
-  fly sprites automations create -o "$FLY_ORG" "$KEEPER" night --cron '14 2 * * *' --exec --timeout 40m --after sleep_if_woken -- bash -lc "node $APP/keeper.mjs night"
+  fly sprites automations create -o "$FLY_ORG" "$KEEPER" night --cron '14 2 * * *' --exec --timeout 40m --after sleep_if_woken -- bash -lc "node $APP/keeper.mjs night --began scheduled"
 fi

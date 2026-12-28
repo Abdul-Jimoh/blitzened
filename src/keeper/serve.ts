@@ -21,13 +21,15 @@ export interface ServeOptions {
   salt: string
   log: (line: string) => void
   calls?: LogCall
+  /** Told of every request, so that a missed night can be noticed. */
+  onVisit?: () => void
   now?: () => Date
 }
 
 const tomorrow = (now: Date): string => new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10)
 
 /** The public page with real runs behind it. Whatever goes wrong with a run, the visitor sees a saved one. */
-export function serve({ app, nights, ledger, standin, deepgram, salt, log, calls, now = () => new Date() }: ServeOptions): Server {
+export function serve({ app, nights, ledger, standin, deepgram, salt, log, calls, onVisit = () => {}, now = () => new Date() }: ServeOptions): Server {
   const site = (name: string) => join(app, 'site', name)
   const refused = (e: unknown): { ok: false; why: 'failed' } | Extract<RunAnswer, { ok: false }> => {
     if (e instanceof Refused) return { ok: false, why: e.why }
@@ -35,7 +37,7 @@ export function serve({ app, nights, ledger, standin, deepgram, salt, log, calls
     log(`a visitor's run failed: ${(e as Error).name}`)
     return { ok: false, why: 'failed' }
   }
-  return pageServer({
+  const server = pageServer({
     data: savedData(join(app, 'public'), nights),
     folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house') },
     runOver: (page, who, onProgress) => paid(ledger, 'visitor', who, (limits) => runOnePage(standin, page, tomorrow(now()), limits, onProgress))
@@ -46,4 +48,6 @@ export function serve({ app, nights, ledger, standin, deepgram, salt, log, calls
     salt,
     now,
   })
+  server.on('request', () => onVisit())
+  return server
 }

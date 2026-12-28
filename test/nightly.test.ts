@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { missed, night } from '../src/keeper/night'
+import { missed, night, oncePer } from '../src/keeper/night'
 import { PRETEND_PAPER, pretendAnswer, questions } from '../src/story/question'
 import { afresh, aHome, NOW, papers, saved, standin } from './a-home'
 import { closeAll } from './fakes'
@@ -48,8 +48,9 @@ describe('a night', () => {
   it('keeps nothing when it breaks twice, so the page goes on telling the last good one', async () => {
     standin.breaks = 2
     const { options, state, fake } = await aHome()
-    expect(await night(options)).toEqual({ ran: null, why: 'failed' })
+    expect(await night({ ...options, began: 'scheduled' })).toEqual({ ran: null, why: 'failed' })
     expect(state.nights()).toEqual([])
+    expect(state.failures()).toMatchObject([{ began: 'scheduled', why: expect.stringContaining('broke') }])
     expect(fake.reports()).toEqual([])
   })
   it('waits for a visitor to finish', async () => {
@@ -59,6 +60,31 @@ describe('a night', () => {
     let waited = 0
     const end = await night({ ...options, wait: async () => { if (++waited === 3 && visitor.ok) ledger.end(visitor.id, { spent: { usd: 0, backupUsd: 0 } }) } })
     expect(end.ran).not.toBeNull()
+  })
+  it('leaves last night’s result and report in place when Box fails, and writes down why', async () => {
+    const { options, state, fake } = await aHome()
+    await night(options)
+    const [before] = state.nights()
+    const end = await night({ ...options, began: 'scheduled', now: () => new Date('2026-12-30T02:14:00Z'), box: async () => { throw new Error('Box GET: 503') } })
+    expect(end).toEqual({ ran: null, why: 'failed' })
+    expect(state.nights()).toEqual([before])
+    expect(fake.reports()).toHaveLength(1)
+    expect(state.failures()[0]).toMatchObject({ began: 'scheduled', why: 'Box GET: 503' })
+  })
+  it('happens once when two processes start it at the same moment', async () => {
+    const { options, state } = await aHome()
+    const wait = () => new Promise<void>((r) => setTimeout(r, 5))
+    const ends = await Promise.all([night({ ...options, began: 'scheduled', wait }), night({ ...options, began: 'made up', wait })])
+    expect(ends.filter((e) => e.ran)).toHaveLength(1)
+    expect(ends.find((e) => !e.ran)).toEqual({ ran: null, why: 'done already' })
+    expect(state.nights()).toHaveLength(1)
+  })
+  it('says what set it going', async () => {
+    for (const [began, says] of [[undefined, 'by hand'], ['scheduled', 'scheduled'], ['made up', 'made up']] as const) {
+      const { options, state } = await aHome()
+      await night({ ...options, ...(began ? { began } : {}) })
+      expect(state.nights()[0]!.began).toBe(says)
+    }
   })
   it('does not start without money', async () => {
     const { options } = await aHome({ total: 0 })
@@ -78,4 +104,15 @@ it('a missed night is noticed after 26 hours, and never on a home that has had n
 it('a made-up answer is only offered for a fact, never for what replaces a paper or a phone', () => {
   const kinds = questions(saved.result).map((q) => [q.kind, pretendAnswer(q) !== null])
   for (const [kind, offered] of kinds) expect(offered).toBe(kind === 'missing')
+})
+
+it('ten visits at once ask for a missed night only once, and again after a while if it is still missing', () => {
+  let asked = 0
+  let now = 0
+  const visit = oncePer(600_000, () => { asked++ }, () => now)
+  for (let i = 0; i < 10; i++) visit()
+  expect(asked).toBe(1)
+  now = 600_000
+  visit()
+  expect(asked).toBe(2)
 })
