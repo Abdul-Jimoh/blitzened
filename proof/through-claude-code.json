@@ -142,7 +142,7 @@
    "rightAtTheTime": 1,
    "right": 3,
    "coped": "3",
-   "found": "3 of 5",
+   "found": "4 of 5",
    "falseAlarms": 2
   },
   {
@@ -162,7 +162,7 @@
    "rightAtTheTime": 1,
    "right": 5,
    "coped": "5",
-   "found": "3 of 5",
+   "found": "5 of 5",
    "falseAlarms": 0
   },
   {
@@ -172,8 +172,8 @@
    "rightAtTheTime": 0,
    "right": 7,
    "coped": "7",
-   "found": "2 of 5",
-   "falseAlarms": 4
+   "found": "3 of 5",
+   "falseAlarms": 3
   },
   {
    "house": "unseen-25",
@@ -182,8 +182,8 @@
    "rightAtTheTime": 0,
    "right": 10,
    "coped": "6",
-   "found": "4 of 5",
-   "falseAlarms": 1
+   "found": "5 of 5",
+   "falseAlarms": 0
   },
   {
    "house": "unseen-9",
@@ -635,7 +635,7 @@
    "run": "unseen-21-20261228092100475-1",
    "house": "unseen-21",
    "planted": 5,
-   "found": 3,
+   "found": 4,
    "falseAlarms": [
     "d6-check-in",
     "d7-driver"
@@ -661,7 +661,7 @@
    "run": "unseen-23-20261228091736411-1",
    "house": "unseen-23",
    "planted": 5,
-   "found": 3,
+   "found": 5,
    "falseAlarms": [],
    "daysCoped": 5,
    "rightCount": 5,
@@ -672,12 +672,11 @@
    "run": "unseen-24-20261228092056432-1",
    "house": "unseen-24",
    "planted": 5,
-   "found": 2,
+   "found": 3,
    "falseAlarms": [
     "d9-return",
     "d9-dental",
-    "d11-renewal",
-    "d12-sprinkler"
+    "d11-renewal"
    ],
    "daysCoped": 7,
    "rightCount": 7,
@@ -689,10 +688,8 @@
    "run": "unseen-25-20261228092310212-1",
    "house": "unseen-25",
    "planted": 5,
-   "found": 4,
-   "falseAlarms": [
-    "d12-ruth"
-   ],
+   "found": 5,
+   "falseAlarms": [],
    "daysCoped": 6,
    "rightCount": 10,
    "saidThen": 3,

@@ -138,6 +138,10 @@ describe('the day of a job', () => {
     const r = await run(listing((jobs) => jobs.push({ title: 'Give the tablet', thing: 'tablet', proof: { paper: 'pickle-the-cat.md', quote: 'Thyroid tablet: one 2.5 mg tablet each morning' }, when: { paper: 'pickle-the-cat.md', quote: 'Sunday 10 January 2027' } }))).catch((e: Error) => e.message)
     expect(r).toContain('steps:d1-tablet')
   })
+  it('leaves fetching more of a daily tablet on its own day', async () => {
+    const r = await run(listing((jobs) => jobs.push({ title: 'Collect more tablets', thing: 'tablet', proof: { paper: 'pickle-the-cat.md', quote: 'Thyroid tablet: one 2.5 mg tablet each morning' }, when: { paper: 'pickle-the-cat.md', quote: 'Sunday 10 January 2027' } }))).catch((e: Error) => e.message)
+    expect(r).toContain('steps:d7-tablet')
+  })
 })
 
 describe('a drill that assumes an answer', () => {

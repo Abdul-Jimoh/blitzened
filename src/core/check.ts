@@ -61,6 +61,34 @@ export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   return ONLINE.test(step.text) || !byPhoneOrInPerson ? line : null
 }
 
+const LOGS_IN = /\b(?:log(?:ging)?[ -]?(?:in|on)|sign(?:ing)?[ -]?in|(?:each|every) login)\b/i
+const ONLINE_BANK = /\b(?:online|internet|mobile) banking\b|\bbanking app\b/i
+
+/** Paying "by online banking" is no plan if another paper says that the bank's login sends a code to the owner. */
+function bankSendsCode(step: Step, papers: Paper[]): { paper: Paper; line: string } | null {
+  const from = paperNamed(papers, step.source.paper)
+  if (!from || !linesOf(from, step.source.quote).some((l) => ONLINE_BANK.test(l))) return null
+  for (const paper of papers) {
+    if (!/\bbank/i.test(paper.text)) continue
+    const line = paper.text.split('\n').map(normalise).find((l) => sendsCodeToOwner(l) && sentencesOf(l).some((s) => LOGS_IN.test(s)))
+    if (line) return { paper, line }
+  }
+  return null
+}
+
+/** "The padlock code is held by the engineer": the code, and who has it. */
+const HELD_BY = /\b((?:[\w-]+ )?(?:code|pin|password|passcode|combination))\b[^.;]*?\b(?:is|are) (?:held|kept|known)(?: only)? (?:by|with) ((?:the |our |my )?[\w'-]+(?: [A-Z][\w'-]+)*)/i
+
+/** A code that only somebody else has, when the plan neither has it nor gets it from them. */
+function heldElsewhere(sentence: string, step: Step, index: number, plan: Plan): string | null {
+  const held = normalise(sentence).match(HELD_BY)
+  if (!held) return null
+  const [code, holder] = [held[1]!.toLowerCase(), held[2]!.replace(/^(?:the|our|my) /i, '')]
+  const key = code.split(' ').at(-1)!
+  if (step.needs.some((n) => hasWord(n.what, key) && met(n, index, plan))) return null
+  return plan.steps.slice(0, index + 1).some((s) => reaches(s, holder, plan)) ? null : code
+}
+
 const NOUN = '(?:number|reference|ref|pin|code|password|id)'
 const DEMAND = new RegExp(`\\b(?:quot(?:e|ing)|giv(?:e|ing)|enter(?:ing)?|provid(?:e|ing)|stat(?:e|ing)|needs?|requires?|without|with)\\s+(?:your|our|the|my|their|his|her|its|a|an)\\s+((?:[\\w'-]+\\s+){1,2}?${NOUN})\\b`, 'gi')
 
@@ -262,6 +290,32 @@ function expiryFor(paper: Paper, quote: string): Expiry | null {
   return own ?? (/\.csv$/i.test(paper.name) ? null : expiryOf({ ...paper, text: top }))
 }
 
+const DOCUMENT = '(?:card|slip|pass|permit|label|form|voucher|ticket|certificate|prescription|licen[cs]e|coupon)'
+const DOCUMENT_NAMED = new RegExp(`\\b((?:[\\w'-]+ ){0,3})(${DOCUMENT})\\b`, 'gi')
+
+/**
+ * A plan that takes "the repeat prescription slip" along needs it to be valid still, even if it never mentions the date. An end date
+ * belongs to the document named last before it.
+ */
+function documentRanOut(step: Step, { papers, date, stillFine }: Plan): { paper: Paper; line: string } | null {
+  for (const [, before, noun] of normalise(step.text).matchAll(DOCUMENT_NAMED)) {
+    const kind = meaningfulWords(before!)
+    if (kind.length === 0) continue
+    for (const paper of papers) {
+      let named = ''
+      for (const line of paper.text.split('\n').map(normalise)) {
+        if (!line || line.startsWith('#')) named = ''
+        if (new RegExp(`\\b${DOCUMENT}s?\\b`, 'i').test(line)) named = line
+        if (hasWord(named, noun!) && kind.some((w) => hasWord(named, w)) && !stillFine?.includes(line)) {
+          const end = expiryOf({ ...paper, text: line })
+          if (end && end.date < date) return { paper, line: end.line }
+        }
+      }
+    }
+  }
+  return null
+}
+
 /** The blocks of a section that can make demands of this step: a bullet speaks only for itself. */
 function blocksFor(step: Step, section: string, numbers: string[]): string[] {
   const wanted = normalise(step.source.quote)
@@ -282,8 +336,14 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
     if (from && end && end.date < date && !plan.stillFine?.includes(end.line)) return stuck('expired', `something still valid: ${from.name} ran out on ${end.date}`, from.name, [end.line])
   }
 
+  const old = documentRanOut(step, plan)
+  if (old) return stuck('expired', `something still valid: ${old.paper.name} ran out on ${expiryOf({ ...old.paper, text: old.line })!.date}`, old.paper.name, [old.line])
+
   const codeLine = needsOwnerPhone(step, papers)
   if (codeLine) return stuck('owner_phone', "a code that is sent to the owner's own phone", paper.name, [codeLine])
+
+  const bank = bankSendsCode(step, papers)
+  if (bank) return stuck('owner_phone', "a code that is sent to the owner's own phone", bank.paper.name, [bank.line])
 
   const section = sectionWith(paper, step.source.quote)
   const numbers = numbersFor(step, plan)
@@ -297,7 +357,8 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
     if (numbers.length === 0) return stuck('missing', asked ? `a phone number for ${asked}` : 'a phone number', paper.name, linesOf(paper, step.source.quote))
   }
 
-  for (const need of step.needs) {
+  // What no paper gives is named before what a paper gives and the plan only copied badly.
+  for (const need of [...step.needs.filter((n) => !n.value), ...step.needs.filter((n) => n.value)]) {
     if (met(need, index, plan) || canLookUp(need.what, step)) continue
     const from = paperNamed(papers, need.source.paper)
     const lines = from && findQuote(papers, need.source) ? linesOf(from, need.source.quote) : linesOf(paper, step.source.quote)
@@ -310,6 +371,11 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   const asks = blocks.map((b) => sentencesOf(b).filter((x) => !LETS_SELF_IN.test(x) && !(step.action === 'pay' && OTHERS_NEED.test(x))).join(' '))
   for (const demand of asks.flatMap(demandsIn)) {
     if (!demandMet(demand, index, paper, plan)) return stuck('missing', `the ${demand}`, paper.name, linesAbout(paper, demand))
+  }
+
+  for (const sentence of asks.flatMap(sentencesOf)) {
+    const code = heldElsewhere(sentence, step, index, plan)
+    if (code) return stuck('missing', `the ${code}`, paper.name, linesOf(paper, sentence))
   }
 
   for (const block of blocks) {

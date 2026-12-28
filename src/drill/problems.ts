@@ -93,6 +93,9 @@ function thingOf(raw: RawProblem, papers: Paper[]): string {
 
 interface RawProblem { title: string; thing: string; proof: Quote; when: Quote }
 
+/** Fetching or arranging something is done once. "Two a day" on its line is how it is used, not how often it is fetched. */
+const ONCE = /^\W*(?:collect|pick up|fetch|get|buy|order|re-?order|renew|refill|request|return|send|post|book)\b/i
+
 type Day = { day: number } | { reason: string; ask?: string }
 
 /**
@@ -113,7 +116,7 @@ function dayOf(raw: RawProblem, house: House, papers: Paper[]): Day {
   if ('unclear' in when) return { reason: 'no day can be read in the papers for it', ask: `no date or weekday can be read in "${raw.when.quote}". Quote the words that give one, or leave "when" empty if no paper does` }
   if ('outside' in when) return { reason: 'it falls outside the drill' }
   // A daily job quoted by its last day only: the rest of the line says it is daily.
-  const line = linesOf(paper, raw.when.quote).filter(isDaily).map(read).find((w) => 'day' in w && w.day < when.day)
+  const line = (ONCE.test(raw.title) ? [] : linesOf(paper, raw.when.quote)).filter(isDaily).map(read).find((w) => 'day' in w && w.day < when.day)
   return { day: line && 'day' in line ? line.day : when.day, ...(when.several ? { ask: `"${raw.when.quote}" has more than one date in it. Quote only the one that matters` } : {}) }
 }
 

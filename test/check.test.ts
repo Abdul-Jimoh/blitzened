@@ -394,6 +394,48 @@ describe('plans', () => {
   })
 })
 
+describe('what the third check walked past', () => {
+  const bills: Problem = { ...problem, id: 'basic-regular-bills', thing: 'bills', basic: true, proof: q('', '') }
+  const house: Paper = { name: 'house.md', text: 'Bills are paid by online banking from the joint account.' }
+  const payOnline = step('do', 'Pay the bills by online banking.', q('house.md', 'Bills are paid by online banking from the joint account.'))
+  const bank = (text: string): Paper => ({ name: 'bank.eml', text: `Your bank\n${text}` })
+  const paid = (text: string) => checkPlan(bills, [payOnline], [house, bank(text)], DAY4)
+
+  it('can’t bank online if logging in sends a code to the owner', () => {
+    expect(paid("Logging in needs a one-time code sent by text to the owner's mobile.").stuck).toMatchObject({ kind: 'owner_phone', paper: 'bank.eml' })
+  })
+  it('can bank online if the code is only for something else', () => {
+    expect(paid("A new payee needs a one-time code sent by text to the owner's mobile.").ok).toBe(true)
+    expect(paid('Logging in needs the card reader in the desk drawer.').ok).toBe(true)
+  })
+
+  const ladder = (more = ''): Paper => ({ name: 'roof.md', text: `An engineer checks the inverter at 10:00. The padlock code for the roof ladder is held by the engineer, who will phone the owner.${more}` })
+  const inverter: Problem = { ...problem, id: 'inverter', thing: 'inverter', proof: q('roof.md', 'An engineer checks the inverter at 10:00.') }
+  const letIn = (paper: Paper, needs: Need[] = []) => checkPlan(inverter, [step('do', 'Unlock the roof ladder for the engineer at 10:00.', q('roof.md', 'An engineer checks the inverter at 10:00.'), needs)], [paper], DAY4)
+  it('is stuck on a code that only somebody else has', () => {
+    expect(letIn(ladder()).stuck).toMatchObject({ kind: 'missing', what: 'the padlock code' })
+  })
+  it('is not stuck if a paper gives that code', () => {
+    const paper = ladder('\nThe padlock code is 4471.')
+    expect(letIn(paper, [{ what: 'padlock code', value: '4471', source: q('roof.md', 'The padlock code is 4471.') }]).ok).toBe(true)
+  })
+
+  const slips = (until: string): Paper => ({ name: 'folder.md', text: `Repeat slip for Biscuit, from the vet\nValid until: ${until}\n\nParking permit for the car\nValid until: 01/01/2020` })
+  const cat: Paper = { name: 'cat.md', text: 'Collect the tablets for Biscuit from Riverside Pharmacy, 4 High Street. Take the repeat slip.' }
+  const collect = (until: string) => checkPlan({ ...problem, thing: 'tablets', proof: q('cat.md', 'Collect the tablets') }, [step('visit', 'Take the repeat slip to Riverside Pharmacy, 4 High Street, and collect the tablets.', q('cat.md', 'Collect the tablets for Biscuit from Riverside Pharmacy, 4 High Street.'))], [cat, slips(until)], DAY4)
+  it('is stuck on a slip that ran out in another paper, even if the plan never mentions its date', () => {
+    expect(collect('02/01/2027').stuck).toMatchObject({ kind: 'expired', paper: 'folder.md' })
+  })
+  it('takes no notice of another document that ran out beside it', () => {
+    expect(collect('20/01/2027').ok).toBe(true)
+  })
+
+  it('names what no paper gives before what the plan only copied badly', () => {
+    const needs: Need[] = [{ what: 'appointment time', value: '14:20', source: q('bill.txt', 'no such line in it') }, { what: 'booking reference', source: q('bill.txt', 'You must quote your account number.') }]
+    expect(checkPlan(problem, [step('do', 'Go to the appointment.', q('bill.txt', 'Electricity bill'), needs)], [bill], DAY4).stuck?.what).toBe('the booking reference')
+  })
+})
+
 describe('score', () => {
   const v = (day: number, ok: boolean) => ({ problemId: `d${day}`, day, ok, steps: [] })
   it('is the day before the first stuck one, or every day', () => {
