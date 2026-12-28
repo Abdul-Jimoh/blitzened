@@ -1,0 +1,11 @@
+{
+  "writtenBy": "the builder: the sample house with its questions answered",
+  "hidden": [],
+  "controls": [
+    { "paper": "answer-ines.md", "proofSpan": "Ines's phone number is 555-0147." },
+    { "paper": "answer-pickle.md", "proofSpan": "Pickle's new thyroid dose is one 5 mg tablet each morning" },
+    { "paper": "answer-permit.md", "proofSpan": "The paper permit is PV-210" },
+    { "paper": "answer-boiler.md", "proofSpan": "The new plan number is HS-K902" }
+  ],
+  "notOwned": ["car", "dog"]
+}
