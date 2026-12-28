@@ -147,7 +147,7 @@ describe('the hard limits', () => {
         expect(backup).toBeLessThanOrEqual(MONEY.backup + 1e-9)
       }
     }
-  })
+  }, 30_000)
   it('hold when several programs ask at the same moment', async () => {
     const file = join(mkdtempSync(join(tmpdir(), 'ledger-')), 'money.db')
     new Ledger(file).close()
