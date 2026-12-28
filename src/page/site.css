@@ -316,3 +316,11 @@ dialog.paper form { float: right }
 }
 @media (max-width: 37.49rem) and (min-height: 26.3rem) { .js .drill .ask .card { max-height: 66svh } .js .drill .stop .card { max-height: 52svh } }
 .js .out.bare { display: block; max-width: 44rem }
+/* The four buttons fit side by side on the narrowest phones. */
+@media (max-width: 24rem) and (min-height: 26.3rem) {
+  .js .controls { gap: .35rem; grid-template-columns: 1fr 1.15fr 1fr auto }
+  .js .calm .controls { grid-template-columns: 1fr 1fr auto }
+  .js .controls button { padding-inline: .3rem; font-size: 1rem }
+  .js .controls [data-go='play'] { min-width: 0 }
+  .js .controls [data-go='all'] { padding-inline: .45rem }
+}
