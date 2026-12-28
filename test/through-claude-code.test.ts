@@ -31,4 +31,9 @@ describe('drills through Claude Code, marked again from the raw replies', () => 
     expect(check.filter((m) => (m.saidThen ?? m.daysCoped) === m.rightCount)).toHaveLength(4)
     expect(check.filter((m) => m.daysCoped === m.rightCount)).toHaveLength(8)
   })
+  it('keep the answered house as it was: two of three right when run, and all three once a plan may ask the person it rings', () => {
+    const answered = marks.filter((m) => m.house === 'answered-house')
+    expect(answered.map((m) => m.saidThen ?? m.daysCoped).sort((a, b) => a - b)).toEqual([3, 12, 12])
+    expect(answered.map((m) => m.daysCoped)).toEqual([12, 12, 12])
+  })
 })

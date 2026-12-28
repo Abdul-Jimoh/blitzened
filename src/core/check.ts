@@ -165,13 +165,20 @@ function reaches(step: Step, name: string, plan: Plan): boolean {
   return ['call', 'message'].includes(step.action) && hasWord(step.text, name) && numbersFor(step, plan).some((n) => numberBelongsTo(n, name, plan.papers))
 }
 
-/** Someone the papers say knows it, whom an earlier step has really reached. */
+/** Whether a sentence in the papers says that this person has the thing, such as "Ines has the account number". */
+function saysTheyHold(name: string, thing: string[], papers: Paper[]): boolean {
+  return papers.some((p) => sentencesOf(normalise(p.text)).some((s) => HOLDS(name).test(s) && thing.some((w) => hasWord(s, w))))
+}
+
+/** Someone the papers say knows it, whom this step or an earlier one has really reached. The call in which you ask for it is how you get it. */
 function askable(need: Need, index: number, plan: Plan): boolean {
   const name = need.askedFrom?.trim()
-  if (!name || !findQuote(plan.papers, need.source) || !hasWord(need.source.quote, name)) return false
+  if (!name || !findQuote(plan.papers, need.source)) return false
   const thing = need.what.toLowerCase().split(/[^\p{L}\d]+/u).filter((w) => w.length > 2 && !['the', 'number', 'code'].includes(w))
-  if (thing.length > 0 && !thing.some((w) => hasWord(need.source.quote, w))) return false
-  return plan.steps.slice(0, index).some((s) => reaches(s, name, plan))
+  if (!hasWord(need.source.quote, name)) {
+    if (!saysTheyHold(name, thing, plan.papers)) return false
+  } else if (thing.length > 0 && !thing.some((w) => hasWord(need.source.quote, w))) return false
+  return plan.steps.slice(0, index + 1).some((s) => reaches(s, name, plan))
 }
 
 function met(need: Need, index: number, plan: Plan): boolean {
@@ -329,6 +336,12 @@ function unwritten(problem: Problem, plan: Plan): Stuck | null {
   return null
 }
 
+/** The stand-in says it lacks something, but its own plan rings the person who has it and asks. */
+function asksHolderOf(stoppedBy: StoppedBy, plan: Plan): boolean {
+  return plan.steps.some((step) => holdersIn(step, plan.papers).some((name) =>
+    reaches(step, name, plan) && saysTheyHold(name, meaningfulWords(stoppedBy.what).filter((w) => w !== name.toLowerCase()), plan.papers)))
+}
+
 /** True if the line that ran out stands apart from every line the plan relies on, so it may be about something else. */
 export function mayBeUnrelated(stuck: Stuck, steps: Step[], papers: Paper[]): boolean {
   const paper = paperNamed(papers, stuck.paper)
@@ -355,6 +368,6 @@ export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date
     if (s) return verdict(s)
   }
   const left = unwritten(problem, plan)
-  if (left || !stoppedBy || !findQuote(papers, stoppedBy.source) || steps.some((s) => canLookUp(stoppedBy.what, s))) return verdict(left)
+  if (left || !stoppedBy || !findQuote(papers, stoppedBy.source) || steps.some((s) => canLookUp(stoppedBy.what, s)) || asksHolderOf(stoppedBy, plan)) return verdict(left)
   return verdict(stuck('missing', withThe(stoppedBy.what), stoppedBy.source.paper, linesOf(paperNamed(papers, stoppedBy.source.paper)!, stoppedBy.source.quote)))
 }

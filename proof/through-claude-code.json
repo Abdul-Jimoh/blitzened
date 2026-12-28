@@ -6,6 +6,16 @@
  "promptVersion": "c289e550e5",
  "houses": [
   {
+   "house": "answered-house",
+   "drills": 3,
+   "countRight": 3,
+   "rightAtTheTime": 2,
+   "right": 12,
+   "coped": "12 12 12",
+   "found": "0 of 0",
+   "falseAlarms": 0
+  },
+  {
    "house": "sample-house",
    "drills": 3,
    "countRight": 3,
@@ -87,6 +97,40 @@
   }
  ],
  "runs": [
+  {
+   "run": "answered-house-20261228084503167-1",
+   "house": "answered-house",
+   "planted": 0,
+   "found": 0,
+   "falseAlarms": [],
+   "daysCoped": 12,
+   "rightCount": 12,
+   "seconds": 99.9,
+   "calls": 21
+  },
+  {
+   "run": "answered-house-20261228084643097-2",
+   "house": "answered-house",
+   "planted": 0,
+   "found": 0,
+   "falseAlarms": [],
+   "daysCoped": 12,
+   "rightCount": 12,
+   "saidThen": 3,
+   "seconds": 127.4,
+   "calls": 23
+  },
+  {
+   "run": "answered-house-20261228084850549-3",
+   "house": "answered-house",
+   "planted": 0,
+   "found": 0,
+   "falseAlarms": [],
+   "daysCoped": 12,
+   "rightCount": 12,
+   "seconds": 114,
+   "calls": 21
+  },
   {
    "run": "sample-house-20261227190942338-1",
    "house": "sample-house",
