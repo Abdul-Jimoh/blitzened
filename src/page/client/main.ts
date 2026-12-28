@@ -48,7 +48,10 @@ class House {
       const picture = await moving(this.stage, places, size, () => this.still && this.use(this.still))
       if (picture && !wantsStill()) this.use(picture)
       else picture?.stop()
-    } catch { /* The still house is already there, and says the same. */ }
+    } catch (error) {
+      // The still house is already there, and says the same.
+      console.info('The moving house could not start, so the still one is shown.', error)
+    }
   }
 
   private use(picture: Picture): void {

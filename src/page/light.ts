@@ -14,22 +14,30 @@ export const LIGHT = Float32Array.from({ length: 256 }, (_, i) => {
   return v / Math.max(0.004, 1 - v)
 })
 
+const smooth = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c) }
+/** One lamp's picture is cut to where its light reaches. The last of it fades, so that the cut doesn't show on the wall. */
+const FADE = 0.09
+const fade = (u: number) => smooth(u / FADE) * smooth((1 - u) / FADE)
+
 export function addLight(sum: Float32Array, wide: number, high: number, data: ArrayLike<number>, w: number, h: number, channels: 3 | 4, at: Box, level: number): void {
   const [left, top] = [Math.round(at.x * wide), Math.round(at.y * high)]
+  const across = Float32Array.from({ length: w }, (_, i) => (at.w === 1 ? 1 : fade((i + 0.5) / w)))
   for (let j = 0; j < h && top + j < high; j++) {
     let from = j * w * channels
     let to = ((top + j) * wide + left) * 3
+    const down = level * (at.w === 1 ? 1 : fade((j + 0.5) / h))
     for (let i = 0; i < w && left + i < wide; i++, from += channels, to += 3) {
-      sum[to]! += level * LIGHT[data[from]!]!
-      sum[to + 1]! += level * LIGHT[data[from + 1]!]!
-      sum[to + 2]! += level * LIGHT[data[from + 2]!]!
+      const share = down * across[i]!
+      sum[to]! += share * LIGHT[data[from]!]!
+      sum[to + 1]! += share * LIGHT[data[from + 1]!]!
+      sum[to + 2]! += share * LIGHT[data[from + 2]!]!
     }
   }
 }
 
 /** How much of the picture shows this near an edge, so that the wall runs into the page without a line. */
 export function edge(u: number, v: number): number {
-  const soft = (d: number, over: number) => { const t = Math.min(1, Math.max(0, d / over)); return t * t * (3 - 2 * t) }
+  const soft = (d: number, over: number) => smooth(d / over)
   return soft(u, 0.16) * soft(1 - u, 0.14) * soft(v, 0.05) * soft(1 - v, 0.2)
 }
 
