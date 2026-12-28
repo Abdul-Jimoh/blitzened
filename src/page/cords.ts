@@ -24,23 +24,11 @@ export const along = (places: Pick<Places, 'cords'>, lamp: Lamp): Point[] => pla
 
 export interface Placed { left: number; top: number; scale: number }
 
-/** Puts the part of the picture that a framing asks for in the middle of the space there is. Pixels per centimetre, and where the picture's corner goes. */
-export function place(framing: Framing, area: { left: number; top: number; width: number; height: number }, places: Pick<Places, 'lamps' | 'cords'>, about?: Lamp): Placed {
-  const lamp = about && places.lamps[about]
-  let box = { x: 13, w: 84, top: 1, bottom: 118.5 }
-  if (framing === 'days' || framing === 'papers') box = { x: 13, w: 84, top: 1, bottom: 127.5 }
-  if (framing === 'close' && about && lamp) {
-    const end = along(places, about).at(-1)!
-    const middle = (lamp[0] * WIDE + end[0]) / 2
-    const top = Math.max(1, lamp[1] * TALL - 14)
-    box = { x: middle - 27, w: 54, top, bottom: end[1] + DROP.clip + 16 }
-  }
-  // A narrow screen may lose the ends of the shelf, never a room.
-  const needed = framing === 'close' ? 40 : 64
-  const scale = Math.min(area.height / (box.bottom - box.top), area.width / Math.min(box.w, Math.max(needed, 0)))
-  const x = box.x + box.w / 2
-  const y = (box.top + box.bottom) / 2
-  return { scale, left: area.left + area.width / 2 - x * scale, top: area.top + area.height / 2 - y * scale }
+/** Puts the whole house in the middle of the space there is. Pixels per centimetre, and where the picture's corner goes. A narrow screen may lose the ends of the shelf, never a room, a cord or a paper. */
+export function place(framing: Framing, area: { left: number; top: number; width: number; height: number }): Placed {
+  const box = framing === 'opening' ? { x: 55, w: 67, top: 1, bottom: 118.5 } : { x: 54.2, w: 75, top: 1, bottom: 127.5 }
+  const scale = Math.min(area.height / (box.bottom - box.top), area.width / box.w)
+  return { scale, left: area.left + area.width / 2 - box.x * scale, top: area.top + area.height / 2 - ((box.top + box.bottom) / 2) * scale }
 }
 
 const n = (v: number) => String(Math.round(v * 100) / 100)

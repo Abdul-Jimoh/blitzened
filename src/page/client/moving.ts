@@ -681,7 +681,7 @@ class Moving implements Picture {
   private target(): Placed {
     const stage = this.stage.root.getBoundingClientRect()
     const a = this.stage.area.getBoundingClientRect()
-    return place(this.scene?.framing ?? 'opening', { left: a.left - stage.left, top: a.top - stage.top, width: a.width, height: a.height }, this.places, this.scene?.about)
+    return place(this.scene?.framing ?? 'opening', { left: a.left - stage.left, top: a.top - stage.top, width: a.width, height: a.height })
   }
   private resize(): void {
     const { width, height } = this.stage.root.getBoundingClientRect()

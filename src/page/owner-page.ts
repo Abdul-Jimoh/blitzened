@@ -52,8 +52,6 @@ export function ownerPage(view: OwnerView): { title: string; body: Html; head?: 
   const story = last && storyOf(last, last.papers ?? [])
   const steps = story ? stepsOf({ ...story, questions: question ? [question] : [] }) : []
   const step = steps.find((s) => s.kind === (answered ? 'filed' : 'question')) ?? steps.at(-1)
-  // Beside a form there is no room to go close, so the whole house stays in view.
-  if (step) step.scene.framing = 'days'
   if (step && answered) for (const h of step.scene.hangs) if (h.paper === 'your-answer.md') { h.paper = answered.file; h.quote = answered.said }
   const papers = [...(last?.papers ?? []), ...(answered ? [{ name: answered.file, text: `Question: ${answered.ask}\n\n${answered.said}` }] : [])]
   const words = (): { title: string; body: Html } => {

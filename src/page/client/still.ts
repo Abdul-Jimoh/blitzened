@@ -29,7 +29,7 @@ export class Still implements Picture {
     if (!this.scene) return
     const stage = this.stage.root.getBoundingClientRect()
     const a = this.stage.area.getBoundingClientRect()
-    const { left, top, scale } = place(this.scene.framing, { left: a.left - stage.left, top: a.top - stage.top, width: a.width, height: a.height }, this.places, this.scene.about)
+    const { left, top, scale } = place(this.scene.framing, { left: a.left - stage.left, top: a.top - stage.top, width: a.width, height: a.height })
     const { style } = this.stage.frame
     style.width = `${WIDE * scale}px`
     style.height = `${TALL * scale}px`

@@ -6,8 +6,8 @@ export type End = 'key' | 'paper' | 'clip' | 'coil' | 'none' | 'loose'
 
 export interface Hang { lamp: Lamp; end: End; paper?: string; quote?: string; /** From 0 to 1. */ level: number }
 
-/** Which part of the house is in view: all of it with the key, all of it with papers, or the stuck room and its clip. */
-export type Framing = 'opening' | 'days' | 'close' | 'papers'
+/** The whole house is always in view: with the key under it, or with the papers. */
+export type Framing = 'opening' | 'papers'
 
 export interface Scene {
   hangs: Hang[]
@@ -48,18 +48,18 @@ export function stepsOf(story: Story): Step[] {
   const dayStep = (day: number, settled: string[], answer?: Parameters<typeof hangs>[3]): Step => {
     const jobs = story.jobs.filter((j) => j.day === day)
     const about = jobs.find((j) => j.lamp)?.lamp ?? undefined
-    return { id: `day-${day}`, kind: 'day', day, jobs, scene: { hangs: hangs(story, lampsOn(story, day, settled), day, answer), key: false, framing: 'days', ...(about ? { about } : {}) }, ...(answer ? { after: true as const } : {}) }
+    return { id: `day-${day}`, kind: 'day', day, jobs, scene: { hangs: hangs(story, lampsOn(story, day, settled), day, answer), key: false, framing: 'papers', ...(about ? { about } : {}) }, ...(answer ? { after: true as const } : {}) }
   }
   const last = Math.min(story.days, story.daysCoped + 1)
   for (let day = 1; day <= last; day++) steps.push(dayStep(day, []))
   const stopped = steps.at(-1)!
   const asked = story.questions[0]
   if (story.daysCoped >= story.days || !asked) return steps
-  steps.push({ id: 'stop', kind: 'stop', day: last, jobs: story.jobs.filter((j) => !j.ok), scene: { ...stopped.scene, framing: 'close' } })
-  steps.push({ id: 'question', kind: 'question', jobs: story.jobs.filter((j) => asked.jobs.includes(j.id)), scene: { ...stopped.scene, framing: 'close' } })
+  steps.push({ id: 'stop', kind: 'stop', day: last, jobs: story.jobs.filter((j) => !j.ok), scene: stopped.scene })
+  steps.push({ id: 'question', kind: 'question', jobs: story.jobs.filter((j) => asked.jobs.includes(j.id)), scene: stopped.scene })
   const answer = { paper: ANSWER_PAPER, quote: '', jobs: asked.jobs }
   if (asked.copes <= story.daysCoped) return steps
-  steps.push({ id: 'filed', kind: 'filed', day: last, jobs: steps.at(-1)!.jobs, after: true, scene: { hangs: hangs(story, lampsOn(story, last, asked.jobs), last, answer), key: false, framing: 'days', ...(stopped.scene.about ? { about: stopped.scene.about } : {}) } })
+  steps.push({ id: 'filed', kind: 'filed', day: last, jobs: steps.at(-1)!.jobs, after: true, scene: { hangs: hangs(story, lampsOn(story, last, asked.jobs), last, answer), key: false, framing: 'papers', ...(stopped.scene.about ? { about: stopped.scene.about } : {}) } })
   const end = Math.min(story.days, asked.copes + 1)
   for (let day = last + 1; day <= end; day++) steps.push(dayStep(day, asked.jobs, answer))
   return steps
