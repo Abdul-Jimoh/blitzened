@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A nightly fire drill for the person who runs the home.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
