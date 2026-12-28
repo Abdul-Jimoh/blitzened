@@ -1,5 +1,5 @@
 {
- "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses.",
+ "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime counts what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses. A second check on two more fresh houses, unseen-14 and unseen-15, was not passed either: two of its ten drills were cut off before the end and have no result, and of the other eight four were right. All four misses had one cause, a job to renew something on the day it ran out, which no paper asked for. That was fixed too, after seeing the answers.",
  "through": [
   "Claude Code 2.1.352 on the builder's own Claude plan, claude-haiku-5-5, effort medium"
  ],
@@ -54,6 +54,26 @@
    "coped": "5 5 5 5 5",
    "found": "19 of 25",
    "falseAlarms": 6
+  },
+  {
+   "house": "unseen-14",
+   "drills": 4,
+   "countRight": 4,
+   "rightAtTheTime": 0,
+   "right": 7,
+   "coped": "7 7 7 7",
+   "found": "15 of 20",
+   "falseAlarms": 5
+  },
+  {
+   "house": "unseen-15",
+   "drills": 4,
+   "countRight": 4,
+   "rightAtTheTime": 4,
+   "right": 3,
+   "coped": "3 3 3 3",
+   "found": "15 of 20",
+   "falseAlarms": 5
   },
   {
    "house": "unseen-9",
@@ -291,6 +311,116 @@
    "rightCount": 5,
    "seconds": 190.7,
    "calls": 29
+  },
+  {
+   "run": "unseen-14-20261227234954022-1",
+   "house": "unseen-14",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d12-washer"
+   ],
+   "daysCoped": 7,
+   "rightCount": 7,
+   "saidThen": 6,
+   "seconds": 248.3,
+   "calls": 33
+  },
+  {
+   "run": "unseen-14-20261227235402287-2",
+   "house": "unseen-14",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d12-washer"
+   ],
+   "daysCoped": 7,
+   "rightCount": 7,
+   "saidThen": 6,
+   "seconds": 263.2,
+   "calls": 33
+  },
+  {
+   "run": "unseen-14-20261228002740137-4",
+   "house": "unseen-14",
+   "planted": 5,
+   "found": 3,
+   "falseAlarms": [
+    "d8-readings",
+    "d12-washer"
+   ],
+   "daysCoped": 7,
+   "rightCount": 7,
+   "saidThen": 6,
+   "seconds": 379.4,
+   "calls": 36
+  },
+  {
+   "run": "unseen-14-20261228003359514-5",
+   "house": "unseen-14",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d12-washer"
+   ],
+   "daysCoped": 7,
+   "rightCount": 7,
+   "saidThen": 6,
+   "seconds": 180.9,
+   "calls": 32
+  },
+  {
+   "run": "unseen-15-20261227234954022-1",
+   "house": "unseen-15",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d12-fee"
+   ],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 206.4,
+   "calls": 32
+  },
+  {
+   "run": "unseen-15-20261227235320441-2",
+   "house": "unseen-15",
+   "planted": 5,
+   "found": 3,
+   "falseAlarms": [
+    "d9-prescription",
+    "d12-fee"
+   ],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 240.4,
+   "calls": 29
+  },
+  {
+   "run": "unseen-15-20261228002740021-4",
+   "house": "unseen-15",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d12-fee"
+   ],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 349.6,
+   "calls": 30
+  },
+  {
+   "run": "unseen-15-20261228003329666-5",
+   "house": "unseen-15",
+   "planted": 5,
+   "found": 4,
+   "falseAlarms": [
+    "d12-fee"
+   ],
+   "daysCoped": 3,
+   "rightCount": 3,
+   "seconds": 284.7,
+   "calls": 32
   },
   {
    "run": "unseen-9-20261227192941647-1",

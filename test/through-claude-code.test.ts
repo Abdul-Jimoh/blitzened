@@ -25,4 +25,10 @@ describe('drills through Claude Code, marked again from the raw replies', () => 
     expect(check.filter((m) => (m.saidThen ?? m.daysCoped) === m.rightCount)).toHaveLength(6)
     expect(check.filter((m) => m.daysCoped === m.rightCount)).toHaveLength(10)
   })
+  it('keep the second final check as it was: four right of the eight drills that finished', () => {
+    const check = marks.filter((m) => ['unseen-14', 'unseen-15'].includes(m.house))
+    expect(check).toHaveLength(8)
+    expect(check.filter((m) => (m.saidThen ?? m.daysCoped) === m.rightCount)).toHaveLength(4)
+    expect(check.filter((m) => m.daysCoped === m.rightCount)).toHaveLength(8)
+  })
 })

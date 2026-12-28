@@ -278,6 +278,21 @@ describe('plans', () => {
     expect(plan('Go to Pitch 2 and welcome Martin and Ruth Bell.').ok).toBe(true)
     expect(plan('Go to the Bell family and welcome them.').stuck?.what).toBe('the address')
   })
+  it('counts a thing that runs out on the day it is needed, not the day it ends, unless a paper asks for it to be renewed', () => {
+    const card = 'Prescription card (kept in the bureau): Valid until 21/01/2029'
+    const renew: Problem = { ...problem, title: 'Renew the prescription before it ends.', thing: 'prescription', proof: q('oxygen.txt', card), when: q('oxygen.txt', 'Valid until 21/01/2029') }
+    const oxygen = (more = ''): Paper[] => [{ name: 'oxygen.txt', text: `${card}\n${more}` }]
+    expect(checkProblem(renew, oxygen())).toEqual({ ok: false, reason: 'no paper asks for the prescription to be renewed' })
+    expect(checkProblem(renew, oxygen('Renew the card before it ends.')).ok).toBe(true)
+    expect(checkProblem({ ...renew, title: 'Use the prescription before it ends.' }, oxygen()).ok).toBe(true)
+  })
+  it('can pay a firm without the code its driver needs', () => {
+    const flour: Paper = { name: 'flour.txt', text: 'Amount due: £412.60. Pay by bank transfer to account 60182934.\n\nOur driver needs the yard gate code on delivery day.' }
+    const p: Problem = { ...problem, thing: 'amount', proof: q('flour.txt', 'Amount due: £412.60.') }
+    const source = q('flour.txt', 'Pay by bank transfer to account 60182934.')
+    expect(checkPlan(p, [step('pay', 'Pay £412.60 by bank transfer.', source)], [flour], DAY4).ok).toBe(true)
+    expect(checkPlan(p, [step('do', 'Let the driver into the yard.', q('flour.txt', 'Our driver needs the yard gate code on delivery day.'))], [flour], DAY4).stuck?.what).toBe('the yard gate code')
+  })
   describe('a public place with a name of its own', () => {
     const trip: Paper = { name: 'trip.eml', text: 'Hand in at Hollins Academy reception, 08:00-16:00; deadline Thu 17 Aug.\nJasper has a check at Greenfield Vets at 09:30.\nTake the cake to Ines for the party.' }
     const go = (text: string, quote: string, needs: string[] = [], stoppedBy?: string) => {

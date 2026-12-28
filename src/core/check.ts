@@ -12,6 +12,9 @@ export { expiryOf } from './dates'
 const GONE = /\b(?:sold|gave away|given away|got rid of|scrapped|rehomed|no longer (?:have|own))\b/i
 const SALE_PAPER = /\b(?:receipt of sale|bill of sale|sold)\b/i
 
+const RENEW = /\b(?:renew(?:s|ed|al|ing)?|extend|replace)\b/i
+const RUNS_OUT = /\b(?:valid|expir\w+|runs? out|ends?)\b/i
+
 export type ProblemCheck = { ok: true } | { ok: false; reason: string }
 
 /** Keeps a problem only if the papers show the home has the thing it is about. */
@@ -23,6 +26,8 @@ export function checkProblem(problem: Problem, papers: Paper[]): ProblemCheck {
   const title = paper.text.split('\n').map(normalise).find(Boolean) ?? ''
   const mentions = papers.flatMap((p) => p.text.split('\n').map(normalise).flatMap(sentencesOf).filter((s) => hasWord(s, problem.thing)))
   if ((SALE_PAPER.test(title) && !title.endsWith('.')) || mentions.some((l) => GONE.test(l))) return { ok: false, reason: `the papers say the ${problem.thing} is gone` }
+  // The day something runs out is not a job by itself. It counts on the day it is needed, unless a paper asks for it to be renewed.
+  if (RENEW.test(problem.title) && RUNS_OUT.test(problem.when?.quote ?? '') && !RENEW.test(paper.text) && !mentions.some((l) => RENEW.test(l))) return { ok: false, reason: `no paper asks for the ${problem.thing} to be renewed` }
   const word = normalise(problem.thing).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const theirs = new RegExp(`\\b(?:next door|neighbou?rs?)(?:'s|s'|')\\s+(?:[\\w-]+\\s+)?${word}\\b`, 'i')
   if (lines.some((l) => theirs.test(l))) return { ok: false, reason: `the papers say the ${problem.thing} is a neighbour's` }
@@ -59,6 +64,9 @@ const DEMAND = new RegExp(`\\b(?:quot(?:e|ing)|giv(?:e|ing)|enter(?:ing)?|provid
 export function demandsIn(text: string): string[] {
   return [...new Set([...normalise(text).matchAll(DEMAND)].map((m) => m[1]!.toLowerCase()))]
 }
+
+/** What a driver or an engineer needs on the day they come is not needed to pay the firm. */
+const OTHERS_NEED = /\b(?:driver|courier|engineer|fitter|crew|collector)s?\s+(?:will\s+)?(?:needs?|requires?)\b/i
 
 const DIGITS_EXPECTED = /\b(?:number|reference|ref|pin|code|dose|dosage|amount|phone)\b/i
 const AMOUNT = /\b(?:amount|dose|dosage|how much|how many|number of)\b/i
@@ -276,7 +284,8 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   // Ringing whoever holds a detail is how you get it, so that step can't be asked to have it already.
   const askingHolder = holdersIn(step, papers).some((n) => reaches(step, n, plan))
   const blocks = askingHolder ? [] : blocksFor(step, section, numbers)
-  for (const demand of blocks.flatMap(demandsIn)) {
+  const asks = step.action === 'pay' ? blocks.map((b) => sentencesOf(b).filter((x) => !OTHERS_NEED.test(x)).join(' ')) : blocks
+  for (const demand of asks.flatMap(demandsIn)) {
     if (!demandMet(demand, index, paper, plan)) return stuck('missing', `the ${demand}`, paper.name, linesAbout(paper, demand))
   }
 
