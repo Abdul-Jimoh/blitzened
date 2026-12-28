@@ -34,6 +34,7 @@ export interface PageDeps {
 const MOST_JSON = 60_000
 const MOST_AUDIO = 2_000_000
 const HEARTBEAT_MS = 10_000
+const MOST_PAGES = 300
 
 /** A visitor for the day's count: their address, hashed. Fly's proxy sets fly-client-ip itself, over anything a visitor sends (checked on the live address, 28 December). A whole IPv6 network counts as one, because one person can have all of it. */
 export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: string): string {
@@ -118,7 +119,10 @@ export function pageServer(deps: PageDeps): Server {
     if (known) return { ...known, status: 200 }
     const made = render(url, origin) ?? { status: 404, text: layout({ title: 'Not here. Blitzened', description: 'There is no such page.', path: url.pathname, kind: 'paper', assets: assets(), origin, body: new Html('<article class="one"><h1>No paper says where that is.</h1><p><a href="/">Back to the house</a></p></article>') }) }
     const kept = pack(made.text)
-    if (made.status === 200 && !url.searchParams.has('answer') && pages.size < 300) pages.set(key, kept)
+    if (made.status === 200 && !url.searchParams.has('answer')) {
+      if (pages.size >= MOST_PAGES) pages.delete(pages.keys().next().value!)
+      pages.set(key, kept)
+    }
     return { ...kept, status: made.status }
   }
 

@@ -18,10 +18,24 @@ export interface Without {
 
 const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
-/** What the answered house does without some of its papers. */
+const MOST_COUNTED = 1000
+const counted = new WeakMap<PublicData, Map<string, Without>>()
+
+/** What the answered house does without some of its papers. The same papers always give the same answer, so each is counted once and a crowd doesn't wait for it. */
 export function withoutPapers(data: PublicData, wanted: string[]): Without {
-  const { saved, papers } = data.answered
-  const without = papers.map((p) => p.name).filter((n) => wanted.includes(n))
+  const without = data.answered.papers.map((p) => p.name).filter((n) => wanted.includes(n))
+  let known = counted.get(data)
+  if (!known) counted.set(data, known = new Map())
+  const key = JSON.stringify(without)
+  let answer = known.get(key)
+  if (!answer) {
+    answer = count(data, without)
+    if (known.size < MOST_COUNTED) known.set(key, answer)
+  }
+  return answer
+}
+
+function count({ answered: { saved, papers } }: PublicData, without: string[]): Without {
   const out = takeOut(saved.result, papers, without)
   const story = storyOf(saved, papers, out.verdicts)
   const lost = out.lost.map((id) => story.jobs.find((j) => j.id === id) as Job)

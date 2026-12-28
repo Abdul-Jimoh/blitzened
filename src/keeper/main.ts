@@ -98,7 +98,7 @@ if (command === 'seed') {
     setTimeout(catchUp, 5_000)
     onVisit = catchUp
   }
-  serve({ app: HOME, nights: state.nightsFolder, ledger, standin: standinDoor(), deepgram: () => serviceUrl('deepgram'), salt: secret('salt'), log: say, calls, onVisit: () => onVisit() }).listen(at, () => say(`the page is on port ${at}`))
+  serve({ app: HOME, nights: state.nightsFolder, ledger, standin: standinDoor(), deepgram: () => serviceUrl('deepgram'), salt: secret('salt'), log: say, calls, onVisit: () => onVisit() }).listen({ port: at, backlog: 4096 }, () => say(`the page is on port ${at}`))
 } else if (command === 'owner') {
   const root = home ?? ROOT
   const state = stateOf(root)

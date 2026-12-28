@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { publicData } from '../scripts/public-data'
 import { esc, html, jsonScript, marked } from '../src/page/html'
 import { savedData } from '../src/page/saved'
+import { withoutPapers } from '../src/page/take-out-page'
 import { pageServer, type RunAnswer, whoIs } from '../src/page/server'
 import { pageOf } from '../src/keeper/visitor'
 
@@ -51,6 +52,17 @@ describe('the page without a script', () => {
     expect(text.match(/<h1/g)).toHaveLength(1)
     expect(text).toContain('<html lang="en-GB"')
     expect(headers.get('content-security-policy')).toContain("default-src 'none'")
+  })
+  it('counts the same missing paper once, in any order, and forgets nothing it has shown', () => {
+    const all = data()
+    const [a, b] = all.answered.papers.map((p) => p.name) as [string, string]
+    expect(withoutPapers(all, [b, a, 'nothing.md'])).toBe(withoutPapers(all, [a, b]))
+    expect(withoutPapers(all, [a])).not.toEqual(withoutPapers(all, [a, b]))
+    expect(withoutPapers({ ...all }, [a, b])).toEqual(withoutPapers(all, [a, b]))
+  })
+  it('still answers when somebody has asked for hundreds of made-up addresses', async () => {
+    for (let i = 0; i < 320; i++) await fetch(`${base}/how-it-works?x=${i}`)
+    expect((await get('/how-it-works')).status).toBe(200)
   })
   it('gives its own address, whatever a visitor claims it is', async () => {
     const text = await (await fetch(base, { headers: { 'x-forwarded-host': 'evil.example' } })).text()
