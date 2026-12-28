@@ -50,6 +50,8 @@ export function ownerPage(view: OwnerView): { title: string; body: Html; head?: 
   const story = last && storyOf(last, last.papers ?? [])
   const steps = story ? stepsOf({ ...story, questions: question ? [question] : [] }) : []
   const step = steps.find((s) => s.kind === (answered ? 'filed' : 'question')) ?? steps.at(-1)
+  // Beside a form there is no room to go close, so the whole house stays in view.
+  if (step) step.scene.framing = 'days'
   if (step && answered) for (const h of step.scene.hangs) if (h.paper === 'your-answer.md') { h.paper = answered.file; h.quote = answered.said }
   const papers = [...(last?.papers ?? []), ...(answered ? [{ name: answered.file, text: `Question: ${answered.ask}\n\n${answered.said}` }] : [])]
   const words = (): { title: string; body: Html } => {
@@ -78,8 +80,8 @@ ${of > 1 && html`<a class="button" href="/?q=${(at + 1) % of}">Ask me something 
   return {
     title,
     ...(running ? { head: html`<meta http-equiv="refresh" content="4">` } : {}),
-    body: html`<div class="out owner">
-<div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/dark-small.avif"><img src="/pictures/dark-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div></div>
+    body: html`<div class="${step ? 'out owner' : 'out owner bare'}">
+${step && html`<div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/dark-small.avif"><img src="/pictures/dark-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div></div>`}
 <div class="pull">
 ${body}
 ${notRun && html`<p class="wrong" role="status">${notRun}</p>`}
