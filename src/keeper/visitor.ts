@@ -8,12 +8,16 @@ const PAGE = /\.(?:md|txt|csv|eml)$/i
 /** Bytes that no written page has: a photo or a PDF read as if it were text. */
 const NOT_TEXT = /[\u0000-\u0008\u000E-\u001F\uFFFD]/
 
+/** The six things every run tests, as headings that a visitor can fill in, and a last line for everything else. */
+export const OUTLINE = ['Getting in:', 'Heating:', 'If the lights go out:', 'Internet:', 'Shutting off the water:', 'How the bills are paid:', 'Anything else, and when:']
+
 export type PageProblem = 'empty' | 'big' | 'kind'
 
 /** The visitor's page as a paper, or what is wrong with it. Only the end of the file name is kept: a name can say who somebody is. */
 export function pageOf(value: unknown): Paper | PageProblem {
   const { name, text } = (value ?? {}) as { name?: unknown; text?: unknown }
-  if (typeof text !== 'string' || text.trim().length < 20) return 'empty'
+  // An outline that nobody filled in is an empty page.
+  if (typeof text !== 'string' || OUTLINE.reduce((t, line) => t.replace(line, ''), text).trim().length < 20) return 'empty'
   if (NOT_TEXT.test(text)) return 'kind'
   if (Buffer.byteLength(text) > MOST_BYTES) return 'big'
   const end = typeof name === 'string' ? (name.match(PAGE)?.[0].toLowerCase() ?? '.txt') : '.txt'

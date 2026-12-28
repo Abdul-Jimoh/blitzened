@@ -13,14 +13,14 @@ const empty = (): Scene => ({ key: false, framing: 'papers', hangs: LAMPS.map((l
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', kind = ''): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), { textContent: text, className: kind })
 
 const PROBLEMS: Record<string, string> = {
-  empty: 'That page is empty, or nearly. A few sentences are enough.',
+  empty: 'There is nothing to go by yet. A few sentences are enough.',
   big: 'That is more than one page. Up to 8,000 characters, please.',
   kind: "That file isn't plain text, so the stand-in can't read it. Copy the words out of it and paste them here.",
 }
 const BASICS: Record<string, string> = { 'way-in': 'getting in', heating: 'the heating', power: 'the power', internet: 'getting online', water: 'shutting off the water', 'regular-bills': 'the regular bills' }
 const jobName = (id: string) => BASICS[id.replace('basic-', '')] ?? 'a job it found on your page'
 
-export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; sample: string }, moves: () => boolean): void {
+export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; sample: string; outline: string[] }, moves: () => boolean): void {
   const root = document.querySelector<HTMLElement>('.over')!
   const find = <T extends Element>(what: string) => root.querySelector<T>(what)!
   const form = find<HTMLFormElement>('[data-run]')
@@ -59,6 +59,31 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
   }
   find<HTMLButtonElement>('[data-sample]').addEventListener('click', () => { problem(null); name = 'page.md'; field.value = start.sample; field.focus() })
 
+  /** Adds headings under whatever is there, so nothing typed is lost, and puts the cursor behind the first. */
+  const addLines = (lines: string[]) => {
+    problem(null)
+    const before = field.value.trimEnd()
+    const from = before ? `${before}\n\n` : ''
+    field.value = from + lines.map((l) => `${l} `).join('\n')
+    field.focus({ preventScroll: true })
+    const at = from.length + lines[0]!.length + 1
+    field.setSelectionRange(at, at)
+    field.scrollTop = field.scrollHeight
+    // On a phone the house covers the top of the screen, and the box has to be seen below it.
+    field.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }
+  find<HTMLButtonElement>('[data-outline]').addEventListener('click', () => addLines(start.outline))
+
+  /** A heading and its list, or nothing. */
+  const listed = (kind: string, title: string, items: (string | Node)[][]) => {
+    if (items.length === 0) return null
+    const box = make('div', '', kind)
+    const list = make('ul', '', 'also')
+    for (const i of items) { const li = make('li'); li.append(...i); list.append(li) }
+    box.append(make('h3', title), list)
+    return box
+  }
+
   const show = (o: PageOutcome, paper: Paper | undefined, why = '') => {
     progress.hidden = true
     outcome.hidden = false
@@ -71,13 +96,30 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
     const list = make('ul', '', 'also')
     for (const j of o.jobs) { const li = make('li'); li.append(...words(j)); list.append(li) }
     jobs.append(make('summary', `All ${o.jobs.length} jobs, day by day`), list)
+    // An answer from the machines' last version has neither list.
+    const missing = listed('missing', "What's missing", (o.missing ?? []).map((m) => [make('b', m.line), ` ${m.add}`]))
+    const skipped = listed('skipped', 'Skipped, because the note gives no day', (o.skipped ?? []).map((s) => [s]))
+    const own = !o.saved
+    // Whoever has something to add keeps their words. They were never anywhere but on this screen and on the machine that was wiped.
+    const tryAgain = own && (o.missing?.length || o.skipped?.length || o.score.startsWith('0 '))
+    const again = make('p', '', 'row')
+    if (tryAgain) {
+      const add = make('button', 'Add it and try again', 'main')
+      add.type = 'button'
+      add.addEventListener('click', () => {
+        const lines = (o.missing ?? []).map((m) => m.line)
+        if (lines.length) addLines(lines)
+        else { field.focus({ preventScroll: true }); field.scrollIntoView({ block: 'nearest', behavior: 'instant' }) }
+      })
+      again.append(add)
+    }
     const page = make('pre', '', 'page-shown')
     // Made on the server, where everything in the page has been escaped.
     page.innerHTML = o.page
     const log = make('p', '', 'log')
     outcome.replaceChildren(...[
       why || o.saved ? make('p', [why, why ? 'Here is one that was run before.' : '', o.saved].filter(Boolean).join(' '), 'saved') : null,
-      make('p', o.score, 'big-score'), make('p', o.says, 'says'), stopped ? stop : null, jobs, page, o.log.length ? log : null, make('p', o.words, 'hush'),
+      make('p', o.score, 'big-score'), make('p', o.says, 'says'), stopped ? stop : null, missing, skipped, tryAgain ? again : null, jobs, page, o.log.length ? log : null, make('p', o.words, 'hush'),
     ].filter((e) => e !== null))
     // A saved run that stands in for a new one brings its page only as shown here.
     const shown = paper ?? { name: o.scene.hangs.find((h) => h.paper)?.paper ?? 'page.txt', text: page.textContent ?? '' }
@@ -94,7 +136,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
       setTimeout(() => {
         page.classList.add('wiped')
         page.setAttribute('aria-label', 'Your page, now wiped')
-        field.value = ''
+        if (!tryAgain && field.value === paper?.text) field.value = ''
       }, 15_000)
     }
   }

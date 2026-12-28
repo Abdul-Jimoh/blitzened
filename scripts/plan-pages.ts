@@ -1,9 +1,9 @@
 /**
  * Runs a home on one page, as "Run me over" does, through Claude Code on the builder's own plan. The page shows these, labelled, when
- * a new run can't be made. Usage: npm run plan-pages -- <house>/<paper>...
+ * a new run can't be made. Usage: npm run plan-pages -- <house>/<paper>... or notes/<file>... for a note in data/notes
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runDrill } from '../src/drill/run'
 import { RecordingModel } from '../src/model/recorded'
@@ -17,8 +17,9 @@ mkdirSync(out, { recursive: true })
 const plan = new PlanModel()
 await Promise.all(process.argv.slice(2).map(async (which) => {
   const [house = '', name = ''] = which.split('/')
-  const { house: dates, papers } = readHouse(house)
-  const page = pageOf(papers.find((p) => p.name === name))
+  // Our own notes have no house, so they borrow the sample house's dates.
+  const { house: dates, papers } = readHouse(house === 'notes' ? 'sample-house' : house)
+  const page = pageOf(house === 'notes' ? { name, text: readFileSync(join(out, '..', '..', 'data', 'notes', name), 'utf8') } : papers.find((p) => p.name === name))
   if (typeof page === 'string') throw new Error(`${which}: ${page}`)
   const model = new RecordingModel(plan)
   const now = new Date().toISOString()

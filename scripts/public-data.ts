@@ -61,9 +61,9 @@ export function publicData(): Omit<PublicData, 'papers'> & { papers: PublicData[
 
 const ABOUT: Record<string, string> = {
   'start-here-md.json': 'A page about how the house works.',
-  'electricity-bill-txt.json': 'An electricity bill.',
-  'pickle-the-cat-md.json': 'A page about the cat.',
-  'basketball-md.json': 'A page about Thursday basketball.',
+  'filled-in-outline-txt.json': 'The outline, filled in.',
+  'text-message-txt.json': 'A note like a text message.',
+  'on-the-fridge-md.json': 'A note for the fridge door.',
 }
 
 if (process.argv[1]?.endsWith('public-data.mjs')) {

@@ -180,7 +180,7 @@ settle()
 
 if (house) {
   const out = dataIn<{ scene: Scene; papers: Paper[] }>('out')
-  const over = dataIn<{ scene?: Scene; papers: Paper[]; sample: string }>('over')
+  const over = dataIn<{ scene?: Scene; papers: Paper[]; sample: string; outline: string[] }>('over')
   const own = dataIn<{ scene: Scene; papers: Paper[] }>('owner')
   if (out) takeOut(house, out)
   if (over) runOver(house, over, () => !wantsStill())

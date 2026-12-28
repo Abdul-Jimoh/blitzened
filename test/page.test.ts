@@ -9,7 +9,9 @@ import { overall } from '../src/page/other-pages'
 import { savedData } from '../src/page/saved'
 import { withoutPapers } from '../src/page/take-out-page'
 import { pageServer, type RunAnswer, whoIs } from '../src/page/server'
-import { pageOf } from '../src/keeper/visitor'
+import { OUTLINE, pageOf } from '../src/keeper/visitor'
+import type { SavedPage } from '../src/page/data'
+import { outcomeOf } from '../src/page/run-page'
 
 const ROOT = join(import.meta.dirname, '..')
 const site = (name: string) => join(ROOT, 'site', name)
@@ -148,7 +150,42 @@ describe('"Run me over" when a new run can’t be made', () => {
   })
 })
 
+describe('the guide to "Run me over"', () => {
+  const outcome = (name: string, change: (r: SavedPage['result']) => SavedPage['result'] = (r) => r) => {
+    const p = data().pages.find((x) => x.about === name)!
+    return outcomeOf({ runId: p.runId, result: change(p.result) }, p.paper)
+  }
+  it('lists the six things above the box, and says how to add more', async () => {
+    const text = words((await get('/run-me-over')).text)
+    const order = ['Every run tests six things', 'Getting in', 'Heating', 'Lights going out', 'Internet', 'Shutting off the water', 'Paying bills', 'and say when, like “feed the cat every morning” or “bins out on Tuesday”.', 'Write it however you like, even like a text message', 'Start from an outline'].map((part) => text.indexOf(part))
+    expect(order).not.toContain(-1)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+  it('has a heading in the outline for each of the six, and one for everything else', () => {
+    expect(OUTLINE).toHaveLength(7)
+    expect(OUTLINE.at(-1)).toBe('Anything else, and when:')
+  })
+  it('names what is missing, with the reason if there is one', () => {
+    expect(outcome('A note like a text message.').missing).toEqual([{ line: 'Shutting off the water:', add: 'where the tap is, and which way it turns.' }])
+    expect(outcome('A note for the fridge door.').missing).toEqual([{ line: 'Internet:', add: expect.stringContaining('wifi password') }])
+    expect(outcome('The outline, filled in.').missing).toEqual([])
+  })
+  it('lists the jobs it skipped because no day was given, and no others', () => {
+    expect(outcome('A note like a text message.').skipped).toEqual([expect.stringMatching(/lemon tree/)])
+    const other = outcome('A note like a text message.', (r) => ({ ...r, dropped: r.dropped.map((d) => ({ ...d, reason: 'it falls outside the drill' })) }))
+    expect(other.skipped).toEqual([])
+  })
+  it('shows only saved notes that get somewhere', () => {
+    expect(data().pages.length).toBeGreaterThan(2)
+    for (const p of data().pages) expect(p.result.daysCoped, p.about).toBeGreaterThan(0)
+  })
+})
+
 describe('what a visitor hands over', () => {
+  it('is refused as empty if it is the outline with nothing filled in, before any run starts', async () => {
+    expect(await runOver({ name: 'a.txt', text: OUTLINE.join(' \n') })).toMatchObject({ status: 422, lines: [{ problem: 'empty' }] })
+    expect(pageOf({ name: 'a.txt', text: `${OUTLINE.join(' \n')} Feed the cat every morning.` })).toMatchObject({ name: 'your-page.txt' })
+  })
   it('is refused, with a reason, when it is empty, too long or not text', async () => {
     for (const [text, problem] of [['', 'empty'], ['x'.repeat(9_000), 'big'], ['%PDF-1.7\u0000\u0001 and more of it', 'kind']]) expect(await runOver({ name: 'a.txt', text })).toMatchObject({ status: 422, lines: [{ problem }] })
   })
