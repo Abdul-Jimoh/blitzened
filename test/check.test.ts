@@ -309,12 +309,55 @@ describe('plans', () => {
       expect(go('Take Jasper to Greenfield Vets.', vets, ['address']).ok).toBe(true)
       expect(go('Take Jasper to Greenfield Vets.', vets, [], 'the address of Greenfield Vets').ok).toBe(true)
     })
+    it('needs none when the stand-in calls the place by its kind', () => {
+      expect(go('Hand the form in at Hollins Academy reception.', school, [], 'the academy address not given').ok).toBe(true)
+      expect(go('Hand the form in at Hollins Academy reception.', school, [], 'the vets address').ok).toBe(false)
+    })
     it('still stops for anything else that is missing there, and for where a person lives', () => {
       expect(go('Take Jasper to Greenfield Vets.', vets, ["Jasper's microchip number"]).ok).toBe(false)
       expect(go('Take Jasper to Greenfield Vets.', vets, ['the new address of Greenfield Vets']).ok).toBe(false)
       expect(go('Take the cake from Greenfield Vets to Ines.', 'Take the cake to Ines for the party.', ["Ines's address"]).ok).toBe(false)
       expect(go('Take the cake to Ines.', 'Take the cake to Ines for the party.').stuck?.what).toBe('the address')
     })
+  })
+  it('takes a payment reference in capitals, and not one in plain words', () => {
+    const fee: Paper = { name: 'fee.eml', text: 'October fee: £1,240.00.\nBank transfer: sort code 20-30-45, account 73614920, reference TWINS OCT.' }
+    const pay = (value: string) => checkPlan({ ...problem, thing: 'fee', proof: q('fee.eml', 'October fee: £1,240.00.') }, [step('pay', 'Pay £1,240.00 by bank transfer.', q('fee.eml', 'Bank transfer: sort code 20-30-45'), [{ what: 'payment reference', value, source: q('fee.eml', 'account 73614920, reference TWINS OCT.') }])], [fee], DAY4)
+    expect(pay('TWINS OCT').ok).toBe(true)
+    expect(pay('reference').ok).toBe(false)
+  })
+  it('counts a step that gets ready for a later visit on the day of that visit', () => {
+    const lock: Paper = { name: 'lock.eml', text: "The lock app sends a one-time code to the account owner's phone each time someone new is added." }
+    const p: Problem = { ...problem, day: 4, thing: 'lock', proof: q('lock.eml', 'The lock app sends') }
+    const add = (when: string) => checkPlan(p, [step('do', `Add the cleaner in the app before ${when}.`, q('lock.eml', 'each time someone new is added'))], [lock], '2029-10-11', { house: { startDate: '2029-10-08', days: 12 } })
+    expect(add('her next visit on Thursday 18 October')).toMatchObject({ ok: false, day: 11, stuck: { kind: 'owner_phone' } })
+    expect(add('her visit today, Thursday 11 October')).toMatchObject({ ok: false, day: 4 })
+    // A last day to do something is not a visit.
+    expect(add('the offer ends on Thursday 18 October')).toMatchObject({ ok: false, day: 4 })
+  })
+  it('takes the amount from the bill when the guide says how to pay', () => {
+    const guide: Paper = { name: 'guide.md', text: 'The carers are paid by bank transfer. The bank app is on the tablet.' }
+    const bill: Paper = { name: 'bill.txt', text: 'Total due: £312.00 by Thursday.' }
+    const pay = (value: string) => checkPlan({ ...problem, thing: 'carers', proof: q('guide.md', 'The carers are paid') }, [step('pay', 'Transfer the money to the carers.', q('guide.md', 'The carers are paid by bank transfer.'), [{ what: 'invoice total due', value, source: q('bill.txt', 'Total due: £312.00') }])], [guide, bill], DAY4)
+    expect(pay('£312.00').ok).toBe(true)
+    // A sum no paper gives is no amount.
+    expect(pay('£400.00').ok).toBe(false)
+  })
+  it('asks nobody at home for the code a visitor lets herself in with', () => {
+    const p: Problem = { ...problem, thing: 'Priya', proof: q('g.md', 'Priya comes on Saturdays') }
+    const open = (text: string) => checkPlan(p, [step('do', 'Open the door to Priya at 10:00.', q('g.md', 'Priya comes on Saturdays'))], [{ name: 'g.md', text }], DAY4)
+    expect(open('Priya comes on Saturdays at 10:00. She lets herself in with the key safe code.').ok).toBe(true)
+    expect(open('Priya comes on Saturdays at 10:00. Visitors and the cleaner get in with an access code.').ok).toBe(true)
+    expect(open('Priya comes on Saturdays at 10:00. You get in with an access code.').stuck?.what).toBe('the access code')
+    expect(open('Priya comes on Saturdays at 10:00. The door opens with the key safe code.').stuck?.what).toBe('the key safe code')
+  })
+  it('can let the fitter in without the code that only the app needs', () => {
+    const lock: Paper = { name: 'lock.eml', text: "Your lock is fitted from 13:00.\nThe app sends a one-time code to the account owner's phone each time someone new is added." }
+    const p: Problem = { ...problem, thing: 'lock', proof: q('lock.eml', 'Your lock is fitted') }
+    const source = q('lock.eml', 'Your lock is fitted from 13:00.')
+    expect(checkPlan(p, [step('do', 'Be at the house at 13:00 and let the fitter in.', source)], [lock], DAY4).ok).toBe(true)
+    expect(checkPlan(p, [step('do', 'Be at the house and add the cleaner in the app.', source)], [lock], DAY4).stuck?.kind).toBe('owner_phone')
+    expect(checkPlan(p, [step('do', 'Set up the new lock.', source)], [lock], DAY4).stuck?.kind).toBe('owner_phone')
   })
   it('needs a phone number to call, an address to visit and an amount to pay', () => {
     const vague: Paper = { name: 'v.md', text: 'Ring the plumber if it leaks. Collect the parcel from the depot. Pay the window cleaner.' }

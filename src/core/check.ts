@@ -4,6 +4,7 @@
  */
 import { type Expiry, expiryOf, linePassed } from './dates'
 import { blocksOf, findQuote, isBullet, hasWord, linesOf, normalise, paperNamed, phoneNumbers, sectionsOf, sectionWith, sentencesOf } from './text'
+import { whenIs } from './when'
 import type { Need, Paper, Problem, Step, StoppedBy, Stuck, StuckKind, Verdict } from './types'
 
 export { findQuote } from './text'
@@ -46,6 +47,9 @@ export function sendsCodeToOwner(line: string): boolean {
 
 const ONLINE = /\b(?:online|website|web page|log ?in|sign ?in|the app|the site|six-digit|code)\b|\w\.\w{2,}\/\w/i
 
+/** Being there while somebody else does the work. */
+const BEING_THERE = /\b(?:(?:be|stay|wait) (?:at|in|by|home|ready)|let (?:\S+ ){1,5}in)\b/i
+
 /** The line saying a code goes to the owner's phone, if this step takes that route. */
 export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   const paper = paperNamed(papers, step.source.paper)
@@ -53,7 +57,7 @@ export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   const section = sectionWith(paper, step.source.quote)
   const line = section.split('\n').map(normalise).find(sendsCodeToOwner)
   if (!line) return null
-  const byPhoneOrInPerson = ['call', 'message', 'visit'].includes(step.action) || phoneNumbers(step.text).length > 0
+  const byPhoneOrInPerson = ['call', 'message', 'visit'].includes(step.action) || (step.action === 'do' && BEING_THERE.test(step.text)) || phoneNumbers(step.text).length > 0
   return ONLINE.test(step.text) || !byPhoneOrInPerson ? line : null
 }
 
@@ -68,7 +72,12 @@ export function demandsIn(text: string): string[] {
 /** What a driver or an engineer needs on the day they come is not needed to pay the firm. */
 const OTHERS_NEED = /\b(?:driver|courier|engineer|fitter|crew|collector)s?\s+(?:will\s+)?(?:needs?|requires?)\b/i
 
+/** "She lets herself in with the key safe code": then whoever is at home needs no code for it. */
+const LETS_SELF_IN = /\blets? (?:him|her|them)sel(?:f|ves) in\b|\b(?:visitors?|guests?|cleaners?|carers?|she|he|they) (?:gets?|comes?) in with\b/i
+
 const DIGITS_EXPECTED = /\b(?:number|reference|ref|pin|code|dose|dosage|amount|phone)\b/i
+/** What may be written in capitals with no digit in it: "reference TWINS OCT". */
+const IN_CAPITALS = /\b(?:code|reference|ref)\b/i
 const AMOUNT = /\b(?:amount|dose|dosage|how much|how many|number of)\b/i
 const IN_WORDS = /\b(?:half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a|an)\b/i
 const NOT_A_PHONE = /\b(?:account|club|plan|policy|permit|member(?:ship)?|customer|reference|pin|code|dose|dosage)\b/i
@@ -79,7 +88,7 @@ const PLACE = /\b(?:street|road|lane|row|avenue|close|drive|square|court|way|ter
 const AT_HOME = /\b(?:pitch|pitches|field|meadow|paddock|stables?|barn|greenhouse|conservatory|outhouse|workshop|studio|annexe|allotment|orchard|pond|patio|terrace|driveway|(?:front|back|side) door|doorstep|landing|hallway|pantry|larder|utility room|\w*room|study|nursery|coop|hutch|kennel|hives?)\b/i
 /** Kinds of place that are open to the public, so that their name is enough to find them. */
 const PUBLIC_PLACE = 'Library|School|Academy|College|University|Surgery|Practice|Infirmary|Hall|Pool|Centre|Center|Dental|Dentists?|Opticians?|Clinic|Station|Park|Church|Chapel|Cathedral|Mosque|Temple|Synagogue|Depot|Vets?|Pharmacy|Chemist|Hospital|Office|Council|Bank|Kennels|Cattery|Nursery|Garage|Motors|Market|Supermarket|Stores?|Shop|Bakery|Butchers?|Cleaners|Laundry|Hire|Hotel|Caf[eé]|Restaurant|Theatre|Cinema|Gallery|Museum|Gym|Club|Stadium|Airport|Marina'
-const NAMED_PLACE = new RegExp(`\\b[A-Z][\\w'&]+ (?:[A-Z][\\w'&]+ )?(?:${PUBLIC_PLACE})(?![\\w])`)
+const NAMED_PLACE = new RegExp(`\\b[A-Z][\\w'&]+ (?:[A-Z][\\w'&]+ )?(${PUBLIC_PLACE})(?![\\w])`)
 const WHERE_IT_IS = /\b(?:address|location)\b/i
 const PRIVATE_ADDRESS = /\b(?:e-?mail|web|postal|forwarding|delivery|new|home)\s+(?:address|location)\b|\bnew address\b/i
 const MONEY = /(?:[£$€]\s?\d)|\b\d+[.,]\d{2}\b(?![./-]\d)|\b\d+(?:[.,]\d{2})?\s?(?:pounds|dollars|euros|gbp|usd|eur)\b/i
@@ -140,7 +149,7 @@ function writtenDown(need: Need, { papers, date, assumed }: Plan): boolean {
   const paper = paperNamed(papers, need.source.paper)
   if (!value || !paper || !findQuote(papers, need.source) || !normalise(need.source.quote).includes(value)) return false
   if (hasWord(need.what, value)) return false
-  if (DIGITS_EXPECTED.test(need.what) && !/\d/.test(value) && !(IN_WORDS.test(value) && AMOUNT.test(need.what)) && !(/\bcode\b/i.test(need.what) && /\b[A-Z]{3,}\b/.test(value))) return false
+  if (DIGITS_EXPECTED.test(need.what) && !/\d/.test(value) && !(IN_WORDS.test(value) && AMOUNT.test(need.what)) && !(IN_CAPITALS.test(need.what) && /\b[A-Z]{3,}\b/.test(value))) return false
   if (NOT_A_PHONE.test(need.what) && !/\b(?:phone|line|helpline|desk|contact)\b/i.test(need.what) && phoneNumbers(value).some((n) => isPhone(n, papers))) return false
   return !linesOf(paper, need.source.quote).every((l) => linePassed(l, date))
 }
@@ -188,7 +197,10 @@ function met(need: Need, index: number, plan: Plan): boolean {
 /** The address of a public place that a visit names, such as Greenfield Vets. Anybody can look that up, so it is never what stops a job. */
 function canLookUp(what: string, step: Step): boolean {
   if (step.action !== 'visit' || !WHERE_IT_IS.test(what) || PRIVATE_ADDRESS.test(what)) return false
-  return NAMED_PLACE.test(what) || (/^(?:the |its )?(?:address|location)$/i.test(what.trim()) && NAMED_PLACE.test(step.text))
+  if (NAMED_PLACE.test(what)) return true
+  // "The library address", for a visit to Harlow Bourne Library.
+  const place = step.text.match(NAMED_PLACE)?.[1]
+  return place !== undefined && (/^(?:the |its )?(?:address|location)$/i.test(what.trim()) || new RegExp(`^(?:the |its )?${place}(?:'s)? (?:address|location)\\b`, 'i').test(what.trim()))
 }
 
 function stuck(kind: StuckKind, what: string, paper: string, evidence: string[]): Stuck {
@@ -291,7 +303,7 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
   // Ringing whoever holds a detail is how you get it, so that step can't be asked to have it already.
   const askingHolder = holdersIn(step, papers).some((n) => reaches(step, n, plan))
   const blocks = askingHolder ? [] : blocksFor(step, section, numbers)
-  const asks = step.action === 'pay' ? blocks.map((b) => sentencesOf(b).filter((x) => !OTHERS_NEED.test(x)).join(' ')) : blocks
+  const asks = blocks.map((b) => sentencesOf(b).filter((x) => !LETS_SELF_IN.test(x) && !(step.action === 'pay' && OTHERS_NEED.test(x))).join(' '))
   for (const demand of asks.flatMap(demandsIn)) {
     if (!demandMet(demand, index, paper, plan)) return stuck('missing', `the ${demand}`, paper.name, linesAbout(paper, demand))
   }
@@ -303,7 +315,9 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
 
   const has = (about: RegExp) => step.needs.some((n) => about.test(n.what) && met(n, index, plan))
   if (step.action === 'pay') {
-    if (!MONEY.test(section) && !has(/amount|how much|price|cost/i)) return stuck('missing', 'the amount to pay', paper.name, linesOf(paper, step.source.quote))
+    // How to pay and how much are often in two papers: a guide and a bill.
+    const amountKnown = step.needs.some((n) => MONEY.test(n.value ?? '') && met(n, index, plan))
+    if (!MONEY.test(section) && !amountKnown && !has(/amount|how much|price|cost/i)) return stuck('missing', 'the amount to pay', paper.name, linesOf(paper, step.source.quote))
     if (numbers.length === 0 && !PAY_ROUTE.test(section) && !has(/payee|who|how to pay|account/i)) return stuck('missing', 'who to pay and how', paper.name, linesOf(paper, step.source.quote))
   }
   if (step.action === 'book' && numbers.length === 0 && phoneNumbers(section).length === 0 && !/\w\.\w{2,}\/\w/.test(section)) {
@@ -351,6 +365,8 @@ export function mayBeUnrelated(stuck: Stuck, steps: Step[], papers: Paper[]): bo
 }
 
 export interface PlanExtras {
+  /** The days of the drill, to tell a step for a later day from one for today. */
+  house?: { startDate: string; days: number }
   assumed?: string
   /** Lines that have run out but that this job doesn't depend on. */
   stillFine?: string[]
@@ -358,15 +374,29 @@ export interface PlanExtras {
   stoppedBy?: StoppedBy
 }
 
+const FOR_A_VISIT = /\bbefore\b[^.;]*?\b(?:visit|appointment|arriv(?:es|al)|comes)\b[^.;]*/i
+
+/** The later day a step gets ready for: "add her to the app before her next visit on Thursday 18 October" stops nobody until then. */
+function laterDay(step: Step, today: number, house: PlanExtras['house']): number | null {
+  const visit = step.text.match(FOR_A_VISIT)
+  const when = visit && house ? whenIs(visit[0], house.startDate, house.days) : null
+  return when && 'day' in when && !when.several && when.day > today ? when.day : null
+}
+
 /** Decides whether a plan really gets through the problem using only the papers. `date` is the day it happens, as an ISO day. */
-export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date: string, { assumed, stillFine, stoppedBy }: PlanExtras = {}): Verdict {
+export function checkPlan(problem: Problem, steps: Step[], papers: Paper[], date: string, { assumed, stillFine, stoppedBy, house }: PlanExtras = {}): Verdict {
   const plan: Plan = { steps, papers, date, assumed, stillFine }
   const verdict = (s: Stuck | null): Verdict => ({ problemId: problem.id, day: problem.day, ok: s === null, steps, ...(s ? { stuck: s } : {}) })
   if (steps.length === 0) return verdict(stuck('no_proof', 'any paper that says what to do', problem.proof.paper, problem.basic ? [] : [problem.proof.quote]))
+  let later: Verdict | null = null
   for (const [i, step] of steps.entries()) {
     const s = checkStep(step, i, plan)
-    if (s) return verdict(s)
+    if (!s) continue
+    const day = laterDay(step, problem.day, house)
+    if (day === null) return verdict(s)
+    if (!later || day < later.day) later = { ...verdict(s), day }
   }
+  if (later) return later
   const left = unwritten(problem, plan)
   if (left || !stoppedBy || !findQuote(papers, stoppedBy.source) || steps.some((s) => canLookUp(stoppedBy.what, s)) || asksHolderOf(stoppedBy, plan)) return verdict(left)
   return verdict(stuck('missing', withThe(stoppedBy.what), stoppedBy.source.paper, linesOf(paperNamed(papers, stoppedBy.source.paper)!, stoppedBy.source.quote)))

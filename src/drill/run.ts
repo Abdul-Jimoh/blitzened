@@ -66,7 +66,7 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
     do {
       const planned = await planSteps(model, house, problem, papers, cost)
       const stillFine: string[] = []
-      const check = () => checkPlan(problem, planned?.steps ?? [], papers, dateOfDay(house.startDate, problem.day), { assumed, stillFine, stoppedBy: planned?.stoppedBy })
+      const check = () => checkPlan(problem, planned?.steps ?? [], papers, dateOfDay(house.startDate, problem.day), { assumed, stillFine, stoppedBy: planned?.stoppedBy, house })
       verdict = check()
       while (verdict.stuck && mayBeUnrelated(verdict.stuck, verdict.steps, papers) && !(await reliesOn(model, problem, verdict.steps, verdict.stuck, papers, cost))) {
         stillFine.push(...verdict.stuck.evidence)
@@ -82,11 +82,14 @@ export async function runDrill(options: DrillOptions): Promise<DrillResult> {
   const [first, ...others] = problems
   const verdicts = first ? [await tryJob(first), ...await inTurn(others, tryJob)] : []
 
+  // A job that only stops somebody on a later day belongs to that day.
+  const dayOf = new Map(verdicts.map((v) => [v.problemId, v.day]))
+
   return {
     promptVersion: promptVersion(),
     startDate: house.startDate,
     days: house.days,
-    problems,
+    problems: problems.map((p) => ({ ...p, day: dayOf.get(p.id) ?? p.day })).sort((a, b) => a.day - b.day),
     verdicts,
     dropped: found.dropped,
     daysCoped: score(verdicts, house.days),
