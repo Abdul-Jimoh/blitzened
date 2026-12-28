@@ -133,6 +133,6 @@ Use a Box account made only for this: the connector reaches everything in the ac
 
 ## Credits
 
-The model house was built and rendered for this project in Blender, with models and textures from [Poly Haven](https://polyhaven.com) (CC0). The music is our own arrangement of the traditional carol "God Rest You Merry, Gentlemen". The narrator is an ElevenLabs voice, recorded once.
+The model house was built and rendered for this project in Blender, with models and textures from [Poly Haven](https://polyhaven.com) (CC0). The music is our own arrangement of the traditional carol "God Rest You Merry, Gentlemen".
 
 Built for [Hack-mas 2026](https://fly.io/hackmas) by Fly.io.
