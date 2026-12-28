@@ -30,7 +30,9 @@ button, .button, .main { display: inline-flex; align-items: center; justify-cont
 button:hover, .button:hover { background: var(--over) }
 .main:hover { background: var(--act-over); border-color: var(--act-over) }
 button[disabled] { opacity: .5; cursor: default }
-:focus-visible { outline: 3px solid var(--text); outline-offset: 3px }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px }
+/* A field has an edge of its own already, so the ring sits right against it. */
+textarea:focus-visible { outline-offset: 0 }
 mark { background: var(--marker); color: var(--ink); padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
 pre { font: 400 .9375rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
 textarea { display: block; width: 100%; padding: .7rem 1rem; border: 2px solid var(--slate); border-radius: 1.1rem; background: var(--sheet); color: var(--ink); font: 400 1.0625rem/1.45 var(--body); resize: vertical }
@@ -347,7 +349,9 @@ dialog.paper form { float: right }
   html { font-size: 1.125rem }
   .js .garland { top: 0; left: 13rem; right: 13rem }
   .js .drill .card, .js .controls { left: var(--left); right: auto; width: min(37vw, 33rem); padding-inline: 0 }
-  .js .drill .card { top: calc(var(--bar) + 1rem); bottom: calc(var(--row) + 1.5rem); max-height: none; display: flex; flex-direction: column; justify-content: safe center; padding: 0 .5rem 1rem 0 }
+  .js .drill .card { top: calc(var(--bar) + 1rem); bottom: calc(var(--row) + 1.5rem); max-height: none; display: flex; flex-direction: column; justify-content: safe center; padding: 0 .5rem 1rem }
+  /* It scrolls, so it cuts off what sticks out: a little room on both sides keeps the ring round a field or a button whole. */
+  .js .drill .step:not(.opening) .card { left: calc(var(--left) - .5rem); width: calc(min(37vw, 33rem) + .5rem) }
   .js .drill .card > * { flex: none }
   .js .controls { bottom: 1.25rem; padding-block: .5rem }
   .js .controls .aside { background: rgb(10 18 48 / .82) }
@@ -369,6 +373,7 @@ dialog.paper form { float: right }
   html { font-size: 1rem }
   .js .drill .card, .js .controls { width: 48vw; --text: var(--chalk); --soft: var(--frost); --act: var(--gold); --act-text: #1d1633; color: var(--text); background: none; -webkit-mask: none; mask: none }
   .js .drill .card { bottom: var(--row) }
+  .js .drill .step:not(.opening) .card { width: calc(48vw + .5rem) }
   .js .controls { bottom: 0 }
   .js .controls > button { flex: 0 1 auto; padding-inline: .9rem }
   .js .drill .opening .card, .js .opening .title { width: 48vw; text-align: left; margin: 0 }
