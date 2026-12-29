@@ -8,6 +8,7 @@ import type { House } from '../src/drill/problems'
 import { Box } from '../src/keeper/box'
 import type { Call } from '../src/keeper/calls'
 import { drill, papersFrom, seed } from '../src/keeper/commands'
+import { DrillFailed, drillOn } from '../src/keeper/standin'
 import type { Model } from '../src/model/model'
 import { RecordedModel, type Recording } from '../src/model/recorded'
 import { standinServer } from '../src/standin/server'
@@ -140,4 +141,29 @@ describe('from Box to the stand-in and back', () => {
     }
     expect((await fetch(`${standin.url}/papers`)).status).toBe(404)
   })
+})
+
+it('a drill that fails waits for the calls already sent, counts them, and sends no more', async () => {
+  let billed = 0
+  let failed = false
+  let late = 0
+  const model: Model = {
+    async ask({ key }) {
+      if (failed) late++
+      const reply = (value: object) => { billed += 0.001; return { text: JSON.stringify(value), inputTokens: 1, outputTokens: 1, usd: 0.001 } }
+      if (key === 'problems') return reply({ problems: [] })
+      if (key === 'steps:basic-heating') { failed = true; throw new Error('no more') }
+      if (key !== 'steps:basic-way-in') await new Promise((r) => setTimeout(r, 30))
+      return reply({ steps: [], outcome: 'stopped short', stoppedBy: { what: 'a key', source: { paper: '', quote: '' } } })
+    },
+  }
+  const url = await listen(standinServer(() => ({ model, spent: () => ({ usd: billed, backupUsd: 0 }) }), () => {}))
+  const e = await drillOn({ url, restore: async () => {} }, { papers, ...house, limits }).then(() => null, (e: DrillFailed) => e)
+  expect(e).toBeInstanceOf(DrillFailed)
+  const said = e!.spent.usd
+  await new Promise((r) => setTimeout(r, 80))
+  expect(billed).toBeCloseTo(said, 9)
+  // The three jobs beside the one that failed were sent before it, or in the same breath.
+  expect(late).toBeLessThanOrEqual(3)
+  expect(said).toBeGreaterThan(0.003)
 })

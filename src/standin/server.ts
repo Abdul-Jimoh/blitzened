@@ -7,6 +7,7 @@ import type { DrillResult, Paper, Problem } from '../core/types'
 import { runDrill } from '../drill/run'
 import type { Call, LogCall } from '../keeper/calls'
 import type { Limits, PaidModel, Spent } from '../model/live'
+import type { Model } from '../model/model'
 import { type Recording, RecordingModel } from '../model/recorded'
 import { BUILD } from '../platform/build'
 
@@ -53,6 +54,26 @@ function readRequest(value: unknown): DrillRequest {
   return r
 }
 
+/** Knows which calls are under way. Once a drill has failed no other may start, and those already sent are waited for, because they are paid for all the same. */
+function counted(model: Model): { model: Model; stop: () => Promise<void> } {
+  const underWay = new Set<Promise<unknown>>()
+  let stopped = false
+  return {
+    model: {
+      async ask(request) {
+        if (stopped) throw new Error('the drill has ended')
+        const reply = model.ask(request)
+        underWay.add(reply)
+        return reply.finally(() => underWay.delete(reply))
+      },
+    },
+    async stop() {
+      stopped = true
+      await Promise.allSettled(underWay)
+    },
+  }
+}
+
 /** `log` gets counts and ids only, never the text of a paper. */
 export function standinServer(newModel: (limits: Limits, log: LogCall) => PaidModel, log: (line: string) => void): Server {
   return createServer(async (req, res) => {
@@ -81,8 +102,9 @@ export function standinServer(newModel: (limits: Limits, log: LogCall) => PaidMo
     log(`drill started: ${request.papers.length} papers, ${request.days} days`)
     const calls: Call[] = []
     const { model: paid, spent } = newModel(request.limits, (call) => calls.push(call))
+    const { model: open, stop } = counted(paid)
     try {
-      const model = new RecordingModel(paid)
+      const model = new RecordingModel(open)
       const result = await runDrill({
         house: { startDate: request.startDate, days: request.days },
         papers: request.papers,
@@ -95,6 +117,7 @@ export function standinServer(newModel: (limits: Limits, log: LogCall) => PaidMo
       send({ type: 'result', result, spent: spent(), ...(request.record ? { recording: model.recording, calls } : {}) })
       log(`drill finished: ${result.problems.length} problems, ${result.daysCoped} days coped, ${result.cost.calls} calls`)
     } catch (e) {
+      await stop()
       send({ type: 'error', message: (e as Error).message, spent: spent() })
       log(`drill failed: ${(e as Error).name}`)
     } finally {
