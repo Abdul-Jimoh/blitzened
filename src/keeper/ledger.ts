@@ -10,7 +10,7 @@ import type { Limits, Spent } from '../model/live'
 export const MONEY = {
   /** For everything in one day, UTC. */
   day: 0.3,
-  /** Of the Claude credit, ever. */
+  /** For everything, ever, listening included. Only the backup has its own. */
   total: 2.8,
   /** Of the OpenRouter credit, ever. It is only the backup. */
   backup: 0.15,
@@ -26,7 +26,7 @@ export const MONEY = {
   /** Of the visitors' money, this much waits for the judges, who look from this day on. */
   judges: 1,
   judgesFrom: '2027-01-04',
-  /** The most half a minute of listening may cost. Deepgram is paid from its own credit, so it counts only towards the day. */
+  /** The most half a minute of listening may cost. A longer recording is refused before it is sent. */
   voice: 0.005,
 }
 
@@ -63,7 +63,7 @@ export class Ledger {
   private sums(day: string): Sums {
     return this.db.prepare(`SELECT
       coalesce(sum(CASE WHEN day = :day THEN usd END), 0) AS day,
-      coalesce(sum(CASE WHEN kind = 'voice' THEN 0 WHEN ended IS NULL THEN usd ELSE usd - backup END), 0) AS total,
+      coalesce(sum(CASE WHEN ended IS NULL THEN usd ELSE usd - backup END), 0) AS total,
       coalesce(sum(backup), 0) AS backup,
       coalesce(sum(CASE WHEN day = :day AND kind = 'night' THEN usd END), 0) AS nightToday,
       coalesce(max(CASE WHEN day = :day AND kind = 'night' THEN good END), 0) AS nightDone
@@ -90,11 +90,9 @@ export class Ledger {
     }
     const { tries } = this.db.prepare('SELECT count(*) AS tries FROM runs WHERE day = ? AND kind = ? AND who = ?').get(day, kind, who) as { tries: number }
     if (tries >= (kind === 'voice' ? money.voiceTries : money.visitorTries)) return { why: 'tries' }
-    if (kind === 'visitor') {
-      const kept = this.nightsAhead(day, sums) * money.usualNight + (day < money.judgesFrom ? money.judges : 0)
-      if (!fits(sums.total + kept + money.visitor, money.total)) return { why: 'total' }
-    }
     const most = money[kind]
+    const kept = this.nightsAhead(day, sums) * money.usualNight + (day < money.judgesFrom ? money.judges : 0)
+    if (!fits(sums.total + kept + most, money.total)) return { why: 'total' }
     const tonight = sums.nightDone ? 0 : Math.max(0, money.night - sums.nightToday)
     if (!fits(sums.day + tonight + most, money.day)) return { why: 'day' }
     return { usd: most, backupUsd: kind === 'voice' ? 0 : backupUsd(most) }

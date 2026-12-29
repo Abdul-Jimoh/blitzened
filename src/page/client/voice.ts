@@ -1,9 +1,27 @@
+import { RATE, recordingOf } from '../recording'
+
 /** Answering aloud. Holding the button is one way, a tap to start and a tap to end is the other, and typing always works. */
 const MOST_MS = 30_000
 const SILENCE_MS = 1_600
 const TAP_MS = 350
 
 const kindOfRecording = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) => MediaRecorder.isTypeSupported(t))
+
+/** The recording as plain sound, whatever this browser recorded it in. */
+async function plain(audio: Blob): Promise<Uint8Array<ArrayBuffer>> {
+  const context = new AudioContext()
+  try {
+    const sound = await context.decodeAudioData(await audio.arrayBuffer())
+    const slower = new OfflineAudioContext(1, Math.max(1, Math.ceil(sound.duration * RATE)), RATE)
+    const source = slower.createBufferSource()
+    source.buffer = sound
+    source.connect(slower.destination)
+    source.start()
+    return recordingOf((await slower.startRendering()).getChannelData(0))
+  } finally {
+    void context.close()
+  }
+}
 
 export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (value: number | null) => void, changed: () => void): void {
   const button = form.querySelector<HTMLButtonElement>('[data-voice]')
@@ -69,14 +87,14 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
     button.disabled = true
     button.textContent = 'Writing it down'
     try {
-      const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': audio.type.split(';')[0]! }, body: audio })
+      const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: await plain(audio) })
       const answer = await res.json() as { ok: boolean; text?: string; why?: string }
       if (answer.ok && answer.text) {
         field.value = answer.text
         const how = form.querySelector<HTMLInputElement>('input[name=how]')
         if (how) how.value = 'aloud'
         field.focus()
-      } else say(answer.why === 'day' || answer.why === 'tries' ? "Today's listening is used up. Type it, or use the sample answer." : "That wasn't clear. Say it again, or type it.")
+      } else say(answer.why === 'day' || answer.why === 'total' || answer.why === 'tries' ? "Today's listening is used up. Type it, or use the sample answer." : "That wasn't clear. Say it again, or type it.")
     } catch {
       say('That could not be written down. Type it instead.')
     }

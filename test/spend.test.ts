@@ -82,10 +82,12 @@ describe('what visitors may do', () => {
     spend('2027-01-04', '2027-01-08', ledger)
     expect(ledger.standing(at('2027-01-07')).total - before.total).toBeGreaterThan(0.9)
   })
-  it('counts listening towards the day but not towards the Claude credit', () => {
+  it('counts listening towards the day and towards the limit in all', () => {
     const ledger = new Ledger(':memory:')
     run(ledger, 'voice', 'ann', at(DAY), 0.004)
-    expect(ledger.standing(at(DAY))).toMatchObject({ today: 0.004, total: 0 })
+    expect(ledger.standing(at(DAY))).toMatchObject({ today: 0.004, total: 0.004 })
+    for (let d = 0; d < 60; d++) for (let i = 0; i < 60; i++) { const now = new Date(Date.parse('2027-01-05T12:00:00Z') + d * 864e5); const a = ledger.start('voice', `v${i}`, now); if (a.ok) ledger.end(a.id, { spent: { usd: a.limits.usd, backupUsd: 0 }, good: true }, now) }
+    expect(ledger.standing(at('2027-03-10')).total).toBeLessThanOrEqual(MONEY.total + 1e-9)
   })
 })
 

@@ -1,3 +1,4 @@
+import { recordingOf } from '../src/page/recording'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -42,7 +43,7 @@ async function page(money: Partial<typeof MONEY> = {}, now = new Date()) {
     const lines = (await r.text()).trim().split('\n').map((l) => JSON.parse(l) as { type: string; why?: string; outcome?: { saved?: string; log: { what: string }[] } })
     return { status: r.status, last: lines.at(-1)! }
   }
-  const say = async (who = '1.2.3.4') => (await fetch(`${url}/api/voice`, { method: 'POST', headers: { 'content-type': 'audio/webm', 'x-forwarded-for': who }, body: Buffer.alloc(900) })).json() as Promise<{ ok: boolean; text?: string; why?: string }>
+  const say = async (who = '1.2.3.4') => (await fetch(`${url}/api/voice`, { method: 'POST', headers: { 'content-type': 'audio/wav', 'x-forwarded-for': who }, body: recordingOf(new Float32Array(4000)) })).json() as Promise<{ ok: boolean; text?: string; why?: string }>
   return { url, ledger, over, say }
 }
 

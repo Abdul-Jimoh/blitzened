@@ -1,3 +1,4 @@
+import { MOST_AUDIO, recordingOf } from '../src/page/recording'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fileAnswer, papersFrom } from '../src/keeper/commands'
 import { night } from '../src/keeper/night'
@@ -78,7 +79,7 @@ describe("the owner's page", () => {
     await expect.poll(async () => (await page()).text.includes('struck by a reindeer')).toBe(false)
     expect(state.nights().length).toBeGreaterThanOrEqual(1)
   })
-  const say = (url: string, bytes: number, type = 'audio/webm') => fetch(`${url}/api/voice`, { method: 'POST', headers: { cookie: `blitzened_owner=${KEY}`, 'content-type': type }, body: new Uint8Array(bytes) }).then((r) => r.json())
+  const say = (url: string, bytes: number, type = 'audio/wav') => fetch(`${url}/api/voice`, { method: 'POST', headers: { cookie: `blitzened_owner=${KEY}`, 'content-type': type }, body: bytes > MOST_AUDIO ? new Uint8Array(bytes) : recordingOf(new Float32Array(Math.max(0, (bytes - 44) / 2))) }).then((r) => r.json())
   it('writes down what was said and files nothing until it is confirmed; what is filed is the words as corrected', async () => {
     const { url, send, state, fake } = await open()
     expect(await say(url, 5000)).toEqual({ ok: true, text: 'Ines is on 555-0147.' })
@@ -92,7 +93,7 @@ describe("the owner's page", () => {
   it('refuses a recording that is too long or is no recording', async () => {
     const heard: number[] = []
     const { url } = await open({ listen: async (audio) => { heard.push(audio.length); return { ok: true, text: 'x' } } })
-    expect(await say(url, 2_000_001)).toEqual({ ok: false, why: 'failed' })
+    expect(await say(url, MOST_AUDIO + 1)).toEqual({ ok: false, why: 'failed' })
     expect(await say(url, 5000, 'text/plain')).toEqual({ ok: false, why: 'failed' })
     expect(await say(url, 10)).toEqual({ ok: false, why: 'failed' })
     expect(heard).toEqual([])

@@ -13,6 +13,7 @@ import { fileCaching, filesFrom, hash, HEADERS, type Kept, pack, sendJson } from
 import { layout } from './layout'
 import { howPage, paperPage, testPage } from './other-pages'
 import { reportPage } from './report'
+import { isRecording, MOST_AUDIO } from './recording'
 import { outcomeOf, type PageOutcome, REFUSALS, runPage, savedLabel } from './run-page'
 import { takeOutPage, withoutPapers } from './take-out-page'
 
@@ -38,7 +39,6 @@ export interface PageDeps {
 }
 
 const MOST_JSON = 60_000
-const MOST_AUDIO = 2_000_000
 const HEARTBEAT_MS = 10_000
 const MOST_PAGES = 300
 
@@ -121,13 +121,14 @@ export function pageServer(deps: PageDeps): Server {
       pages.clear()
       pagesOf = data()
     }
-    // What a visitor typed is never kept, and an address made up of anything else can't fill the memory.
+    // An address is kept only if everything in it is this site's own. What a visitor typed never is, and made-up addresses can't fill the memory.
+    const ours = [...url.searchParams.keys()].every((k) => k === 'saved' || k === 'without' || k === 'job')
     const key = `${origin} ${now().toISOString().slice(0, 10)} ${url.pathname}${url.search}`
     const known = pages.get(key)
     if (known) return { ...known, status: 200 }
     const made = render(url, origin) ?? { status: 404, text: layout({ title: 'Not here. Blitzened', description: 'There is no such page.', path: url.pathname, kind: 'paper', assets: assets(), origin, body: new Html('<article class="one"><h1>No paper says where that is.</h1><p><a href="/">Back to the house</a></p></article>') }) }
     const kept = pack(made.text)
-    if (made.status === 200 && !url.searchParams.has('answer')) {
+    if (made.status === 200 && ours) {
       if (pages.size >= MOST_PAGES) pages.delete(pages.keys().next().value!)
       pages.set(key, kept)
     }
@@ -167,8 +168,9 @@ export function pageServer(deps: PageDeps): Server {
   async function voice(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const type = String(req.headers['content-type'] ?? '')
     const audio = /^audio\/[\w.+-]+/.test(type) ? await read(req, MOST_AUDIO) : null
-    if (handOn && audio && audio.length >= 500 && await passedOn('/api/voice', type, audio, req, res)) return
-    if (!deps.listen || !audio || audio.length < 500) return sendJson(res, 200, { ok: false, why: 'failed' })
+    if (!audio || !isRecording(audio)) return sendJson(res, 200, { ok: false, why: 'failed' })
+    if (handOn && await passedOn('/api/voice', type, audio, req, res)) return
+    if (!deps.listen) return sendJson(res, 200, { ok: false, why: 'failed' })
     sendJson(res, 200, await deps.listen(audio, type, whoIs(req, salt, frontKey)).catch(() => ({ ok: false, why: 'failed' })))
   }
 

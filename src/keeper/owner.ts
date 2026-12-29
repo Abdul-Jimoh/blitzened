@@ -1,4 +1,5 @@
 /** The owner's own page: one question, one button. It is reached only with the link that `keeper owner-link` prints. */
+import { isRecording, MOST_AUDIO } from '../page/recording'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { fileCaching, filesFrom, HEADERS, pack, sendJson } from '../page/files'
@@ -28,7 +29,6 @@ export interface OwnerDeps {
 const digest = (text: string) => createHash('sha256').update(text).digest()
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
 const COOKIE = 'blitzened_owner'
-const MOST_AUDIO = 2_000_000
 const WHY_NOT: Record<Exclude<NightEnd, { ran: object }>['why'], string> = {
   day: "Today's money for drills is used up. The next one runs tonight.",
   total: 'The money for drills is used up. Your papers and your last drill are still here.',
@@ -101,7 +101,7 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
         if (url.pathname === '/api/voice') {
           const type = String(req.headers['content-type'] ?? '')
           const audio = /^audio\/[\w.+-]+/.test(type) ? await read(req, MOST_AUDIO) : null
-          return sendJson(res, 200, audio && audio.length >= 500 ? await listen(audio, type) : { ok: false, why: 'failed' })
+          return sendJson(res, 200, audio && isRecording(audio) ? await listen(audio, type) : { ok: false, why: 'failed' })
         }
         return sendJson(res, 404, {})
       }

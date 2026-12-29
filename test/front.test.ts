@@ -1,3 +1,4 @@
+import { MOST_AUDIO, recordingOf } from '../src/page/recording'
 import { readFileSync } from 'node:fs'
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -66,9 +67,20 @@ describe('the server in front', () => {
     expect(asked).toBe(0)
   })
   it('passes a recording on, and says so plainly when it can’t', async () => {
-    const say = async (base: string) => (await fetch(`${base}/api/voice`, { method: 'POST', headers: { 'content-type': 'audio/webm' }, body: Buffer.alloc(900) })).json()
-    expect(await say(await pair({ listen: async (audio) => ({ ok: true, text: String(audio.length) }) }))).toEqual({ ok: true, text: '900' })
+    const say = async (base: string) => (await fetch(`${base}/api/voice`, { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: recordingOf(new Float32Array(4000)) })).json()
+    expect(await say(await pair({ listen: async (audio) => ({ ok: true, text: String(audio.length) }) }))).toEqual({ ok: true, text: '8044' })
     expect(await say(await at({ handOn: async () => { throw new Error('gone') } }))).toEqual({ ok: false, why: 'failed' })
+  })
+  it('refuses a recording that is too long, or squeezed, before it is handed on', async () => {
+    let asked = 0
+    const front = await at({ handOn: async () => { asked++; return new Response('{"ok":true}') } })
+    const say = async (body: Uint8Array<ArrayBuffer>, type = 'audio/wav') => (await fetch(`${front}/api/voice`, { method: 'POST', headers: { 'content-type': type }, body })).json()
+    const long = new Uint8Array(MOST_AUDIO + 2)
+    long.set(recordingOf(new Float32Array(30 * 16_000)))
+    expect(await say(long)).toEqual({ ok: false, why: 'failed' })
+    expect(await say(new Uint8Array(1_900_000), 'audio/ogg')).toEqual({ ok: false, why: 'failed' })
+    expect(asked).toBe(0)
+    expect(await say(recordingOf(new Float32Array(30 * 16_000)))).toEqual({ ok: true })
   })
   it('gives everybody the one public address, in the sharing preview too', async () => {
     const text = await (await fetch(await at({ site: 'https://blitzened.fly.dev' }))).text()
