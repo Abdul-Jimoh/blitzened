@@ -11,7 +11,7 @@ import { withoutPapers } from '../src/page/take-out-page'
 import { pageServer, type RunAnswer, whoIs } from '../src/page/server'
 import { OUTLINE, pageOf } from '../src/keeper/visitor'
 import type { SavedPage } from '../src/page/data'
-import { outcomeOf } from '../src/page/run-page'
+import { outcomeHtml, outcomeOf } from '../src/page/run-page'
 
 const ROOT = join(import.meta.dirname, '..')
 const site = (name: string) => join(ROOT, 'site', name)
@@ -128,6 +128,16 @@ describe('the page without a script', () => {
     const { text } = await get('/')
     expect(text).toContain('action="/#question"')
     expect(text).toContain('<p class="wrong" role="alert" hidden></p>')
+  })
+  it('shows the note itself with a saved run, its lines marked and nothing in it taken for a tag', async () => {
+    const saved = data().pages.find((p) => p.about === 'A note like a text message.')!
+    const { text } = await get(`/run-me-over?saved=${saved.runId}`)
+    const note = text.match(/<pre class="page-shown">([^]*?)<\/pre>/)?.[1] ?? ''
+    expect(words(note.replace(/<span class="hush">[^<]*<\/span>/g, ''))).toContain('hey its me.')
+    expect(note).toContain('<mark>')
+    const odd = outcomeOf(saved, { ...saved.paper, text: `${saved.paper.text}\n<b>5 < 6</b>` }, 'x')
+    expect(outcomeHtml(odd).text).toContain('&lt;b&gt;5 &lt; 6&lt;/b&gt;')
+    expect((await get('/run-me-over')).text).not.toContain('page-shown')
   })
   it('takes a page out by its address, and says what fell', async () => {
     const text = words((await get('/take-a-page-out?without=start-here.md')).text)

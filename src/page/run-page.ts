@@ -4,7 +4,7 @@ import { MOST_BYTES, OUTLINE } from '../keeper/visitor'
 import { hangingAll, inWords, type Scene } from '../story/scene'
 import { dateLine, LAMP_NAMES, storyOf } from '../story/story'
 import type { PublicData, SavedPage } from './data'
-import { type Html, html, jsonScript, marked } from './html'
+import { Html, html, jsonScript, marked } from './html'
 
 export interface PageOutcome {
   /** "0 of 12 days". */
@@ -95,7 +95,8 @@ export function outcomeHtml(o: PageOutcome): Html {
 ${stopped && html`<p>${one(stopped)}</p>`}
 ${o.missing.length > 0 && html`<div class="missing"><h3>${MISSING}</h3><ul class="also">${o.missing.map((m) => html`<li><b>${m.line}</b> ${m.add}</li>`)}</ul></div>`}
 ${o.skipped.length > 0 && html`<div class="skipped"><h3>${SKIPPED}</h3><ul class="also">${o.skipped.map((s) => html`<li>${s}</li>`)}</ul></div>`}
-<details class="more"><summary>All ${o.jobs.length} jobs, day by day</summary><ul class="also">${o.jobs.map((j) => html`<li>${one(j)}</li>`)}</ul></details>`
+<details class="more"><summary>All ${o.jobs.length} jobs, day by day</summary><ul class="also">${o.jobs.map((j) => html`<li>${one(j)}</li>`)}</ul></details>
+<pre class="page-shown">${new Html(o.page)}</pre>`
 }
 
 export function runPage(data: PublicData, shown?: SavedPage): { body: Html; title: string } {
