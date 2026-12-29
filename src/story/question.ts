@@ -38,7 +38,7 @@ export function questionFor(problem: Problem, stuck: Stuck): string {
 const sameThing = (s: Stuck): string => (s.kind === 'missing' ? s.what.toLowerCase() : s.kind === 'expired' ? `expired ${s.paper}` : `${s.kind} ${s.paper} ${s.evidence.join()}`)
 
 /** The answer is kept as a plain file, so nobody is ever asked to write one of these down. */
-const SECRET = /\b(?:pass(?:word|code|phrase)s?|pins?|log-?ins?|log(?:ging)? in|sign-?in|security (?:code|number)|one-time|online banking|bank details|cvv|card(?:'s)? (?:number|details)|number (?:of|for|on) the (?:[\w-]+ )*card)\b/i
+const SECRET = /\b(?:pass(?:word|code|phrase)s?|pins?|log-?ins?|log(?:ging)? in|sign-?in|(?:security|secret) (?:code|number|question|answer|word|phrase)|memorable (?:word|name|place|date|information|number)|one-time|(?:online|telephone|phone|mobile|internet) banking|bank(?:ing)?(?: app)?(?:'s)? (?:details|code|log-?in|card)|(?:approval|authori[sz]ation|verification|confirmation) code|cvv|card(?:'s)? (?:number|details|code)|number (?:of|for|on) the (?:[\w-]+ )*card)\b/i
 export const isSecret = ({ what, kind }: Pick<Question, 'what' | 'kind'>): boolean => kind === 'missing' && SECRET.test(what)
 
 /** The most days first, then the answer that settles more jobs. Equal ones stay in the order of their days. */

@@ -31,7 +31,7 @@ describe('the one question', () => {
     expect(questions(stuckOn([4, 'a'], [4, 'b']))[0]!.what).toBe('a')
   })
   it('is never for a password, a PIN or a bank login', () => {
-    for (const what of ['the bank app PIN', 'the online banking password', 'the Northshire Bank online login details', 'the full card number for the card ending 4417', 'the full number of the Visa card ending 4417', 'the one-time code']) {
+    for (const what of ['the bank app PIN', 'the online banking password', 'the Northshire Bank online login details', 'the full card number for the card ending 4417', 'the full number of the Visa card ending 4417', 'the one-time code', 'the telephone banking code', 'the memorable word for the bank', 'the bank card code', 'the 6-digit bank approval code', 'the security question']) {
       expect(isSecret({ what, kind: 'missing' }), what).toBe(true)
       expect(questions(stuckOn([4, what], [6, 'the club number'])).map((q) => q.what), what).toEqual(['the club number'])
     }
