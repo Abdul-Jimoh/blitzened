@@ -117,9 +117,23 @@ You need a Fly.io account with Sprites 2, and connectors for Box and Anthropic. 
    fly sprites grants create blitzened-restore -o $O --service sprite.restore --source-label blitzened-keeper --target-label blitzened-standin
    fly sprites grants create blitzened-drill   -o $O --service drill          --source-label blitzened-keeper --target-label blitzened-standin
    ```
-3. Put both programs on them: `FLY_ORG=<your org> NIGHTLY=on scripts/deploy.sh`. `NIGHTLY=on` starts a drill every night at 02:14 UTC.
+3. Use a Box account made only for this, because the connector reaches everything in the account. In it, make a folder called `Blitzened` with two things inside:
+   - `house.json`, which says when you are away: `{ "startDate": "2027-01-04", "days": 12 }`
+   - a folder called `house`, with your papers as `.md`, `.txt`, `.csv` or `.eml` files
+4. Put both programs on the Sprites. `NIGHTLY=on` starts a drill every night at 02:14 UTC, and `OWNER_HOME` makes your page show the same folder:
 
-Use a Box account made only for this: the connector reaches everything in the account.
+   ```sh
+   FLY_ORG=$O NIGHTLY=on OWNER_HOME=Blitzened scripts/deploy.sh
+   ```
+5. Run the first drill now, or wait for the night. Then open your own page, where the question waits for you:
+
+   ```sh
+   fly sprites exec -o $O -s blitzened-keeper -- bash -lc 'node ~/blitzened/keeper.mjs night'
+   fly sprites services list -o $O -s blitzened-keeper --json                                    # the public_url of "owner"
+   fly sprites exec -o $O -s blitzened-keeper -- bash -lc 'node ~/blitzened/keeper.mjs owner-link'  # add this to the end of it
+   ```
+
+Keep both addresses of the keeper private, as they are when they are made. The one called `page` shows the drills of the `Blitzened` folder. Ours is public only because our house is made up.
 
 ## What it doesn't do
 
