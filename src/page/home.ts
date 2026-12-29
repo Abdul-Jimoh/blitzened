@@ -1,4 +1,4 @@
-import type { Question } from '../story/question'
+import { answers, type Question } from '../story/question'
 import { saidAt } from '../story/narrator'
 import { fineAt, inWords, type Step, stepsOf } from '../story/scene'
 import { dayDate, type Job, type Quoted, type SavedDrill, type Story, storyOf } from '../story/story'
@@ -63,8 +63,9 @@ export function whyAsked(q: Question, story: Story): string {
   return `The stand-in needs it for this: ${job.title}`
 }
 
-function questionSection(step: Step, story: Story, given: string): Html {
+function questionSection(step: Step, story: Story, given: string | undefined): Html {
   const q = story.questions[0]!
+  const wrong = given !== undefined && !answers(q, given)
   const line = sampleAnswer(q)
   return html`<section class="step ask" id="question" data-step="question">
 <div class="card">
@@ -72,10 +73,10 @@ function questionSection(step: Step, story: Story, given: string): Html {
 <h2 class="question">${q.ask}</h2>
 <p class="said why">${whyAsked(q, story)}</p>
 <p class="said">${q.copes > story.daysCoped ? `This answer takes the house from ${story.daysCoped} days to ${q.copes}.` : 'More than one thing stops the house that day. This is the first of them.'}</p>
-<form action="/" method="get" data-answer>
+<form action="/#question" method="get" data-answer>
 <div class="ask-row"><label for="answer">Your answer</label>${line && html`<button type="button" class="link" data-fill="${line}">Use the sample answer</button>`}</div>
-<textarea id="answer" name="answer" rows="2" maxlength="300" autocomplete="off" required>${given}</textarea>
-<p class="wrong" role="alert" hidden></p>
+<textarea id="answer" name="answer" rows="2" maxlength="300" autocomplete="off" required${wrong && html` aria-invalid="true"`}>${given ?? ''}</textarea>
+<p class="wrong" role="alert"${!wrong && html` hidden`}>${wrong && `That doesn't give the stand-in ${q.what}.`}</p>
 <div class="row"><button class="main" type="submit">File it</button>
 <button type="button" class="voice" data-voice hidden>Tap and say it</button></div>
 <p class="small voice-note" hidden>Your voice goes to Deepgram to be written down. We keep nothing you say or type.</p>
@@ -109,9 +110,11 @@ ${next && html`<p class="said">Next, it asks: ${next.ask}</p>`}
 </section>`
 }
 
-export function home(data: PublicData, options: { answer?: string; answered: boolean }): { body: Html; head: Html; story: Story } {
+export function home(data: PublicData, given?: string): { body: Html; head: Html; story: Story } {
   const saved = data.nights[0] as SavedDrill
   const story = storyOf(saved, data.papers)
+  // Checked here as in the browser: without JavaScript nothing else would notice an answer that doesn't give what was asked.
+  const answered = given !== undefined && story.questions[0] !== undefined && answers(story.questions[0], given)
   const steps = stepsOf(story)
   const before = steps.filter((s) => !s.after)
   const after = steps.filter((s) => s.after)
@@ -136,7 +139,7 @@ ${seen(s)}
 </div>
 </section>`
       case 'stop': return stopSection(s, story)
-      case 'question': return questionSection(s, story, options.answer ?? '')
+      case 'question': return questionSection(s, story, given)
       case 'filed': return filedSection(s, story)
       default: return daySection(s, story)
     }
@@ -149,7 +152,7 @@ ${seen(s)}
 </div>
 <div class="steps">
 ${before.map(section)}
-<div class="after" id="after"${!options.answered && html` hidden`}>
+<div class="after" id="after"${!answered && html` hidden`}>
 ${after.map(section)}
 ${after.length > 0 && endSection(story)}
 </div>

@@ -117,6 +117,18 @@ describe('the page without a script', () => {
     expect((await get('/')).text).toMatch(/id="after" hidden/)
     expect((await get('/?answer=Ines%20is%20on%20555-0147')).text).not.toMatch(/id="after" hidden/)
   })
+  it('files nothing when the answer in the address does not give what was asked, and says so beside the question', async () => {
+    for (const given of ['I%20think%20she%20moved', '', '%20%20']) {
+      const { text } = await get(`/?answer=${given}`)
+      expect(text, given).toMatch(/id="after" hidden/)
+      expect(text, given).toMatch(/<p class="wrong" role="alert">That doesn&#39;t give the stand-in a phone number for Ines\.<\/p>/)
+    }
+    expect((await get('/?answer=I%20think%20she%20moved')).text).toMatch(/aria-invalid="true">I think she moved<\/textarea>/)
+    // The form comes back to the question, where the reason stands, and an unasked page has none.
+    const { text } = await get('/')
+    expect(text).toContain('action="/#question"')
+    expect(text).toContain('<p class="wrong" role="alert" hidden></p>')
+  })
   it('takes a page out by its address, and says what fell', async () => {
     const text = words((await get('/take-a-page-out?without=start-here.md')).text)
     expect(text).toContain('0 of 12 days')

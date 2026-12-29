@@ -92,8 +92,7 @@ export function pageServer(deps: PageDeps): Server {
     const path = url.pathname
     const page = (title: string, description: string, kind: 'home' | 'paper', body: Html, head?: Html) => ({ status: 200, text: layout({ title, description, path, kind, body, ...(head ? { head } : {}), assets: assets(), origin }) })
     if (path === '/') {
-      const answer = url.searchParams.get('answer')?.slice(0, 300)
-      const { body, head, story } = home(all, { answered: answer !== undefined, ...(answer ? { answer } : {}) })
+      const { body, head, story } = home(all, url.searchParams.get('answer')?.slice(0, 300))
       return page('Blitzened: could your home cope without you?', `Every night a stand-in tries to run a home for ${story.days} days on its papers alone. Last time it managed ${story.daysCoped}. Then it asks one question.`, 'home', body, head)
     }
     if (path === '/report') {
