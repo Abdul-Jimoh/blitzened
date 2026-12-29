@@ -72,7 +72,7 @@ export function ownerPage(view: OwnerView): { title: string; body: Html; head?: 
 <p class="wrong" role="alert"${!wrong && html` hidden`}>${wrong}</p>
 <p class="small voice-note" hidden>Your recording goes to Deepgram to be written down. Check the words before you file them: a wrong digit is worse than a gap.</p>
 <div class="row"><button class="main" type="submit">File it and let go</button>
-<button type="button" class="voice" data-voice hidden>Hold and say it</button>
+<button type="button" class="voice" data-voice hidden>Tap and say it</button>
 ${of > 1 && html`<a class="button" href="/?q=${(at + 1) % of}">Ask me something else</a>`}</div>
 </form></div>` }
   }

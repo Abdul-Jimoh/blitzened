@@ -1,6 +1,6 @@
 import { RATE, RECORDING_TYPE, recordingOf } from '../recording'
 
-/** Answering aloud. Holding the button is one way, a tap to start and a tap to end is the other, and typing always works. */
+/** Answering aloud. A tap starts it and a tap, or a pause, ends it. Holding the button while speaking works too, and so does typing. */
 const MOST_MS = 30_000
 const SILENCE_MS = 1_600
 const TAP_MS = 350
@@ -53,7 +53,7 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
     recorder.ondataavailable = (e) => chunks.push(e.data)
     recorder.onstop = () => {
       quiet()
-      button.textContent = 'Hold and say it'
+      button.textContent = 'Tap and say it'
       if (keep) void write(new Blob(chunks, { type: recorder?.mimeType || type || 'audio/webm' }))
     }
     keep = true
@@ -99,7 +99,7 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
       say('That could not be written down. Type it instead.')
     }
     button.disabled = false
-    button.textContent = 'Hold and say it'
+    button.textContent = 'Tap and say it'
   }
 
   const press = async () => {
@@ -108,7 +108,7 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
     if (stream) return start()
     // The first press only asks for the microphone, so that nobody speaks into a question from their browser.
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true } }).catch(() => undefined)
-    if (stream) button.textContent = 'Ready. Hold and say it'
+    if (stream) button.textContent = 'Ready. Tap and say it'
     else { button.hidden = note.hidden = true; say('No microphone, then. Type it instead.'); field.focus() }
   }
   button.addEventListener('pointerdown', (e) => { button.setPointerCapture(e.pointerId); void press() })

@@ -77,7 +77,7 @@ function questionSection(step: Step, story: Story, given: string): Html {
 <textarea id="answer" name="answer" rows="2" maxlength="300" autocomplete="off" required>${given}</textarea>
 <p class="wrong" role="alert" hidden></p>
 <div class="row"><button class="main" type="submit">File it</button>
-<button type="button" class="voice" data-voice hidden>Hold and say it</button></div>
+<button type="button" class="voice" data-voice hidden>Tap and say it</button></div>
 <p class="small voice-note" hidden>Your voice goes to Deepgram to be written down. We keep nothing you say or type.</p>
 </form>
 ${seen(step)}
