@@ -114,6 +114,16 @@ describe('the live product’s model', () => {
     expect(spent()).toEqual({ usd: 0.001, backupUsd: 0 })
     expect(calls).toEqual(['claude'])
   })
+  it('counts a reply that doesn’t say what it cost at its highest price', async () => {
+    answers(() => Response.json({ content: [{ type: 'text', text: '{}' }], usage: { input_tokens: 10 } }))
+    vi.useFakeTimers()
+    const { model, spent } = liveModel({ usd: 0.1, backupUsd: 0 }, () => {})
+    const asked = expect(model.ask(request)).rejects.toThrow()
+    await vi.runAllTimersAsync()
+    await asked
+    vi.useRealTimers()
+    expect(spent().usd).toBeCloseTo(MOST * 2, 9)
+  })
   it('uses OpenRouter when the Claude credit runs out, inside its own share', async () => {
     answers(() => new Response('{"error":{"type":"billing_error"}}', { status: 402 }))
     const { model, spent } = liveModel({ usd: 0.1, backupUsd: 0.1 }, () => {})

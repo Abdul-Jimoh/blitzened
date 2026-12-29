@@ -61,7 +61,8 @@ export class AnthropicModel implements Model {
     const text = await res.text().catch(() => '')
     if (!res.ok) throw new ModelError(`model call ${request.key}: ${res.status} ${text.slice(0, 300)}`, res.status)
     const { content, usage } = readMessage(text)
-    if (!usage) throw new ModelError(`model call ${request.key}: the reply has no usage`)
+    // Without its tokens nobody knows what it cost, so it is counted at its highest price.
+    if (!usage || !Number.isFinite(priceOf(usage))) throw new ModelError(`model call ${request.key}: the reply has no usage`)
     return {
       text: content?.filter((block) => block.type === 'text').map((block) => block.text ?? '').join('') ?? '',
       inputTokens: usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0),
