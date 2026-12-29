@@ -69,6 +69,10 @@ describe('taking a page out', () => {
     const out = takeOut({ ...house, problems: [cleaner], verdicts: [verdict] }, [guide, invite], ['invite.md'])
     expect(out).toMatchObject({ daysCoped: 10, lost: ['d4-cleaner'] })
     expect(out.verdicts[0]!.day).toBe(11)
+    // Every page tells it on the day that the drill counted it.
+    const result = { ...official[0]!.result, ...house, problems: [cleaner], verdicts: out.verdicts, daysCoped: 10 }
+    const story = storyOf({ runId: '2029-10-08-020000000', house: 'x', result }, [guide])
+    expect(story).toMatchObject({ daysCoped: 10, jobs: [{ day: 11, ok: false }] })
   })
   it('changes nothing for a paper that nobody needed', () => {
     for (const name of ['car-sale.txt', 'boiler-manual.txt']) expect(takeOut(run.result, papers, [name]).lost).toEqual([])

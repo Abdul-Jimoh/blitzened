@@ -124,7 +124,8 @@ function jobOf(problem: Problem, verdict: Verdict, papers: Paper[]): Job {
   const source = evidence ? { paper: verdict.stuck!.paper, quote: evidence } : steps[0]?.source
   return {
     id: problem.id,
-    day: problem.day,
+    // A job that gets ready for a later visit fails on the day of that visit, so the drill's own day is the one that counts.
+    day: verdict.day,
     title: TITLES[problem.id] ?? titleOf(problem.title),
     lamp: lampOf(problem, verdict, papers),
     ok: verdict.ok,
