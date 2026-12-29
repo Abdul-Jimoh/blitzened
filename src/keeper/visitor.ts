@@ -5,8 +5,8 @@ import { drillOn, RUN_MS, type StandinDoor, waitUntilHealthy, wipe } from './sta
 /** One page is a few hundred words. This is room for a long one, and keeps the price of a run inside its limit. */
 export const MOST_BYTES = 8_000
 const PAGE = /\.(?:md|txt|csv|eml)$/i
-/** Bytes that no written page has: a photo or a PDF read as if it were text. */
-const NOT_TEXT = /[\u0000-\u0008\u000E-\u001F\uFFFD]/
+/** What no written page has: a photo or a PDF read as if it were text, or half of a character, which a model's address may refuse. */
+const NOT_TEXT = /[\u0000-\u0008\u000E-\u001F\uFFFD]|\p{Surrogate}/u
 
 /** The six things every run tests, as headings that a visitor can fill in, and a last line for everything else. */
 export const OUTLINE = ['Getting in:', 'Heating:', 'If the lights go out:', 'Internet:', 'Shutting off the water:', 'How the bills are paid:', 'Anything else, and when:']

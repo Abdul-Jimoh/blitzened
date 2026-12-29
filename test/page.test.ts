@@ -203,10 +203,13 @@ describe('what a visitor hands over', () => {
     expect(pageOf({ name: 'a.txt', text: `${OUTLINE.join(' \n')} Feed the cat every morning.` })).toMatchObject({ name: 'your-page.txt' })
   })
   it('is refused, with a reason, when it is empty, too long or not text', async () => {
-    for (const [text, problem] of [['', 'empty'], ['x'.repeat(9_000), 'big'], ['%PDF-1.7\u0000\u0001 and more of it', 'kind']]) expect(await runOver({ name: 'a.txt', text })).toMatchObject({ status: 422, lines: [{ problem }] })
+    for (const [text, problem] of [['', 'empty'], ['x'.repeat(9_000), 'big'], ['%PDF-1.7\u0000\u0001 and more of it', 'kind'], ['The key is under the pot \ud83d by the door.', 'kind']]) expect(await runOver({ name: 'a.txt', text })).toMatchObject({ status: 422, lines: [{ problem }] })
   })
   it('is refused from another site', async () => {
     expect((await runOver(PAGE, { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+  })
+  it('may have a whole character of any kind', () => {
+    expect(pageOf({ name: 'a.txt', text: 'The key is under the pot 🪴 by the door.' })).toMatchObject({ name: 'your-page.txt' })
   })
   it('loses its own file name', () => {
     expect(pageOf(PAGE)).toEqual({ name: 'your-page.md', text: PAGE.text })
