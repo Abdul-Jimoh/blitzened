@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, it } from 'vitest'
+import { DatabaseSync } from 'node:sqlite'
 import { type Answer, Ledger, MONEY } from '../src/keeper/ledger'
 
 const at = (day: string, time = '12:00:00') => new Date(`${day}T${time}Z`)
@@ -101,6 +102,33 @@ describe('a run that goes wrong', () => {
     expect(why(ledger.start('visitor', 'bob', at(DAY, '12:11:00')))).toBe('started')
     expect(ledger.standing(at(DAY)).today).toBeCloseTo(2 * MONEY.visitor, 9)
   })
+  it('counts in full towards both limits when it ended and nobody knows which credit paid', () => {
+    const ledger = new Ledger(':memory:')
+    const answer = ledger.start('visitor', 'ann', at(DAY))
+    if (!answer.ok) throw new Error('refused')
+    ledger.end(answer.id, { note: 'the line went dead' }, at(DAY))
+    const { today, total, backup } = ledger.standing(at(DAY))
+    expect([today, total, backup]).toEqual([MONEY.visitor, MONEY.visitor, MONEY.visitor])
+  })
+  it('never lowers the total, whatever share of it the backup is said to have paid', () => {
+    const ledger = new Ledger(':memory:')
+    run(ledger, 'night', 'house', at(DAY), 0.02)
+    run(ledger, 'visitor', 'ann', at(DAY), 0.01, 0.03)
+    expect(ledger.standing(at(DAY)).total).toBeCloseTo(0.02, 9)
+  })
+  it('is counted right in a ledger that was begun before this was kept, by two programs at once', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'ledger-')), 'money.db')
+    const old = new DatabaseSync(file)
+    old.exec(`CREATE TABLE runs (id INTEGER PRIMARY KEY, day TEXT NOT NULL, kind TEXT NOT NULL, who TEXT NOT NULL, started TEXT NOT NULL,
+      usd REAL NOT NULL, backup REAL NOT NULL, ended TEXT, good INTEGER NOT NULL DEFAULT 0, note TEXT) STRICT;
+      INSERT INTO runs (day, kind, who, started, usd, backup, ended, good) VALUES ('2027-01-05', 'night', 'house', 'x', 0.02, 0, 'y', 1)`)
+    old.close()
+    const [one, two] = [new Ledger(file), new Ledger(file)]
+    const answer = one.start('visitor', 'ann', at(DAY))
+    if (!answer.ok) throw new Error('refused')
+    two.end(answer.id, {}, at(DAY))
+    expect(one.standing(at(DAY)).total).toBeCloseTo(0.02 + MONEY.visitor, 9)
+  })
   it('can’t be ended twice at a lower price', () => {
     const ledger = new Ledger(':memory:')
     const answer = ledger.start('visitor', 'ann', at(DAY))
@@ -141,7 +169,8 @@ describe('the hard limits', () => {
         const answer = ledger.start(kind, `v${Math.floor(roll() * 40)}`, now)
         if (answer.ok) {
           const usd = answer.limits.usd * roll()
-          if (roll() > 0.1) ledger.end(answer.id, { spent: { usd, backupUsd: roll() < 0.1 ? Math.min(usd, answer.limits.backupUsd) : 0 }, good: true }, now)
+          if (roll() < 0.05) ledger.end(answer.id, {}, now)
+          else if (roll() > 0.1) ledger.end(answer.id, { spent: { usd, backupUsd: roll() < 0.1 ? Math.min(usd, answer.limits.backupUsd) : 0 }, good: true }, now)
         }
         const { today, total, backup } = ledger.standing(now)
         expect(today).toBeLessThanOrEqual(MONEY.day + 1e-9)

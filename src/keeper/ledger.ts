@@ -57,13 +57,22 @@ export class Ledger {
         usd REAL NOT NULL, backup REAL NOT NULL, ended TEXT, good INTEGER NOT NULL DEFAULT 0, note TEXT
       ) STRICT;
       CREATE INDEX IF NOT EXISTS runs_day ON runs (day)`)
+    this.addUnknown()
   }
 
-  /** `usd` and `backup` are the most a run can cost while it is under way, and what it did cost once it has ended. */
+  /** A ledger from before this column was kept is given it. Two programs can open the same one at once, so only one of them may look and add. */
+  private addUnknown(): void {
+    this.db.exec('BEGIN IMMEDIATE')
+    const has = this.db.prepare("SELECT 1 FROM pragma_table_info('runs') WHERE name = 'unknown'").get()
+    if (!has) this.db.exec('ALTER TABLE runs ADD COLUMN unknown INTEGER NOT NULL DEFAULT 0')
+    this.db.exec('COMMIT')
+  }
+
+  /** `usd` and `backup` are the most a run can cost while it is under way, and what it did cost once it has ended. When nobody could say, all of it may have come from either credit, so it counts in full towards both. */
   private sums(day: string): Sums {
     return this.db.prepare(`SELECT
       coalesce(sum(CASE WHEN day = :day THEN usd END), 0) AS day,
-      coalesce(sum(CASE WHEN ended IS NULL THEN usd ELSE usd - backup END), 0) AS total,
+      coalesce(sum(CASE WHEN ended IS NULL OR unknown THEN usd ELSE usd - backup END), 0) AS total,
       coalesce(sum(backup), 0) AS backup,
       coalesce(sum(CASE WHEN day = :day AND kind = 'night' THEN usd END), 0) AS nightToday,
       coalesce(max(CASE WHEN day = :day AND kind = 'night' THEN good END), 0) AS nightDone
@@ -119,9 +128,9 @@ export class Ledger {
 
   /** Without `spent` nobody knows what the run cost, so all that was set aside for it stays spent. */
   end(id: number, { spent, good = false, note = '' }: { spent?: Spent; good?: boolean; note?: string }, now = new Date()): void {
-    this.db.prepare(`UPDATE runs SET ended = :now, good = :good, note = :note,
+    this.db.prepare(`UPDATE runs SET ended = :now, good = :good, note = :note, unknown = :unknown,
       usd = coalesce(:usd, usd), backup = coalesce(:backup, backup) WHERE id = :id AND ended IS NULL`)
-      .run({ id, now: now.toISOString(), good: good ? 1 : 0, note, usd: spent?.usd ?? null, backup: spent?.backupUsd ?? null })
+      .run({ id, now: now.toISOString(), good: good ? 1 : 0, note, unknown: spent ? 0 : 1, usd: spent ? Math.max(spent.usd, spent.backupUsd) : null, backup: spent?.backupUsd ?? null })
   }
 
   /** Why a run of this kind would be turned down right now, without starting one. */
