@@ -1,6 +1,6 @@
 import type { Paper } from '../core/types'
 import { hangingAll, inWords, type Scene } from '../story/scene'
-import { type Job, LAMP_NAMES, type Story, storyOf } from '../story/story'
+import { type Job, LAMP_NAMES, storyOf } from '../story/story'
 import { takeOut } from '../story/take-out'
 import type { PublicData } from './data'
 import { type Html, html, jsonScript, marked } from './html'
@@ -53,17 +53,17 @@ function count({ answered: { saved, papers } }: PublicData, without: string[]): 
 
 const address = (names: string[]) => (names.length === 0 ? '/take-a-page-out' : `/take-a-page-out?${names.map((n) => `without=${encodeURIComponent(n)}`).join('&')}`)
 
-function holds(paper: Paper, story: Story): Job[] {
-  return story.jobs.filter((j) => j.steps.some((s) => s.source.paper === paper.name))
-}
+/** How many jobs fall when this paper alone is gone: counted the same way as when somebody takes it out, so the two can't disagree. */
+const restingOn = (paper: Paper, data: PublicData): number => withoutPapers(data, [paper.name]).lost.length
 
 export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; title: string } {
   const { saved, papers } = data.answered
-  const story = storyOf(saved, papers)
   const now = withoutPapers(data, wanted)
   // The papers that hold the most up come first: taking one of those shows the most.
-  const inOrder = [...papers].sort((a, b) => holds(b, story).length - holds(a, story).length || a.name.localeCompare(b.name))
-  const quotes = (p: Paper) => [...new Set(story.jobs.flatMap((j) => j.steps.filter((s) => s.source.paper === p.name).map((s) => s.source.quote)))]
+  const inOrder = [...papers].sort((a, b) => restingOn(b, data) - restingOn(a, data) || a.name.localeCompare(b.name))
+  // Every line that a plan used: the one that says what to do, and those that give the facts it needs.
+  const used = saved.result.verdicts.flatMap((v) => v.steps.flatMap((s) => [s.source, ...s.needs.map((n) => n.source)]))
+  const quotes = (p: Paper) => [...new Set(used.filter((s) => s?.paper === p.name).map((s) => s!.quote))]
   return {
     title: 'Take a page out',
     body: html`<div class="out">
@@ -77,9 +77,9 @@ export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; t
 <p class="hush" data-words>${now.words}</p></div>
 <ul class="papers">${inOrder.map((p) => {
       const out = now.without.includes(p.name)
-      const jobs = holds(p, story)
+      const jobs = restingOn(p, data)
       const next = out ? now.without.filter((n) => n !== p.name) : [...now.without, p.name]
-      return html`<li${out && html` class="gone"`} data-name="${p.name}"><details><summary><span class="file">${p.name}</span> <span class="rests">${jobs.length === 0 ? 'Nothing rests on it' : jobs.length === 1 ? '1 job rests on it' : `${jobs.length} jobs rest on it`}</span></summary><pre>${marked(p.text, quotes(p))}</pre></details>
+      return html`<li${out && html` class="gone"`} data-name="${p.name}"><details><summary><span class="file">${p.name}</span> <span class="rests">${jobs === 0 ? 'Nothing rests on it' : jobs === 1 ? '1 job rests on it' : `${jobs} jobs rest on it`}</span></summary><pre>${marked(p.text, quotes(p))}</pre></details>
 <a class="button" role="button" href="${address(next)}" data-toggle="${p.name}">${out ? 'Put it back' : 'Take it out'}<span class="hush">: ${p.name}</span></a></li>`
     })}</ul>
 <details class="more"><summary>How this is worked out</summary><p class="small">No model is asked here. Code checks the drill's own plans again with that paper gone, so the answer is instant and always the same. It can't know whether the stand-in would have found another way. That drill ran on ${saved.through ? 'the builder’s computer through Claude Code' : 'the Sprites'}, with the same model and checks.</p></details>

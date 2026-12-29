@@ -145,6 +145,14 @@ describe('the page without a script', () => {
     expect(text).toContain('Without start-here.md it stops on day 1')
     expect(words((await get('/take-a-page-out?without=car-sale.txt')).text)).toContain('Nothing changes. Nobody needed car-sale.txt.')
   })
+  it('says of every paper how many jobs rest on it, and as many fall when it is taken out', async () => {
+    const { text } = await get('/take-a-page-out')
+    const said = [...text.matchAll(/<span class="file">([^<]+)<\/span> <span class="rests">(?:(\d+) jobs? rests? on it|Nothing rests on it)<\/span>/g)].map(([, name, n]) => [name!, Number(n ?? 0)] as const)
+    expect(said.map(([name]) => name).sort()).toEqual(data().answered.papers.map((p) => p.name).sort())
+    for (const [name, n] of said) expect(withoutPapers(data(), [name]).lost, name).toHaveLength(n)
+    // The ones that hold up the most come first.
+    expect(said.map(([, n]) => n)).toEqual(said.map(([, n]) => n).sort((a, b) => b - a))
+  })
   it('never calls the days measured', async () => {
     for (const path of ['/', '/report', '/how-it-works', '/take-a-page-out']) expect(words((await get(path)).text)).not.toMatch(/\bmeasured\b/i)
   })
