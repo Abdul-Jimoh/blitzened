@@ -21,8 +21,8 @@ build_of() { node -p "require('node:crypto').createHash('sha256').update(require
 # A service made again with the same command isn't started again, and the old program answers its health check just as well.
 # So each one is restarted, and has to say that it is the build that was sent.
 RESTART='restarted() { # restarted <service> <port> <build>
-  sprite-env services restart "$1" >/dev/null
-  for _ in $(seq 60); do curl -sf -m 2 "http://127.0.0.1:$2/health" | grep -q "\"build\":\"$3\"" && return 0; sleep 0.5; done
+  # A restart is only queued, and now and then one is lost, so it is asked for again every ten seconds.
+  for n in $(seq 0 79); do [ $((n % 20)) = 0 ] && sprite-env services restart "$1" >/dev/null; curl -sf -m 2 "http://127.0.0.1:$2/health" | grep -q "\"build\":\"$3\"" && return 0; sleep 0.5; done
   echo "$1 is not running the build that was sent" >&2; sprite-env services logs "$1" --lines 20 >&2; return 1
 }'
 
