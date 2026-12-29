@@ -1,6 +1,7 @@
 /** The public page. It holds no key and starts nothing that costs money by itself: paid work is handed in, and refused work shows a saved run. */
 import { readdirSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import { isIPv6 } from 'node:net'
 import type { Paper } from '../core/types'
 import type { Refusal } from '../keeper/ledger'
 import { pageOf, type Progress, type VisitorRun } from '../keeper/visitor'
@@ -42,6 +43,16 @@ const MOST_JSON = 60_000
 const HEARTBEAT_MS = 10_000
 const MOST_PAGES = 300
 
+/** The same network however its address is written: `::` stands for any number of zeros, and an IPv4 address can come dressed as an IPv6 one. */
+function networkOf(address: string): string {
+  if (!isIPv6(address)) return address
+  const [head = '', tail] = new URL(`http://[${address.replace(/%.*/, '')}]/`).hostname.slice(1, -1).split('::').map((part) => part.split(':').filter(Boolean).join(':'))
+  const [front, back] = [head, tail ?? ''].map((part) => (part ? part.split(':') : [])) as [string[], string[]]
+  const groups = [...front, ...Array<string>(8 - front.length - back.length).fill('0'), ...back]
+  if (groups.slice(0, 6).join() === '0,0,0,0,0,ffff') return groups.slice(6).map((g) => parseInt(g, 16)).flatMap((n) => [n >> 8, n & 255]).join('.')
+  return groups.slice(0, 4).join(':')
+}
+
 /** A visitor for the day's count: their address, hashed. Fly's proxy sets fly-client-ip itself, over anything a visitor sends (checked on the live address, 28 December). A whole IPv6 network counts as one, because one person can have all of it. */
 export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: string, frontKey?: string): string {
   const { 'x-blitzened-key': key, 'x-blitzened-visitor': visitor } = req.headers
@@ -49,7 +60,7 @@ export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: st
   if (frontKey && typeof key === 'string' && typeof visitor === 'string' && hash(key) === hash(frontKey)) return hash(`${salt} front ${visitor}`)
   const given = req.headers['fly-client-ip'] ?? req.headers['x-forwarded-for']
   const address = (Array.isArray(given) ? given[0] : given)?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown'
-  return hash(`${salt} ${address.includes(':') ? address.split(':').slice(0, 4).join(':') : address}`)
+  return hash(`${salt} ${networkOf(address)}`)
 }
 
 export async function read(req: IncomingMessage, most: number): Promise<Buffer | null> {

@@ -228,6 +228,12 @@ describe('counting visitors', () => {
     expect(whoIs(req('203.0.113.7'), 'salt')).not.toContain('203')
     expect(whoIs(req('203.0.113.7'), 'salt')).not.toBe(whoIs(req('203.0.113.8'), 'salt'))
     expect(whoIs(req('2001:db8:1:2:aaaa::1'), 'salt')).toBe(whoIs(req('2001:db8:1:2:bbbb::9'), 'salt'))
+    const one = whoIs(req('2001:db8::1'), 'salt')
+    for (const same of ['2001:db8::2', '2001:0DB8:0:0::3', '2001:db8:0:0:9:9:9:9']) expect(whoIs(req(same), 'salt')).toBe(one)
+    for (const other of ['2001:db8:0:1::1', '2001:db9::1', '::1']) expect(whoIs(req(other), 'salt')).not.toBe(one)
+    // Every IPv4 visitor of a server that listens on both comes dressed as IPv6.
+    expect(whoIs(req('::ffff:203.0.113.7'), 'salt')).toBe(whoIs(req('203.0.113.7'), 'salt'))
+    expect(whoIs(req('::ffff:203.0.113.7'), 'salt')).not.toBe(whoIs(req('::ffff:203.0.113.8'), 'salt'))
     expect(whoIs(req('203.0.113.7'), 'salt')).not.toBe(whoIs(req('203.0.113.7'), 'pepper'))
   })
 })
