@@ -53,6 +53,13 @@ function networkOf(address: string): string {
   return groups.slice(0, 4).join(':')
 }
 
+/** Whether a form was sent by some other site. Browsers say so themselves; one too old to say it still names where the form came from. */
+export function fromElsewhere({ headers }: Pick<IncomingMessage, 'headers'>): boolean {
+  const { 'sec-fetch-site': from, origin, host } = headers
+  if (from !== undefined) return from !== 'same-origin'
+  return origin !== undefined && safely(() => new URL(origin).host) !== host
+}
+
 /** A visitor for the day's count: their address, hashed. Fly's proxy sets fly-client-ip itself, over anything a visitor sends (checked on the live address, 28 December). A whole IPv6 network counts as one, because one person can have all of it. */
 export function whoIs(req: Pick<IncomingMessage, 'headers' | 'socket'>, salt: string, frontKey?: string): string {
   const { 'x-blitzened-key': key, 'x-blitzened-visitor': visitor } = req.headers
@@ -210,8 +217,7 @@ export function pageServer(deps: PageDeps): Server {
       const origin = site ?? `${/^(?:localhost|127\.)/.test(host) ? 'http' : 'https'}://${/^[\w.:-]+$/.test(host) ? host : 'localhost'}`
       if (req.method === 'POST') {
         // Only this site's own pages may start paid work.
-        const from = req.headers['sec-fetch-site']
-        if (from !== undefined && from !== 'same-origin') return sendJson(res, 403, { problem: 'elsewhere' })
+        if (fromElsewhere(req)) return sendJson(res, 403, { problem: 'elsewhere' })
         if (url.pathname === '/api/run-me-over') return await runOver(req, res)
         if (url.pathname === '/api/voice') return await voice(req, res)
         return sendJson(res, 404, {})

@@ -11,8 +11,10 @@ export interface FailedNight { at: string; began: Began; why: string }
 /** Written whole and then given its name, so a crash can't leave half a file and nobody ever reads one. */
 export function writeWhole(file: string, value: unknown): void {
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(`${file}.part`, JSON.stringify(value))
-  renameSync(`${file}.part`, file)
+  // Two programs can write the same file at once, so each has its own half.
+  const part = `${file}.${process.pid}.part`
+  writeFileSync(part, JSON.stringify(value))
+  renameSync(part, file)
 }
 
 function readOr<T>(file: string, otherwise: T): T {

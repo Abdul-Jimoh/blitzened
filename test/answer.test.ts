@@ -48,6 +48,13 @@ describe("the owner's page", () => {
     await send('Ines is on 555-0147. She works days.')
     expect(fake.items.find((i) => i.name === name)!.versions).toHaveLength(1)
   })
+  it('files it once when the button is pressed twice in one breath', async () => {
+    const { send, fake, state } = await open()
+    const both = await Promise.all([send('Ines is on 555-0147.'), send('Ines is on 555-0147.')])
+    expect(both.map((r) => r.status)).toEqual([303, 303])
+    expect(state.answers()).toHaveLength(1)
+    expect(fake.items.filter((i) => i.name.startsWith('answer-')).map((i) => i.versions.length)).toEqual([1])
+  })
   it('keeps two answers of one day apart when their questions begin alike', async () => {
     const { box, fake } = await open()
     const ask = (who: string) => ({ ask: `What is the emergency contact phone number for ${who}?` })
@@ -57,6 +64,11 @@ describe("the owner's page", () => {
     expect(filed.filter((t) => t.includes('555-0199'))).toHaveLength(1)
     expect(filed.filter((t) => t.includes('555-0148'))).toHaveLength(1)
     expect(fake.items.find((i) => i.name === names[0])!.versions).toHaveLength(2)
+  })
+  it('opens with the right cookie even when another of its name comes first', async () => {
+    const { url } = await open()
+    expect((await fetch(url, { headers: { cookie: `blitzened_owner=stale; blitzened_owner=${KEY}` } })).status).toBe(200)
+    expect((await fetch(url, { headers: { cookie: 'blitzened_owner=stale; blitzened_owner=older' } })).status).toBe(403)
   })
   it('hands the next drill the answer', async () => {
     const { send, state, options } = await open()
@@ -83,8 +95,12 @@ describe("the owner's page", () => {
     expect(state.answers()).toEqual([])
   })
   it('runs the drill again when asked, and refuses a form from another site', async () => {
-    const { send, page, state } = await open()
+    const { send, page, state, url } = await open()
     expect((await send('x', '/again', { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+    // A browser too old to say so still names the site the form was on.
+    for (const origin of ['https://elsewhere.example', 'null']) for (const path of ['/again', '/answer']) expect((await send('Ines is on 555-0147.', path, { origin })).status).toBe(403)
+    expect(state.answers()).toEqual([])
+    expect((await send('x', '/answer', { origin: url })).status).toBe(422)
     expect((await send('', '/again')).status).toBe(303)
     await expect.poll(async () => (await page()).text.includes('struck by a reindeer')).toBe(false)
     expect(state.nights().length).toBeGreaterThanOrEqual(1)

@@ -5,7 +5,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { fileCaching, filesFrom, HEADERS, pack, sendJson } from '../page/files'
 import { layout } from '../page/layout'
 import { ownerPage, type OwnerView, questionAt } from '../page/owner-page'
-import { read } from '../page/server'
+import { fromElsewhere, read } from '../page/server'
 import { BUILD } from '../platform/build'
 import { answers, type How } from '../story/question'
 import type { Refusal } from './ledger'
@@ -50,8 +50,16 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
   }
   const back = (res: ServerResponse) => void res.writeHead(303, { ...HEADERS, location: '/' }).end()
 
+  /** One at a time, so that the second press of a double click finds the answer already filed. */
+  let filing = Promise.resolve()
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const form = new URLSearchParams((await read(req, 10_000))?.toString('utf8') ?? '')
+    const mine = filing.then(() => fileOne(form, req, res))
+    filing = mine.catch(() => {})
+    return mine
+  }
+
+  async function fileOne(form: URLSearchParams, req: IncomingMessage, res: ServerResponse): Promise<void> {
     const said = (form.get('answer') ?? '').trim().slice(0, 600)
     const how: How = form.get('how') === 'aloud' ? 'aloud' : 'typed'
     const nights = state.nights()
@@ -91,11 +99,11 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
         // The link's secret moves into a cookie at once, so that it isn't left in the address bar.
         return void res.writeHead(303, { ...HEADERS, location: '/', 'set-cookie': `${COOKIE}=${key}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000` }).end()
       }
-      const cookie = String(req.headers.cookie ?? '').match(new RegExp(`(?:^|; )${COOKIE}=([\\w-]+)`))?.[1]
-      if (!cookie || !same(cookie, key)) return void res.writeHead(403, { ...HEADERS, 'content-type': 'text/plain; charset=utf-8' }).end('This is somebody’s own home. It opens only with their link.')
+      // Another site beside this one can leave a cookie of the same name, so each is looked at.
+      const cookies = [...String(req.headers.cookie ?? '').matchAll(new RegExp(`(?<=^|; )${COOKIE}=([\\w-]+)`, 'g'))]
+      if (!cookies.some(([, value]) => same(value!, key))) return void res.writeHead(403, { ...HEADERS, 'content-type': 'text/plain; charset=utf-8' }).end('This is somebody’s own home. It opens only with their link.')
       if (req.method === 'POST') {
-        const from = req.headers['sec-fetch-site']
-        if (from !== undefined && from !== 'same-origin') return sendJson(res, 403, {})
+        if (fromElsewhere(req)) return sendJson(res, 403, {})
         if (url.pathname === '/answer') return await answer(req, res)
         if (url.pathname === '/again') return start(res)
         if (url.pathname === '/api/voice') {
