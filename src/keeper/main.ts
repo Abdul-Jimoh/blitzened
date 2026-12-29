@@ -111,7 +111,7 @@ if (command === 'seed') {
     file: async (ask, said, how) => fileAnswer(await openBox(), { ask }, said, { root, how }),
     run: (tell) => keepAwake(() => night({ ledger, box: openBox, standin: standinDoor(), state, root, say: tell, again: true })),
     mayRun: () => ledger.refusal('night', root) === null,
-    listen: (audio, type) => paid(ledger, 'voice', `owner ${root}`, async () => writeDown(await serviceUrl('deepgram'), audio, type, calls))
+    listen: (audio) => paid(ledger, 'voice', `owner ${root}`, async () => writeDown(await serviceUrl('deepgram'), audio, calls))
       .then(({ text }) => (text ? { ok: true as const, text } : { ok: false as const, why: 'failed' as const }), (e) => ({ ok: false as const, why: e instanceof Refused ? e.why : 'failed' as const })),
   }).listen(at, () => say(`the owner's page is on port ${at}`))
 } else if (command === 'owner-link') {

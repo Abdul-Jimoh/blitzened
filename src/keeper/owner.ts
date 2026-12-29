@@ -1,5 +1,5 @@
 /** The owner's own page: one question, one button. It is reached only with the link that `keeper owner-link` prints. */
-import { isRecording, MOST_AUDIO } from '../page/recording'
+import { isRecording, MOST_AUDIO, RECORDING_TYPE } from '../page/recording'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { fileCaching, filesFrom, HEADERS, pack, sendJson } from '../page/files'
@@ -21,7 +21,7 @@ export interface OwnerDeps {
   file: (ask: string, said: string, how: How) => Promise<string>
   run: (say: (line: string) => void) => Promise<NightEnd>
   mayRun: () => boolean
-  listen: (audio: Buffer, type: string) => Promise<{ ok: true; text: string } | { ok: false; why: Refusal | 'failed' }>
+  listen: (audio: Buffer) => Promise<{ ok: true; text: string } | { ok: false; why: Refusal | 'failed' }>
   log: (line: string) => void
   now?: () => Date
 }
@@ -99,9 +99,8 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
         if (url.pathname === '/answer') return await answer(req, res)
         if (url.pathname === '/again') return start(res)
         if (url.pathname === '/api/voice') {
-          const type = String(req.headers['content-type'] ?? '')
-          const audio = /^audio\/[\w.+-]+/.test(type) ? await read(req, MOST_AUDIO) : null
-          return sendJson(res, 200, audio && isRecording(audio) ? await listen(audio, type) : { ok: false, why: 'failed' })
+          const audio = req.headers['content-type'] === RECORDING_TYPE ? await read(req, MOST_AUDIO) : null
+          return sendJson(res, 200, audio && isRecording(audio) ? await listen(audio) : { ok: false, why: 'failed' })
         }
         return sendJson(res, 404, {})
       }

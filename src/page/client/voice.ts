@@ -1,4 +1,4 @@
-import { RATE, recordingOf } from '../recording'
+import { RATE, RECORDING_TYPE, recordingOf } from '../recording'
 
 /** Answering aloud. Holding the button is one way, a tap to start and a tap to end is the other, and typing always works. */
 const MOST_MS = 30_000
@@ -87,7 +87,7 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
     button.disabled = true
     button.textContent = 'Writing it down'
     try {
-      const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: await plain(audio) })
+      const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': RECORDING_TYPE }, body: await plain(audio) })
       const answer = await res.json() as { ok: boolean; text?: string; why?: string }
       if (answer.ok && answer.text) {
         field.value = answer.text

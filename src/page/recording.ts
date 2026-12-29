@@ -5,6 +5,8 @@
 export const RATE = 16_000
 export const MOST_SECONDS = 30
 const HEAD = 44
+/** What it is sent as. Told anything else, a listener would read past the head and could find an hour of squeezed sound behind it. */
+export const RECORDING_TYPE = 'audio/wav'
 export const MOST_AUDIO = HEAD + MOST_SECONDS * RATE * 2
 /** Shorter than this, nobody has said anything. */
 const LEAST_AUDIO = HEAD + RATE * 0.1
@@ -13,7 +15,7 @@ export function isRecording(audio: Uint8Array): boolean {
   if (audio.length < LEAST_AUDIO || audio.length > MOST_AUDIO) return false
   const view = new DataView(audio.buffer, audio.byteOffset, audio.byteLength)
   const word = (at: number) => String.fromCharCode(...audio.subarray(at, at + 4))
-  return word(0) === 'RIFF' && word(8) === 'WAVE' && word(12) === 'fmt ' && view.getUint32(16, true) === 16 && view.getUint16(20, true) === 1
+  return word(0) === 'RIFF' && view.getUint32(4, true) === audio.length - 8 && view.getUint32(40, true) === audio.length - HEAD && word(8) === 'WAVE' && word(12) === 'fmt ' && view.getUint32(16, true) === 16 && view.getUint16(20, true) === 1
     && view.getUint16(22, true) === 1 && view.getUint32(24, true) === RATE && view.getUint32(28, true) === RATE * 2 && view.getUint16(32, true) === 2 && view.getUint16(34, true) === 16 && word(36) === 'data'
 }
 

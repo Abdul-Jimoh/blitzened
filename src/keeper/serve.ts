@@ -45,7 +45,7 @@ export function serve({ app, nights, ledger, standin, deepgram, salt, frontKey, 
     folders: { assets: site('assets'), fonts: site('fonts'), pictures: site('pictures'), house: site('house'), sound: site('sound') },
     runOver: (page, who, onProgress) => paid(ledger, 'visitor', who, (limits) => runOnePage(standin, page, tomorrow(now()), limits, onProgress))
       .then((run): RunAnswer => ({ ok: true, run }), refused),
-    listen: (audio, type, who) => paid(ledger, 'voice', who, async () => writeDown(await deepgram(), audio, type, calls))
+    listen: (audio, who) => paid(ledger, 'voice', who, async () => writeDown(await deepgram(), audio, calls))
       .then(({ text }) => (text ? { ok: true as const, text } : { ok: false as const, why: 'failed' as const }), refused),
     log,
     salt,

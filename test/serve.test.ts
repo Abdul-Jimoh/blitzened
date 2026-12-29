@@ -47,6 +47,18 @@ async function page(money: Partial<typeof MONEY> = {}, now = new Date()) {
   return { url, ledger, over, say }
 }
 
+it('sends no recording on that calls itself anything but plain sound', async () => {
+  let asked = 0
+  onListen = (_, res) => { asked++; res.end('{}') }
+  const { url, ledger } = await page()
+  for (const type of ['audio/mpeg', 'audio/ogg', 'audio/wav; codecs=mp3']) {
+    const r = await fetch(`${url}/api/voice`, { method: 'POST', headers: { 'content-type': type }, body: recordingOf(new Float32Array(4000)) })
+    expect(await r.json()).toEqual({ ok: false, why: 'failed' })
+  }
+  expect(asked).toBe(0)
+  expect(ledger.standing().today).toBe(0)
+})
+
 describe('a real run', () => {
   it('resets the machine before and after, says so, and is counted at what it cost', async () => {
     const { over, ledger } = await page()

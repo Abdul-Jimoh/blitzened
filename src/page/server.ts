@@ -13,7 +13,7 @@ import { fileCaching, filesFrom, hash, HEADERS, type Kept, pack, sendJson } from
 import { layout } from './layout'
 import { howPage, paperPage, testPage } from './other-pages'
 import { reportPage } from './report'
-import { isRecording, MOST_AUDIO } from './recording'
+import { isRecording, MOST_AUDIO, RECORDING_TYPE } from './recording'
 import { outcomeOf, type PageOutcome, REFUSALS, runPage, savedLabel } from './run-page'
 import { takeOutPage, withoutPapers } from './take-out-page'
 
@@ -25,7 +25,7 @@ export interface PageDeps {
   folders: Record<string, string>
   runOver: (page: Paper, who: string, onProgress: (p: Progress) => void) => Promise<RunAnswer>
   /** Writes down a recording. Missing when there is nothing to do it with. */
-  listen?: (audio: Buffer, type: string, who: string) => Promise<{ ok: true; text: string } | { ok: false; why: Refusal | 'failed' }>
+  listen?: (audio: Buffer, who: string) => Promise<{ ok: true; text: string } | { ok: false; why: Refusal | 'failed' }>
   log?: (line: string) => void
   /** Mixed into every visitor's address before it is hashed, so that no address is ever written down. */
   salt?: string
@@ -166,12 +166,11 @@ export function pageServer(deps: PageDeps): Server {
   }
 
   async function voice(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const type = String(req.headers['content-type'] ?? '')
-    const audio = /^audio\/[\w.+-]+/.test(type) ? await read(req, MOST_AUDIO) : null
+    const audio = req.headers['content-type'] === RECORDING_TYPE ? await read(req, MOST_AUDIO) : null
     if (!audio || !isRecording(audio)) return sendJson(res, 200, { ok: false, why: 'failed' })
-    if (handOn && await passedOn('/api/voice', type, audio, req, res)) return
+    if (handOn && await passedOn('/api/voice', RECORDING_TYPE, audio, req, res)) return
     if (!deps.listen) return sendJson(res, 200, { ok: false, why: 'failed' })
-    sendJson(res, 200, await deps.listen(audio, type, whoIs(req, salt, frontKey)).catch(() => ({ ok: false, why: 'failed' })))
+    sendJson(res, 200, await deps.listen(audio, whoIs(req, salt, frontKey)).catch(() => ({ ok: false, why: 'failed' })))
   }
 
   /** Hands a request on, and sends the answer back as it comes in. False when nothing came, so that a saved run can be shown instead. */
