@@ -86,7 +86,7 @@ function filedSection(step: Step, story: Story): Html {
 <div class="card">
 <p class="date">The paper holds it now</p>
 <h2>You can let go.</h2>
-<p class="said">One answer, and the house lasts ${q.copes} of ${story.days} days instead of ${story.daysCoped}.</p>
+<p class="said">One answer, and the house lasts ${q.copes} of ${story.days} days instead of ${story.daysCoped}.${q.copes < story.days && ` Day ${q.copes + 1} still stops it, so there is a question for tomorrow night too.`}</p>
 ${seen(step)}
 </div>
 </section>`
@@ -150,7 +150,7 @@ ${after.length > 0 && endSection(story)}
 </div>
 </div>
 <nav class="garland" aria-label="Days" hidden><ol>${Array.from({ length: story.days }, (_, i) => html`<li><button type="button" data-day="${i + 1}">${bulb}<span class="hush">Day </span><b>${i + 1}</b><span class="hush" data-state></span></button></li>`)}</ol></nav>
-<div class="controls" role="group" aria-label="The story" hidden><p class="spoken" aria-hidden="true"></p><button type="button" class="main" data-go="next">Next</button><a class="main" href="#onward" hidden>Your turn</a><button type="button" class="aside" data-go="play">Play all days</button><button type="button" class="aside" data-go="back">Back</button></div>
+<div class="controls" role="group" aria-label="The story" hidden><p class="spoken" aria-hidden="true"></p><button type="button" class="main" data-go="next">Next</button><a class="main" href="#onward" hidden>Your turn</a><button type="button" class="aside" data-go="play">Play all days</button><button type="button" class="aside" data-go="back">Back</button><svg class="hand" viewBox="0 0 32 38" aria-hidden="true" hidden><path d="M11 3.2c1.900 0 3.200 1.400 3.200 3.300v9.300l1.300.1c.5-1.200 1.500-1.700 2.700-1.600 1.300.1 2.200.9 2.500 2 .6-.6 1.500-.9 2.500-.7 1.200.2 2 1 2.200 2 .6-.4 1.300-.5 2-.3 1.500.4 2.200 1.600 2.200 3.200v5.600c0 5.800-3.700 9.700-9.300 9.700-4.500 0-7-1.700-9.400-5.400L4.200 21.900c-.9-1.500-.6-3.100.7-4 1.200-.8 2.600-.5 3.600.6V6.500c0-1.900.9-3.300 2.500-3.300z"/></svg></div>
 <p class="hush" role="status" data-status></p>
 </div>
 <section class="onward field" id="onward">

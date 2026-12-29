@@ -125,10 +125,45 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
     turn++
     playing = false
     button('play').textContent = 'Play all days'
+    point()
   }
+  /** When the story waits and nobody moves for a second, a hand shows the two buttons that go on. Whoever has used one doesn't need it. */
+  const hand = one<SVGElement>('.hand', controls)!
+  let known = false
+  let idle: number | undefined
+  let shown: Animation[] = []
+  const point = () => {
+    clearTimeout(idle)
+    for (const a of shown) a.cancel()
+    shown = []
+    hand.toggleAttribute('hidden', true)
+    if (known || playing || small.matches) return
+    idle = window.setTimeout(() => {
+      const kind = here()[now]?.dataset.step
+      if (root.classList.contains('speaking') || !kind || ['start', 'question', 'end'].includes(kind)) return
+      hand.toggleAttribute('hidden', false)
+      const from = controls.getBoundingClientRect()
+      const spots = [button('next'), button('play')].filter((b) => b.offsetWidth > 0).map((b) => { const r = b.getBoundingClientRect(); return { b, x: r.left - from.left + r.width * 0.72, y: r.top - from.top + r.height * 0.5 } })
+      const [a, b = a!] = spots
+      if (!a) return
+      const at = (s: { x: number; y: number }, scale = 1, away = 0) => `translate(${s.x + away}px, ${s.y + away}px) scale(${scale})`
+      const ring = (s: { b: HTMLElement }, peak: number, time: KeyframeAnimationOptions) => s.b.animate([{ boxShadow: '0 0 0 0 rgb(255 203 102 / 0)', offset: 0 }, { boxShadow: '0 0 0 0 rgb(255 203 102 / .9)', offset: peak }, { boxShadow: '0 0 0 .8rem rgb(255 203 102 / 0)', offset: peak + 0.16 }, { boxShadow: '0 0 0 0 rgb(255 203 102 / 0)', offset: 1 }], time)
+      // With the house still, the hand only rests on the button.
+      if (still()) { hand.style.transform = at(a); return }
+      const time = { duration: 4200, iterations: Infinity, easing: 'ease-in-out' }
+      shown = [hand.animate([
+        { transform: at(a, 1, 26), opacity: 0, offset: 0 }, { transform: at(a), opacity: 1, offset: 0.12 }, { transform: at(a, 0.84), offset: 0.18 }, { transform: at(a), offset: 0.24 }, { transform: at(a), offset: 0.4 },
+        { transform: at(b), offset: 0.56 }, { transform: at(b, 0.84), offset: 0.62 }, { transform: at(b), offset: 0.68 }, { transform: at(b), opacity: 1, offset: 0.88 }, { transform: at(b, 1, 14), opacity: 0, offset: 1 },
+      ], time), ring(a, 0.18, time), ...(b === a ? [] : [ring(b, 0.62, time)])]
+    }, 1000)
+  }
+  for (const what of ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const) addEventListener(what, () => point(), { passive: true })
+
   const play = async () => {
     const mine = ++turn
     playing = true
+    pushed = 0
+    point()
     button('play').textContent = 'Pause'
     while (now < here().length - 1) {
       const words = all('.card > :is(.date, h2, .said, .quote)', here()[now]!).reduce((n, e) => n + (e.textContent ?? '').length, 0)
@@ -142,6 +177,7 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
   }
 
   controls.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('button')) known = true
     switch ((e.target as Element).closest<HTMLButtonElement>('button')?.dataset.go) {
       case 'back': stop(); go(now - 1); break
       case 'next': stop(); go(now + 1); break
@@ -174,8 +210,13 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
       void play()
     })
   }
-  // Any hand on the page takes over from the playing.
-  for (const what of ['wheel', 'touchmove', 'pointerdown'] as const) addEventListener(what, (e) => { if (playing && !(e.target as Element).closest?.('.controls, [data-play], .bar')) stop() }, { passive: true })
+  // Somebody who really scrolls, or uses the words on screen, takes over from the playing. A trackpad that is only touched doesn't.
+  let pushed = 0
+  let touched = 0
+  addEventListener('wheel', (e) => { if (playing && (pushed += Math.abs(e.deltaY)) > 60) stop() }, { passive: true })
+  addEventListener('touchstart', (e) => { touched = e.touches[0]?.clientY ?? 0 }, { passive: true })
+  addEventListener('touchmove', (e) => { if (playing && Math.abs((e.touches[0]?.clientY ?? 0) - touched) > 24) stop() }, { passive: true })
+  addEventListener('pointerdown', (e) => { if (playing && (e.target as Element).closest?.('.card') && !(e.target as Element).closest?.('[data-play]')) stop() }, { passive: true })
   // Tabbing into words that aren't showing brings them forward.
   root.addEventListener('focusin', (e) => {
     const s = (e.target as Element).closest<HTMLElement>('.step')
@@ -219,6 +260,7 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
     spoken.textContent = words
     root.classList.toggle('speaking', words !== '')
     measure()
+    if (words === '') point()
   }
   /** With the house still, going on by itself is only wanted together with sound. */
   const heard = () => root.classList.toggle('calm', still() && !sound.on)

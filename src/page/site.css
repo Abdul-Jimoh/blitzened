@@ -180,6 +180,8 @@ html:not(.js) .drill .stage img { aspect-ratio: 900 / 730; object-fit: cover; ob
 .js .drill.at-start:not(.speaking) .controls { display: none }
 .js .drill.at-start:not(.speaking) .card { bottom: 0; padding-bottom: calc(1.25rem + var(--low)) }
 
+.hand { position: absolute; left: 0; top: 0; z-index: 5; width: 2rem; height: 2.4rem; pointer-events: none; fill: var(--chalk); stroke: var(--night); stroke-width: 1.8; stroke-linejoin: round; filter: drop-shadow(0 .2rem .35rem rgb(4 9 30 / .55)); transform-origin: 11px 3px }
+
 /* A field of snow from edge to edge. */
 .field { background: var(--snow); color: var(--text); -webkit-mask: var(--drift); mask: var(--drift) }
 .onward { position: relative; z-index: 11; padding: 5rem var(--side) 0; text-align: center }

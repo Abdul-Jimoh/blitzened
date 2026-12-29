@@ -158,6 +158,11 @@ describe('the guide to "Run me over"', () => {
     const p = data().pages.find((x) => x.about === name)!
     return outcomeOf({ runId: p.runId, result: change(p.result) }, p.paper)
   }
+  it('says that one answer is not the end, and has a hand for whoever waits', async () => {
+    const { text } = await get('/')
+    expect(words(text)).toContain('the house lasts 7 of 12 days instead of 3. Day 8 still stops it, so there is a question for tomorrow night too.')
+    expect(text).toMatch(/<svg class="hand"[^>]* aria-hidden="true" hidden>/)
+  })
   it('lists the six things above the box, and says how to add more', async () => {
     const text = words((await get('/run-me-over')).text)
     const order = ['Every run tests six things', 'Getting in', 'Heating', 'Lights going out', 'Internet', 'Shutting off the water', 'Paying bills', 'and say when, like “feed the cat every morning” or “bins out on Tuesday”.', 'Write it however you like, even like a text message', 'Start from an outline'].map((part) => text.indexOf(part))
