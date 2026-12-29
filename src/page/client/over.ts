@@ -2,6 +2,7 @@
 import type { Paper } from '../../core/types'
 import type { Progress } from '../../keeper/visitor'
 import type { Scene } from '../../story/scene'
+import { writtenOn } from '../html'
 import type { PageOutcome } from '../run-page'
 import type { Change } from './picture'
 
@@ -131,7 +132,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
       make('p', o.score, 'big-score'), make('p', o.says, 'says'), stopped ? stop : null, missing, skipped, tryAgain ? again : null, jobs, page, o.log.length ? log : null, make('p', o.words, 'hush'),
     ].filter((e) => e !== null))
     // A saved run that stands in for a new one brings its page only as shown here.
-    const shown = paper ?? { name: o.scene.hangs.find((h) => h.paper)?.paper ?? 'page.txt', text: page.textContent ?? '' }
+    const shown = paper ?? { name: o.scene.hangs.find((h) => h.paper)?.paper ?? 'page.txt', text: writtenOn(page) }
     house.papers([shown])
     house.show(o.scene, { animate: moves(), event: 'back' })
     outcome.tabIndex = -1

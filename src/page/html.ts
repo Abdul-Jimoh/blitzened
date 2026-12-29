@@ -34,3 +34,13 @@ export function marked(text: string, quotes: string[]): Html {
   }
   return new Html(out + esc(text.slice(at)))
 }
+
+/** The little that is needed of a browser's element, so that this can be tested without a browser. */
+export interface Shown { cloneNode(deep: true): unknown; querySelectorAll(what: string): Iterable<{ remove(): void }>; readonly textContent: string | null }
+
+/** The other way round: what is written on a marked paper that is on the screen, without the words that go with each mark for screen readers. */
+export function writtenOn(paper: Shown): string {
+  const copy = paper.cloneNode(true) as Shown
+  for (const e of copy.querySelectorAll('.hush')) e.remove()
+  return copy.textContent ?? ''
+}

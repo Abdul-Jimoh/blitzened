@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { publicData } from '../scripts/public-data'
-import { esc, html, jsonScript, marked } from '../src/page/html'
+import { esc, html, jsonScript, marked, type Shown, writtenOn } from '../src/page/html'
 import { overall } from '../src/page/other-pages'
 import { savedData } from '../src/page/saved'
 import { withoutPapers } from '../src/page/take-out-page'
@@ -243,6 +243,20 @@ describe('writing HTML', () => {
     expect(html`<p>${'<b>'}${html`<i>${"it's"}</i>`}${false}${undefined}</p>`.text).toBe('<p>&lt;b&gt;<i>it&#39;s</i></p>')
     expect(jsonScript('x', { a: '</script>' }).text).not.toContain('</script>"')
     expect(esc('"')).toBe('&quot;')
+  })
+  it('gives a marked page back as it was written, for the paper that hangs in the picture', () => {
+    // As much of a browser's element as this needs: the text, and the words for screen readers that can be taken out.
+    const element = (inner: string): Shown => ({
+      cloneNode: () => element(inner),
+      querySelectorAll: () => [...inner.matchAll(/<span class="hush">.*?<\/span>/g)].map(([span]) => ({ remove: () => { inner = inner.replace(span, '') } })),
+      get textContent() { return inner.replace(/<[^>]+>/g, '') },
+    })
+    for (const { paper, result } of data().pages) {
+      const shown = element(marked(paper.text, result.verdicts.flatMap((v) => (v.ok ? v.steps.map((s) => s.source.quote) : []))).text)
+      expect(shown.textContent).toContain('quoted line: ')
+      expect(writtenOn(shown)).toBe(esc(paper.text))
+      expect(shown.textContent).toContain('quoted line: ')
+    }
   })
   it('marks a quoted line however it is spaced, and nothing twice', () => {
     expect(marked('Pay  the\nbill. Now', ['Pay the bill.']).text.replace(/<span.*?<\/span>/g, '')).toBe('<mark>Pay  the\nbill.</mark> Now')
