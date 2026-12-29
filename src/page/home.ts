@@ -121,7 +121,7 @@ export function home(data: PublicData, options: { answer?: string; answered: boo
 <div class="title"><h1>Could your home cope if you were away for ${story.days} days?</h1>
 <p class="what">Every night, an AI stand-in tries to run your home using only the papers you left.</p></div>
 <div class="card">
-<p class="said">In its last drill, our sample house lasted ${story.daysCoped} of ${story.days} days.</p>
+<p class="said">In its last drill, our sample house lasted <span class="kept">${story.daysCoped} of ${story.days} days</span>.</p>
 <div class="row"><a class="main" href="#accident" data-play="sound">Start with sound</a><a class="button" href="#accident" data-play="quiet">Continue quietly</a></div>
 ${seen(s)}
 </div>
