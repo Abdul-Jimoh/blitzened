@@ -45,6 +45,15 @@ describe('a night', () => {
     expect(waits).toEqual([60_000])
     expect(state.nights()).toHaveLength(1)
   })
+  it('counts a trial that lost the line at its own limit, and never as money given back', async () => {
+    standin.cuts = (r) => r.only !== undefined
+    const { options, ledger } = await aHome()
+    const { ran } = await night(options)
+    expect(ran!.spent.backupUsd).toBeLessThanOrEqual(ran!.spent.usd)
+    const { total, backup } = ledger.standing(NOW)
+    expect(total).toBeGreaterThanOrEqual(0.02 - 1e-9)
+    expect(total + backup).toBeCloseTo(ran!.spent.usd, 9)
+  })
   it('keeps nothing when it breaks twice, so the page goes on telling the last good one', async () => {
     standin.breaks = 2
     const { options, state, fake } = await aHome()

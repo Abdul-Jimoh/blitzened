@@ -20,9 +20,9 @@ export const papers = read('data', 'public', 'papers.json') as { name: string; t
 const house = read('data', 'sample-house', 'house.json')
 export const NOW = new Date('2026-12-29T02:14:00.000Z')
 
-/** What the stand-in was asked, whether a trial works, and how many drills break off first. */
-export const standin: { asked: DrillRequest[]; works: (r: DrillRequest) => boolean; breaks: number } = { asked: [], works: () => true, breaks: 0 }
-export function afresh(): void { Object.assign(standin, { asked: [], works: () => true, breaks: 0 }) }
+/** What the stand-in was asked, whether a trial works, how many drills break off first, and which lose the line. */
+export const standin: { asked: DrillRequest[]; works: (r: DrillRequest) => boolean; breaks: number; cuts: (r: DrillRequest) => boolean } = { asked: [], works: () => true, breaks: 0, cuts: () => false }
+export function afresh(): void { Object.assign(standin, { asked: [], works: () => true, breaks: 0, cuts: () => false }) }
 
 export async function aHome(money: Partial<typeof MONEY> = {}) {
   const fake = await fakeBox()
@@ -35,6 +35,7 @@ export async function aHome(money: Partial<typeof MONEY> = {}) {
     for await (const c of req) text += c
     const r = JSON.parse(text) as DrillRequest
     standin.asked.push(r)
+    if (standin.cuts(r)) return void req.socket.destroy()
     if (standin.breaks-- > 0) return res.end(`${JSON.stringify({ type: 'error', message: 'broke', spent: { usd: 0.002, backupUsd: 0 } })}\n`)
     const result = r.only ? { ...saved.result, verdicts: saved.result.verdicts.filter((v) => r.only!.includes(v.problemId)).map(({ stuck, ...v }) => (standin.works(r) ? { ...v, ok: true } : { ...v, stuck })) } : saved.result
     res.end(`${JSON.stringify({ type: 'result', result, spent: { usd: r.only ? 0.004 : 0.02, backupUsd: 0 } })}\n`)

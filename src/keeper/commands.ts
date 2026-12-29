@@ -67,7 +67,8 @@ async function tryQuestions(standin: StandinDoor, house: House, papers: Paper[],
     const pretend = pretendAnswer(q)
     const left = limits.usd - spent.usd
     if (!pretend || left < TRIAL_USD) continue
-    const most = { usd: Math.min(left, 2 * TRIAL_USD), backupUsd: Math.max(0, limits.backupUsd - spent.backupUsd) }
+    const usd = Math.min(left, 2 * TRIAL_USD)
+    const most = { usd, backupUsd: Math.max(0, Math.min(usd, limits.backupUsd - spent.backupUsd)) }
     try {
       await wipe(standin)
       const trial = await drillOn(standin, { papers: [...papers, pretend], ...house, limits: most, problems: result.problems, only: q.jobs })
