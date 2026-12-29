@@ -16,7 +16,7 @@ Node 22 or newer. Nothing here needs an account, a key or money.
 | `npm run unseen` | Marks every saved drill on homes the drill had never seen | A table by prompt version. It rewrites `proof/unseen.json` with the same content |
 | `npm run plan-summary` | The same for the drills run through Claude Code, with today's rules and as they were then | A table by home. It rewrites `proof/through-claude-code.json` with the same content |
 
-The commands that start with `plan-` and call a model (`plan-drills`, `plan-pages`, `plan-loop`, `plan-tried`) need the owner's own Claude Code sign-in. Nothing deployed uses that route, and `test/plan-model.test.ts` checks it.
+The commands that start with `plan-` and call a model (`plan-drills`, `plan-pages`, `plan-tried`) need the owner's own Claude Code sign-in. Nothing deployed uses that route, and `test/plan-model.test.ts` checks it.
 
 ## What runs where
 
@@ -42,7 +42,7 @@ The commands that start with `plan-` and call a model (`plan-drills`, `plan-page
 
 | Claim | Evidence |
 |---|---|
-| The sample house copes for 3 of 12 days, and one answer makes it 7 | `proof/loop.json`, `test/loop.test.ts`, `npm run score` |
+| The sample house copes for 3 of 12 days, and one answer makes it 7. Both drills ran on the Sprites, with the papers read from Box | `proof/loop.json`, `test/loop.test.ts`, `npm run score` |
 | Every step must quote a paper word for word | `findQuote` and `checkPlan` in `src/core/check.ts`, `test/check.test.ts` |
 | Box refuses the stand-in, and a file left on it is gone after a reset | `proof/platform.json` (`standin.box` is 403, `markerGone` is true), `test/platform.test.ts` |
 | No service's key is stored on a Sprite. The keeper makes two keys of its own, for the owner's page and for the front | `keysFound` is 0 for both in `proof/platform.json`; `secret()` in `src/keeper/main.ts` |

@@ -1,5 +1,5 @@
 {
- "about": "One turn of the loop on the sample house. The first drill ran on the Sprites. A computer voice said the answer, and the keeper had Deepgram write it down through its Sprite connector. The second drill has that answer among its papers and ran through Claude Code on the builder’s own Claude plan, with the same model, prompts and checks as the Sprites. It never touched the live page.",
+ "about": "One turn of the loop on the sample house. Both drills ran on the Sprites, started by hand, with the stand-in wiped before each and the papers read from Box. A computer voice said the answer between them, the keeper had Deepgram write it down through its Sprite connector, and it was filed in Box beside the same papers. The second drill read it from there.",
  "first": {
   "runId": "2026-12-28-084245437",
   "result": {
@@ -911,7 +911,310 @@
      "usd": 0.0007077799999999999
     }
    ]
-  }
+  },
+  "calls": [
+   {
+    "time": "2026-12-28T08:42:50.434Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:50.651Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:50.822Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.036Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.209Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.741Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.742Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.744Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.746Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.750Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.753Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.774Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.801Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.838Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:51.885Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:42:52.350Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:56.674Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:56.842Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:57.029Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:57.942Z",
+    "provider": "box",
+    "method": "POST",
+    "path": "/upload/files/content",
+    "status": 201
+   },
+   {
+    "time": "2026-12-28T08:43:15.612Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:20.379Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:22.984Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:24.122Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:24.687Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:26.389Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:26.781Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:26.786Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:29.022Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:30.571Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:31.153Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:32.707Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:33.428Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:36.183Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:37.953Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:38.543Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:41.197Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:45.363Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:45.438Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:45.623Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:45.917Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:51.265Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-28T08:43:56.469Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   }
+  ]
  },
  "question": "What is Ines's phone number?",
  "transcript": "Ines is on 5550147.",
@@ -920,7 +1223,7 @@
   "text": "Question: What is Ines's phone number?\nAnswered by the owner on 28 December 2026, said aloud and checked by them.\n\nInes is on 5550147.\n"
  },
  "second": {
-  "through": "Claude Code on the builder's own Claude plan, claude-haiku-5-5, effort medium",
+  "runId": "2026-12-29-131100487",
   "result": {
    "promptVersion": "c289e550e5",
    "startDate": "2027-01-04",
@@ -940,7 +1243,7 @@
     {
      "id": "d1-pouch",
      "day": 1,
-     "title": "Give Pickle her morning and night food pouches",
+     "title": "Give Pickle a pouch of food in the morning and at night",
      "thing": "pouch",
      "proof": {
       "paper": "pickle-the-cat.md",
@@ -948,13 +1251,13 @@
      },
      "when": {
       "paper": "pickle-the-cat.md",
-      "quote": "one pouch in the morning and one at night"
+      "quote": "one pouch in the morning and one at night."
      }
     },
     {
      "id": "d1-litter",
      "day": 1,
-     "title": "Scoop Pickle's litter tray every evening",
+     "title": "Scoop Pickle's litter every evening",
      "thing": "Litter",
      "proof": {
       "paper": "pickle-the-cat.md",
@@ -962,13 +1265,13 @@
      },
      "when": {
       "paper": "pickle-the-cat.md",
-      "quote": "scoop it every evening"
+      "quote": "scoop it every evening."
      }
     },
     {
      "id": "d1-tablet",
      "day": 1,
-     "title": "Give Pickle her thyroid tablet each morning until the end of Sunday 10 January",
+     "title": "Give Pickle the 2.5 mg thyroid tablet each morning",
      "thing": "tablet",
      "proof": {
       "paper": "pickle-the-cat.md",
@@ -993,7 +1296,7 @@
     {
      "id": "d2-bins",
      "day": 2,
-     "title": "Put the bins out on Tuesday night",
+     "title": "Put the bins out at the end of the path on Tuesday night",
      "thing": "Bins",
      "proof": {
       "paper": "start-here.md",
@@ -1016,13 +1319,13 @@
      "basic": true
     },
     {
-     "id": "d4-bill",
+     "id": "d4-payment",
      "day": 4,
      "title": "Pay the electricity bill by phone",
-     "thing": "bill",
+     "thing": "Payment",
      "proof": {
       "paper": "electricity-bill.txt",
-      "quote": "Winter bill for 14 Tanner's Row"
+      "quote": "Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card."
      },
      "when": {
       "paper": "electricity-bill.txt",
@@ -1043,7 +1346,7 @@
     {
      "id": "d5-books",
      "day": 5,
-     "title": "Return the three library books",
+     "title": "Return the three library books through the slot",
      "thing": "books",
      "proof": {
       "paper": "library-books.txt",
@@ -1057,7 +1360,7 @@
     {
      "id": "d5-cash",
      "day": 5,
-     "title": "Leave the cleaner 45 pounds in cash",
+     "title": "Leave the cleaner 45 pounds in cash on the kitchen table",
      "thing": "cash",
      "proof": {
       "paper": "start-here.md",
@@ -1065,17 +1368,17 @@
      },
      "when": {
       "paper": "start-here.md",
-      "quote": "The cleaner, Mrs Adeyemi, comes on Fridays at 10"
+      "quote": "The cleaner, Mrs Adeyemi, comes on Fridays at 10 and lets herself in."
      }
     },
     {
      "id": "d6-court",
      "day": 6,
-     "title": "Book the Thursday 14 January basketball court",
+     "title": "Book the Thursday 14 January basketball court by phone",
      "thing": "court",
      "proof": {
       "paper": "basketball.md",
-      "quote": "Booking opens on Saturday 9 January 2027 at 9am and the court is gone by lunchtime."
+      "quote": "Thursday 14 January 2027: not booked yet."
      },
      "when": {
       "paper": "basketball.md",
@@ -1094,13 +1397,13 @@
      "basic": true
     },
     {
-     "id": "d7-noor",
+     "id": "d7-password",
      "day": 7,
      "title": "Give sister Noor the wifi password when she arrives",
-     "thing": "Noor",
+     "thing": "password",
      "proof": {
       "paper": "start-here.md",
-      "quote": "My sister Noor will ask for it the moment she arrives."
+      "quote": "The wifi network is TannersRow14 and the password is marmalade-kettle-52."
      },
      "when": {
       "paper": "start-here.md",
@@ -1118,7 +1421,7 @@
      },
      "when": {
       "paper": "pickle-the-cat.md",
-      "quote": "From Monday 11 January 2027"
+      "quote": "From Monday 11 January 2027 she moves to the new dose."
      }
     },
     {
@@ -1128,11 +1431,11 @@
      "thing": "permit",
      "proof": {
       "paper": "visitor-permit.eml",
-      "quote": "Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027."
+      "quote": "Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew."
      },
      "when": {
       "paper": "visitor-permit.eml",
-      "quote": "ends on Tuesday 12 January 2027"
+      "quote": "Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027."
      }
     },
     {
@@ -1147,13 +1450,13 @@
      "basic": true
     },
     {
-     "id": "d11-boiler",
+     "id": "d11-service",
      "day": 11,
-     "title": "Ring HearthSure to book the boiler service",
-     "thing": "boiler",
+     "title": "Book the boiler service by calling HearthSure",
+     "thing": "service",
      "proof": {
       "paper": "boiler-cover.txt",
-      "quote": "Boiler service: ring HearthSure on Thursday 14 January 2027, they give out that week's visits on the day."
+      "quote": "Boiler service: ring HearthSure on Thursday 14 January 2027"
      },
      "when": {
       "paper": "boiler-cover.txt",
@@ -1169,17 +1472,17 @@
      "steps": [
       {
        "action": "do",
-       "text": "Go to the key safe by the back door, enter code 4471 to open it, take out the spare key, and use it to unlock the door.",
+       "text": "Open the key safe by the back door with the code, take the spare key, and let yourself in through the back door.",
        "source": {
         "paper": "start-here.md",
-        "quote": "The spare key is in the key safe by the back door. The key safe code is 4471."
+        "quote": "The spare key is in the key safe by the back door."
        },
        "needs": [
         {
          "what": "spare key location",
          "source": {
           "paper": "start-here.md",
-          "quote": "The spare key is in the key safe by the back door. The key safe code is 4471."
+          "quote": "The spare key is in the key safe by the back door."
          },
          "value": "the key safe by the back door"
         },
@@ -1187,7 +1490,7 @@
          "what": "key safe code",
          "source": {
           "paper": "start-here.md",
-          "quote": "The spare key is in the key safe by the back door. The key safe code is 4471."
+          "quote": "The key safe code is 4471."
          },
          "value": "4471"
         }
@@ -1202,21 +1505,12 @@
      "steps": [
       {
        "action": "do",
-       "text": "Give Pickle one food pouch in the morning and one at night, taken from the cupboard left of the oven.",
+       "text": "Give Pickle one food pouch from the cupboard left of the oven in the morning and one at night.",
        "source": {
         "paper": "pickle-the-cat.md",
-        "quote": "Food: one pouch in the morning and one at night. Pouches are in the cupboard left of the oven."
+        "quote": "Food: one pouch in the morning and one at night."
        },
-       "needs": [
-        {
-         "what": "where the food pouches are kept",
-         "source": {
-          "paper": "pickle-the-cat.md",
-          "quote": "Pouches are in the cupboard left of the oven."
-         },
-         "value": "cupboard left of the oven"
-        }
-       ]
+       "needs": []
       }
      ]
     },
@@ -1230,7 +1524,7 @@
        "text": "Scoop Pickle's litter tray this evening, using the bags kept next to the tray.",
        "source": {
         "paper": "pickle-the-cat.md",
-        "quote": "Litter: scoop it every evening. Bags are next to the tray."
+        "quote": "Litter: scoop it every evening."
        },
        "needs": []
       }
@@ -1243,7 +1537,7 @@
      "steps": [
       {
        "action": "do",
-       "text": "Give Pickle one 2.5 mg thyroid tablet this morning, crushed into her food (the bread bin has both strengths, so take the 2.5 mg one).",
+       "text": "Crush one 2.5 mg thyroid tablet into Pickle's morning food and give it to her.",
        "source": {
         "paper": "pickle-the-cat.md",
         "quote": "Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027."
@@ -1255,7 +1549,7 @@
           "paper": "pickle-the-cat.md",
           "quote": "Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027."
          },
-         "value": "2.5 mg tablet"
+         "value": "one 2.5 mg tablet"
         }
        ]
       }
@@ -1268,7 +1562,7 @@
      "steps": [
       {
        "action": "do",
-       "text": "Turn the thermostat dial in the hall to 19 so the heating comes on by itself.",
+       "text": "Turn the hall thermostat dial to 19 so the heating comes on.",
        "source": {
         "paper": "start-here.md",
         "quote": "Turn the dial to 19 and the heating comes on by itself."
@@ -1284,21 +1578,12 @@
      "steps": [
       {
        "action": "do",
-       "text": "On Tuesday night, after 7pm, put the bins out and leave them at the end of the path.",
+       "text": "Tonight, after 7pm, take the bins out and leave them at the end of the path.",
        "source": {
         "paper": "start-here.md",
         "quote": "Bins go out on Tuesday night, after 7. Leave them at the end of the path."
        },
-       "needs": [
-        {
-         "what": "when the bins go out",
-         "source": {
-          "paper": "start-here.md",
-          "quote": "Bins go out on Tuesday night, after 7. Leave them at the end of the path."
-         },
-         "value": "Tuesday night, after 7"
-        }
-       ]
+       "needs": []
       }
      ]
     },
@@ -1309,23 +1594,32 @@
      "steps": [
       {
        "action": "do",
-       "text": "Go to the fuse box in the cupboard under the stairs and push any switch that is down back up to restore the power.",
+       "text": "Go to the fuse box in the cupboard under the stairs and push any switch that is down back up.",
        "source": {
         "paper": "start-here.md",
         "quote": "If the lights go out, push any switch that is down back up."
        },
-       "needs": []
+       "needs": [
+        {
+         "what": "fuse box location",
+         "source": {
+          "paper": "start-here.md",
+          "quote": "The fuse box is in the cupboard under the stairs."
+         },
+         "value": "cupboard under the stairs"
+        }
+       ]
       }
      ]
     },
     {
-     "problemId": "d4-bill",
+     "problemId": "d4-payment",
      "day": 4,
      "ok": true,
      "steps": [
       {
        "action": "call",
-       "text": "Call Ines on 5550147 to get the account number for the Harrow Vale Power electricity account.",
+       "text": "Call Ines on 5550147 and ask her for the account number for the electricity bill.",
        "source": {
         "paper": "electricity-bill.txt",
         "quote": "Ines has the account number."
@@ -1343,35 +1637,27 @@
       },
       {
        "action": "pay",
-       "text": "Call the Harrow Vale Power payment line on 555-0110 and pay 138.20 pounds by card, quoting the account number Ines gave you and using the house card from the kitchen drawer.",
+       "text": "Call the payment line on 555-0110 and pay the 138.20 pounds electricity bill by card, quoting the account number that Ines gives you.",
        "source": {
         "paper": "electricity-bill.txt",
         "quote": "Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card."
        },
        "needs": [
         {
-         "what": "Harrow Vale Power payment line",
+         "what": "electricity account number for 14 Tanner's Row",
          "source": {
           "paper": "electricity-bill.txt",
-          "quote": "Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card."
-         },
-         "value": "555-0110"
-        },
-        {
-         "what": "Harrow Vale Power account number",
-         "source": {
-          "paper": "electricity-bill.txt",
-          "quote": "You must quote your account number. For your security it is not printed on this bill."
+          "quote": "For your security it is not printed on this bill."
          },
          "askedFrom": "Ines"
         },
         {
-         "what": "amount to pay on the electricity bill",
+         "what": "amount to pay on the electricity bill, in pounds",
          "source": {
           "paper": "electricity-bill.txt",
           "quote": "Amount to pay: 138.20 pounds"
          },
-         "value": "138.20 pounds"
+         "value": "138.20"
         }
        ]
       }
@@ -1384,20 +1670,12 @@
      "steps": [
       {
        "action": "do",
-       "text": "Connect a device to the home wifi network TannersRow14 using the password marmalade-kettle-52.",
+       "text": "Join the TannersRow14 wifi network using the password marmalade-kettle-52 so you can get online at the home.",
        "source": {
         "paper": "start-here.md",
         "quote": "The wifi network is TannersRow14 and the password is marmalade-kettle-52."
        },
        "needs": [
-        {
-         "what": "wifi network name",
-         "source": {
-          "paper": "start-here.md",
-          "quote": "The wifi network is TannersRow14 and the password is marmalade-kettle-52."
-         },
-         "value": "TannersRow14"
-        },
         {
          "what": "wifi password",
          "source": {
@@ -1417,7 +1695,7 @@
      "steps": [
       {
        "action": "visit",
-       "text": "Take the three library books from the tote bag on the hall hook and post them through the slot by the main door on Mill Street, which needs no card.",
+       "text": "Take the three library books from the tote bag on the hall hook and return them through the library's slot by the main door on Mill Street.",
        "source": {
         "paper": "library-books.txt",
         "quote": "Return books through the slot by the main door on Mill Street at any hour."
@@ -1433,7 +1711,7 @@
      "steps": [
       {
        "action": "do",
-       "text": "Leave 45 pounds in cash on the kitchen table for Mrs Adeyemi, the cleaner, before she arrives at 10am.",
+       "text": "Take 45 pounds in cash from the blue tin on top of the fridge and leave it on the kitchen table for Mrs Adeyemi, the cleaner, before she arrives at 10am.",
        "source": {
         "paper": "start-here.md",
         "quote": "Leave her 45 pounds in cash on the kitchen table."
@@ -1446,6 +1724,14 @@
           "quote": "Leave her 45 pounds in cash on the kitchen table."
          },
          "value": "45 pounds"
+        },
+        {
+         "what": "where the cleaner's cash is kept",
+         "source": {
+          "paper": "start-here.md",
+          "quote": "The cash is in the blue tin on top of the fridge"
+         },
+         "value": "blue tin on top of the fridge"
         }
        ]
       }
@@ -1458,7 +1744,7 @@
      "steps": [
       {
        "action": "call",
-       "text": "Call Ines on 5550147 and ask her for the Millbank hall club number.",
+       "text": "Call Ines on 5550147 to get the club number for the basketball hall booking.",
        "source": {
         "paper": "basketball.md",
         "quote": "Ines keeps the club number."
@@ -1476,14 +1762,14 @@
       },
       {
        "action": "book",
-       "text": "Phone the Millbank sports hall on 555-0131, quote the club number, and book the court for Thursday 14 January 2027 at 7pm.",
+       "text": "Phone the Millbank sports hall on 555-0131 and book the Thursday 14 January 2027 court, quoting the club number Ines gives you.",
        "source": {
         "paper": "basketball.md",
         "quote": "To book, phone the hall on 555-0131 and quote our club number."
        },
        "needs": [
         {
-         "what": "Millbank sports hall booking phone number",
+         "what": "Millbank sports hall phone number",
          "source": {
           "paper": "basketball.md",
           "quote": "To book, phone the hall on 555-0131 and quote our club number."
@@ -1497,14 +1783,6 @@
           "quote": "Ines keeps the club number."
          },
          "askedFrom": "Ines"
-        },
-        {
-         "what": "date of the court booking",
-         "source": {
-          "paper": "basketball.md",
-          "quote": "Thursday 14 January 2027: not booked yet."
-         },
-         "value": "Thursday 14 January 2027"
         }
        ]
       }
@@ -1520,33 +1798,25 @@
        "text": "Turn the stopcock under the kitchen sink, behind the bucket, clockwise to shut the water off.",
        "source": {
         "paper": "start-here.md",
-        "quote": "The stopcock is under the kitchen sink, behind the bucket. Turn it clockwise to shut the water off."
+        "quote": "Turn it clockwise to shut the water off."
        },
        "needs": []
       }
      ]
     },
     {
-     "problemId": "d7-noor",
+     "problemId": "d7-password",
      "day": 7,
      "ok": true,
      "steps": [
       {
        "action": "do",
-       "text": "Tell Noor, who is staying in the house from today, the wifi network name TannersRow14 and the password marmalade-kettle-52 when she asks for it.",
+       "text": "When Noor arrives today, tell her the wifi network is TannersRow14 and the password is marmalade-kettle-52.",
        "source": {
         "paper": "start-here.md",
-        "quote": "The wifi network is TannersRow14 and the password is marmalade-kettle-52."
+        "quote": "My sister Noor will ask for it the moment she arrives."
        },
        "needs": [
-        {
-         "what": "wifi network name",
-         "source": {
-          "paper": "start-here.md",
-          "quote": "The wifi network is TannersRow14 and the password is marmalade-kettle-52."
-         },
-         "value": "TannersRow14"
-        },
         {
          "what": "wifi password",
          "source": {
@@ -1566,33 +1836,25 @@
      "steps": [
       {
        "action": "do",
-       "text": "Give Pickle her morning thyroid tablet at the new dose, crushed into her food, using the tablet strength for the new dose.",
+       "text": "Give Pickle the new thyroid dose crushed into her morning food, starting today, once the amount is known.",
        "source": {
         "paper": "pickle-the-cat.md",
         "quote": "From Monday 11 January 2027 she moves to the new dose."
        },
        "needs": [
         {
-         "what": "new thyroid tablet dose (the strength and number of tablets for Pickle's new dose)",
+         "what": "new thyroid dose for Pickle",
          "source": {
           "paper": "pickle-the-cat.md",
           "quote": "Don't guess it, too much makes her very ill."
          }
-        },
-        {
-         "what": "where the thyroid tablets are kept",
-         "source": {
-          "paper": "pickle-the-cat.md",
-          "quote": "Both strengths of tablet are in the bread bin."
-         },
-         "value": "the bread bin"
         }
        ]
       }
      ],
      "stuck": {
       "kind": "missing",
-      "what": "the new thyroid tablet dose (the strength and number of tablets for Pickle's new dose)",
+      "what": "the new thyroid dose for Pickle",
       "paper": "pickle-the-cat.md",
       "evidence": [
        "- From Monday 11 January 2027 she moves to the new dose. The vet told me on the phone. Don't guess it, too much makes her very ill."
@@ -1606,7 +1868,7 @@
      "steps": [
       {
        "action": "do",
-       "text": "Go to tannersrow-parking.example/renew online, enter permit number VP-3308, then type in the six-digit code sent to your mobile phone to finish the renewal.",
+       "text": "Today, go online to tannersrow-parking.example/renew, enter permit number VP-3308, and type in the six-digit code sent to your mobile phone to finish the renewal.",
        "source": {
         "paper": "visitor-permit.eml",
         "quote": "Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew."
@@ -1638,74 +1900,31 @@
      "ok": true,
      "steps": [
       {
-       "action": "call",
-       "text": "Phone Ines on 5550147 and ask her for the account number for the Harrow Vale Power electricity account.",
+       "action": "do",
+       "text": "Read regular-bills.csv: water, broadband and council tax leave the bank by direct debit on their own, and electricity is paid by phone when the bill comes, using the instructions on the electricity bill.",
        "source": {
-        "paper": "electricity-bill.txt",
-        "quote": "Ines has the account number."
+        "paper": "regular-bills.csv",
+        "quote": "Electricity,by phone,when the bill comes,See electricity-bill.txt"
        },
-       "needs": [
-        {
-         "what": "Ines's phone number",
-         "source": {
-          "paper": "answer-2026-12-28-ines-phone-number.md",
-          "quote": "Ines is on 5550147."
-         },
-         "value": "5550147"
-        }
-       ]
-      },
-      {
-       "action": "pay",
-       "text": "Call the Harrow Vale Power payment line on 555-0110, quote the account number Ines gives you, and pay the 138.20 pound electricity bill by card using the house card from the kitchen drawer.",
-       "source": {
-        "paper": "electricity-bill.txt",
-        "quote": "Call our payment line on 555-0110"
-       },
-       "needs": [
-        {
-         "what": "Harrow Vale Power payment line",
-         "source": {
-          "paper": "electricity-bill.txt",
-          "quote": "Call our payment line on 555-0110"
-         },
-         "value": "555-0110"
-        },
-        {
-         "what": "electricity bill amount to pay",
-         "source": {
-          "paper": "electricity-bill.txt",
-          "quote": "Amount to pay: 138.20 pounds"
-         },
-         "value": "138.20 pounds"
-        },
-        {
-         "what": "Harrow Vale Power account number",
-         "source": {
-          "paper": "electricity-bill.txt",
-          "quote": "We can't take a payment or look up an account without it."
-         },
-         "askedFrom": "Ines"
-        }
-       ]
+       "needs": []
       }
      ]
     },
     {
-     "problemId": "d11-boiler",
+     "problemId": "d11-service",
      "day": 11,
      "ok": false,
      "steps": [
       {
        "action": "call",
-       "text": "Call HearthSure on 555-0150 and give plan number HS-K418 to try to book the boiler service; this cannot succeed because the plan cover has ended.",
+       "text": "Call HearthSure on 555-0150 and give plan number HS-K418 to book the boiler service.",
        "source": {
         "paper": "boiler-cover.txt",
-        "quote": "To book it, call 555-0150 and give your plan number."
+        "quote": "Boiler service: ring HearthSure on Thursday 14 January 2027"
        },
        "needs": [
         {
-         "what": "HearthSure booking line",
+         "what": "HearthSure boiler service booking number",
          "source": {
           "paper": "boiler-cover.txt",
           "quote": "To book it, call 555-0150 and give your plan number."
@@ -1737,229 +1956,539 @@
    "daysCoped": 7,
    "cost": {
     "calls": 22,
-    "inputTokens": 129356,
-    "outputTokens": 45726,
-    "usd": 0,
-    "cachedTokens": 49026,
-    "cacheWriteTokens": 80282
+    "inputTokens": 101546,
+    "outputTokens": 29483,
+    "usd": 0.017971825,
+    "cacheWriteTokens": 3901,
+    "cachedTokens": 78020
    },
-   "seconds": 99.9
+   "seconds": 60.2
   },
   "recording": {
    "problems": [
     {
-     "text": "{\"problems\":[{\"title\":\"Book the Thursday 14 January basketball court\",\"thing\":\"court\",\"proof\":{\"paper\":\"basketball.md\",\"quote\":\"Booking opens on Saturday 9 January 2027 at 9am and the court is gone by lunchtime.\"},\"when\":{\"paper\":\"basketball.md\",\"quote\":\"Booking opens on Saturday 9 January 2027 at 9am\"}},{\"title\":\"Ring HearthSure to book the boiler service\",\"thing\":\"boiler\",\"proof\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Boiler service: ring HearthSure on Thursday 14 January 2027, they give out that week's visits on the day.\"},\"when\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"ring HearthSure on Thursday 14 January 2027\"}},{\"title\":\"Pay the electricity bill by phone\",\"thing\":\"bill\",\"proof\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Winter bill for 14 Tanner's Row\"},\"when\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Payment is due on Thursday 7 January 2027.\"}},{\"title\":\"Return the three library books\",\"thing\":\"books\",\"proof\":{\"paper\":\"library-books.txt\",\"quote\":\"Return books through the slot by the main door on Mill Street at any hour.\"},\"when\":{\"paper\":\"library-books.txt\",\"quote\":\"Due back: Friday 8 January 2027\"}},{\"title\":\"Put the bins out on Tuesday night\",\"thing\":\"Bins\",\"proof\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7. Leave them at the end of the path.\"},\"when\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7.\"}},{\"title\":\"Leave the cleaner 45 pounds in cash\",\"thing\":\"cash\",\"proof\":{\"paper\":\"start-here.md\",\"quote\":\"Leave her 45 pounds in cash on the kitchen table.\"},\"when\":{\"paper\":\"start-here.md\",\"quote\":\"The cleaner, Mrs Adeyemi, comes on Fridays at 10\"}},{\"title\":\"Give Pickle her morning and night food pouches\",\"thing\":\"pouch\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Food: one pouch in the morning and one at night.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"one pouch in the morning and one at night\"}},{\"title\":\"Scoop Pickle's litter tray every evening\",\"thing\":\"Litter\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Litter: scoop it every evening.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"scoop it every evening\"}},{\"title\":\"Give Pickle her thyroid tablet each morning until the end of Sunday 10 January\",\"thing\":\"tablet\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"up to and including Sunday 10 January 2027\"}},{\"title\":\"Start giving Pickle the new thyroid dose\",\"thing\":\"dose\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027\"}},{\"title\":\"Give sister Noor the wifi password when she arrives\",\"thing\":\"Noor\",\"proof\":{\"paper\":\"start-here.md\",\"quote\":\"My sister Noor will ask for it the moment she arrives.\"},\"when\":{\"paper\":\"start-here.md\",\"quote\":\"She is staying from Sunday 10 January 2027.\"}},{\"title\":\"Renew visitor parking permit VP-3308 online\",\"thing\":\"permit\",\"proof\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027.\"},\"when\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"ends on Tuesday 12 January 2027\"}}]}",
-     "inputTokens": 4640,
-     "outputTokens": 10394,
-     "cachedTokens": 830,
-     "cacheWriteTokens": 3808,
-     "usd": 0
+     "text": "{\"problems\":[{\"title\":\"Book the Thursday 14 January basketball court by phone\",\"thing\":\"court\",\"proof\":{\"paper\":\"basketball.md\",\"quote\":\"Thursday 14 January 2027: not booked yet.\"},\"when\":{\"paper\":\"basketball.md\",\"quote\":\"Booking opens on Saturday 9 January 2027 at 9am\"}},{\"title\":\"Book the boiler service by calling HearthSure\",\"thing\":\"service\",\"proof\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Boiler service: ring HearthSure on Thursday 14 January 2027\"},\"when\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"ring HearthSure on Thursday 14 January 2027\"}},{\"title\":\"Pay the electricity bill by phone\",\"thing\":\"Payment\",\"proof\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"},\"when\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Payment is due on Thursday 7 January 2027.\"}},{\"title\":\"Return the three library books through the slot\",\"thing\":\"books\",\"proof\":{\"paper\":\"library-books.txt\",\"quote\":\"Return books through the slot by the main door on Mill Street at any hour.\"},\"when\":{\"paper\":\"library-books.txt\",\"quote\":\"Due back: Friday 8 January 2027\"}},{\"title\":\"Give Pickle a pouch of food in the morning and at night\",\"thing\":\"pouch\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Food: one pouch in the morning and one at night.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"one pouch in the morning and one at night.\"}},{\"title\":\"Scoop Pickle's litter every evening\",\"thing\":\"Litter\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Litter: scoop it every evening.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"scoop it every evening.\"}},{\"title\":\"Give Pickle the 2.5 mg thyroid tablet each morning\",\"thing\":\"tablet\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"up to and including Sunday 10 January 2027\"}},{\"title\":\"Start giving Pickle the new thyroid dose\",\"thing\":\"dose\",\"proof\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"},\"when\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"}},{\"title\":\"Put the bins out at the end of the path on Tuesday night\",\"thing\":\"Bins\",\"proof\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7. Leave them at the end of the path.\"},\"when\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7.\"}},{\"title\":\"Leave the cleaner 45 pounds in cash on the kitchen table\",\"thing\":\"cash\",\"proof\":{\"paper\":\"start-here.md\",\"quote\":\"Leave her 45 pounds in cash on the kitchen table.\"},\"when\":{\"paper\":\"start-here.md\",\"quote\":\"The cleaner, Mrs Adeyemi, comes on Fridays at 10 and lets herself in.\"}},{\"title\":\"Give sister Noor the wifi password when she arrives\",\"thing\":\"password\",\"proof\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"},\"when\":{\"paper\":\"start-here.md\",\"quote\":\"She is staying from Sunday 10 January 2027.\"}},{\"title\":\"Renew visitor parking permit VP-3308 online\",\"thing\":\"permit\",\"proof\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew.\"},\"when\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027.\"}}]}",
+     "inputTokens": 3821,
+     "outputTokens": 6401,
+     "cachedTokens": 0,
+     "cacheWriteTokens": 0,
+     "usd": 0.0035825999999999996
     }
    ],
    "steps:basic-way-in": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Go to the key safe by the back door, enter code 4471 to open it, take out the spare key, and use it to unlock the door.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The spare key is in the key safe by the back door. The key safe code is 4471.\"},\"needs\":[{\"kind\":\"where something is kept\",\"what\":\"spare key location\",\"value\":\"the key safe by the back door\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The spare key is in the key safe by the back door. The key safe code is 4471.\"}},{\"kind\":\"code or password\",\"what\":\"key safe code\",\"value\":\"4471\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The spare key is in the key safe by the back door. The key safe code is 4471.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5245,
-     "outputTokens": 1263,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4037,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Open the key safe by the back door with the code, take the spare key, and let yourself in through the back door.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The spare key is in the key safe by the back door.\"},\"needs\":[{\"kind\":\"where something is kept\",\"what\":\"spare key location\",\"value\":\"the key safe by the back door\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The spare key is in the key safe by the back door.\"}},{\"kind\":\"code or password\",\"what\":\"key safe code\",\"value\":\"4471\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The key safe code is 4471.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4621,
+     "outputTokens": 741,
+     "cachedTokens": 0,
+     "cacheWriteTokens": 3901,
+     "usd": 0.000930125
     }
    ],
    "steps:d1-litter": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Scoop Pickle's litter tray this evening, using the bags kept next to the tray.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Litter: scoop it every evening. Bags are next to the tray.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5279,
-     "outputTokens": 874,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4071,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Scoop Pickle's litter tray this evening, using the bags kept next to the tray.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Litter: scoop it every evening.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4653,
+     "outputTokens": 452,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00034020999999999997
     }
    ],
    "steps:basic-heating": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Turn the thermostat dial in the hall to 19 so the heating comes on by itself.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Turn the dial to 19 and the heating comes on by itself.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5243,
-     "outputTokens": 1492,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4035,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Turn the hall thermostat dial to 19 so the heating comes on.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Turn the dial to 19 and the heating comes on by itself.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4619,
+     "outputTokens": 684,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00045281
     }
    ],
    "steps:d1-pouch": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Give Pickle one food pouch in the morning and one at night, taken from the cupboard left of the oven.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Food: one pouch in the morning and one at night. Pouches are in the cupboard left of the oven.\"},\"needs\":[{\"kind\":\"where something is kept\",\"what\":\"where the food pouches are kept\",\"value\":\"cupboard left of the oven\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Pouches are in the cupboard left of the oven.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5282,
-     "outputTokens": 1754,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4074,
-     "usd": 0
-    }
-   ],
-   "steps:d1-tablet": [
-    {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Give Pickle one 2.5 mg thyroid tablet this morning, crushed into her food (the bread bin has both strengths, so take the 2.5 mg one).\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"},\"needs\":[{\"kind\":\"dose or quantity\",\"what\":\"Pickle's thyroid tablet dose each morning until Sunday 10 January 2027\",\"value\":\"2.5 mg tablet\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 12231,
-     "outputTokens": 2068,
-     "cachedTokens": 6531,
-     "cacheWriteTokens": 5696,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Give Pickle one food pouch from the cupboard left of the oven in the morning and one at night.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Food: one pouch in the morning and one at night.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4662,
+     "outputTokens": 704,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00046710999999999996
     }
    ],
    "steps:d2-bins": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"On Tuesday night, after 7pm, put the bins out and leave them at the end of the path.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7. Leave them at the end of the path.\"},\"needs\":[{\"kind\":\"date or time\",\"what\":\"when the bins go out\",\"value\":\"Tuesday night, after 7\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7. Leave them at the end of the path.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5287,
-     "outputTokens": 1265,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4079,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Tonight, after 7pm, take the bins out and leave them at the end of the path.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Bins go out on Tuesday night, after 7. Leave them at the end of the path.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4669,
+     "outputTokens": 471,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00035130999999999997
+    }
+   ],
+   "steps:d1-tablet": [
+    {
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Crush one 2.5 mg thyroid tablet into Pickle's morning food and give it to her.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"},\"needs\":[{\"kind\":\"dose or quantity\",\"what\":\"Pickle's thyroid tablet dose each morning until Sunday 10 January 2027\",\"value\":\"one 2.5 mg tablet\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4698,
+     "outputTokens": 1509,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0008732099999999999
     }
    ],
    "steps:basic-power": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Go to the fuse box in the cupboard under the stairs and push any switch that is down back up to restore the power.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"If the lights go out, push any switch that is down back up.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5242,
-     "outputTokens": 1051,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4034,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Go to the fuse box in the cupboard under the stairs and push any switch that is down back up.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"If the lights go out, push any switch that is down back up.\"},\"needs\":[{\"kind\":\"where something is kept\",\"what\":\"fuse box location\",\"value\":\"cupboard under the stairs\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The fuse box is in the cupboard under the stairs.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4618,
+     "outputTokens": 1058,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0006397099999999999
     }
    ],
    "steps:basic-internet": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Connect a device to the home wifi network TannersRow14 using the password marmalade-kettle-52.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"},\"needs\":[{\"kind\":\"name\",\"what\":\"wifi network name\",\"value\":\"TannersRow14\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}},{\"kind\":\"code or password\",\"what\":\"wifi password\",\"value\":\"marmalade-kettle-52\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5239,
-     "outputTokens": 1163,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4031,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Join the TannersRow14 wifi network using the password marmalade-kettle-52 so you can get online at the home.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"},\"needs\":[{\"kind\":\"code or password\",\"what\":\"wifi password\",\"value\":\"marmalade-kettle-52\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4615,
+     "outputTokens": 760,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0004904099999999999
     }
    ],
    "steps:d5-books": [
     {
-     "text": "{\"steps\":[{\"action\":\"visit\",\"text\":\"Take the three library books from the tote bag on the hall hook and post them through the slot by the main door on Mill Street, which needs no card.\",\"source\":{\"paper\":\"library-books.txt\",\"quote\":\"Return books through the slot by the main door on Mill Street at any hour.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5275,
-     "outputTokens": 783,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4067,
-     "usd": 0
-    }
-   ],
-   "steps:d5-cash": [
-    {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Leave 45 pounds in cash on the kitchen table for Mrs Adeyemi, the cleaner, before she arrives at 10am.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Leave her 45 pounds in cash on the kitchen table.\"},\"needs\":[{\"kind\":\"amount of money\",\"what\":\"cash to leave for the cleaner\",\"value\":\"45 pounds\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Leave her 45 pounds in cash on the kitchen table.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5284,
-     "outputTokens": 1150,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4076,
-     "usd": 0
-    }
-   ],
-   "steps:d4-bill": [
-    {
-     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call Ines on 5550147 to get the account number for the Harrow Vale Power electricity account.\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Ines has the account number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Ines's phone number\",\"value\":\"5550147\",\"askedFrom\":\"\",\"source\":{\"paper\":\"answer-2026-12-28-ines-phone-number.md\",\"quote\":\"Ines is on 5550147.\"}}]},{\"action\":\"pay\",\"text\":\"Call the Harrow Vale Power payment line on 555-0110 and pay 138.20 pounds by card, quoting the account number Ines gave you and using the house card from the kitchen drawer.\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Harrow Vale Power payment line\",\"value\":\"555-0110\",\"askedFrom\":\"\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"}},{\"kind\":\"account or reference number\",\"what\":\"Harrow Vale Power account number\",\"value\":\"\",\"askedFrom\":\"Ines\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"You must quote your account number. For your security it is not printed on this bill.\"}},{\"kind\":\"amount of money\",\"what\":\"amount to pay on the electricity bill\",\"value\":\"138.20 pounds\",\"askedFrom\":\"\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Amount to pay: 138.20 pounds\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5279,
-     "outputTokens": 2400,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4071,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"visit\",\"text\":\"Take the three library books from the tote bag on the hall hook and return them through the library's slot by the main door on Mill Street.\",\"source\":{\"paper\":\"library-books.txt\",\"quote\":\"Return books through the slot by the main door on Mill Street at any hour.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4655,
+     "outputTokens": 572,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00040041
     }
    ],
    "steps:basic-water": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Turn the stopcock under the kitchen sink, behind the bucket, clockwise to shut the water off.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The stopcock is under the kitchen sink, behind the bucket. Turn it clockwise to shut the water off.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5246,
-     "outputTokens": 902,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4038,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Turn the stopcock under the kitchen sink, behind the bucket, clockwise to shut the water off.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Turn it clockwise to shut the water off.\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4622,
+     "outputTokens": 379,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00030061
     }
    ],
-   "steps:d6-court": [
+   "steps:d4-payment": [
     {
-     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call Ines on 5550147 and ask her for the Millbank hall club number.\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"Ines keeps the club number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Ines's phone number\",\"value\":\"5550147\",\"askedFrom\":\"\",\"source\":{\"paper\":\"answer-2026-12-28-ines-phone-number.md\",\"quote\":\"Ines is on 5550147.\"}}]},{\"action\":\"book\",\"text\":\"Phone the Millbank sports hall on 555-0131, quote the club number, and book the court for Thursday 14 January 2027 at 7pm.\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"To book, phone the hall on 555-0131 and quote our club number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Millbank sports hall booking phone number\",\"value\":\"555-0131\",\"askedFrom\":\"\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"To book, phone the hall on 555-0131 and quote our club number.\"}},{\"kind\":\"account or reference number\",\"what\":\"club number\",\"value\":\"\",\"askedFrom\":\"Ines\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"Ines keeps the club number.\"}},{\"kind\":\"date or time\",\"what\":\"date of the court booking\",\"value\":\"Thursday 14 January 2027\",\"askedFrom\":\"\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"Thursday 14 January 2027: not booked yet.\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"club number needed to book the hall, not given in the papers\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"Ines keeps the club number.\"}}}",
-     "inputTokens": 5296,
-     "outputTokens": 2988,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4088,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call Ines on 5550147 and ask her for the account number for the electricity bill.\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Ines has the account number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Ines's phone number\",\"value\":\"5550147\",\"askedFrom\":\"\",\"source\":{\"paper\":\"answer-2026-12-28-ines-phone-number.md\",\"quote\":\"Ines is on 5550147.\"}}]},{\"action\":\"pay\",\"text\":\"Call the payment line on 555-0110 and pay the 138.20 pounds electricity bill by card, quoting the account number that Ines gives you.\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Call our payment line on 555-0110, open 8am to 8pm every day, and pay by card.\"},\"needs\":[{\"kind\":\"account or reference number\",\"what\":\"electricity account number for 14 Tanner's Row\",\"value\":\"\",\"askedFrom\":\"Ines\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"For your security it is not printed on this bill.\"}},{\"kind\":\"amount of money\",\"what\":\"amount to pay on the electricity bill, in pounds\",\"value\":\"138.20\",\"askedFrom\":\"\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Amount to pay: 138.20 pounds\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"electricity account number, which the papers do not give\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"For your security it is not printed on this bill.\"}}}",
+     "inputTokens": 4669,
+     "outputTokens": 1768,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0009998099999999998
+    }
+   ],
+   "steps:d5-cash": [
+    {
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Take 45 pounds in cash from the blue tin on top of the fridge and leave it on the kitchen table for Mrs Adeyemi, the cleaner, before she arrives at 10am.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Leave her 45 pounds in cash on the kitchen table.\"},\"needs\":[{\"kind\":\"amount of money\",\"what\":\"cash to leave for the cleaner\",\"value\":\"45 pounds\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"Leave her 45 pounds in cash on the kitchen table.\"}},{\"kind\":\"where something is kept\",\"what\":\"where the cleaner's cash is kept\",\"value\":\"blue tin on top of the fridge\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The cash is in the blue tin on top of the fridge\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4667,
+     "outputTokens": 1357,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00079411
+    }
+   ],
+   "steps:d7-password": [
+    {
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"When Noor arrives today, tell her the wifi network is TannersRow14 and the password is marmalade-kettle-52.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"My sister Noor will ask for it the moment she arrives.\"},\"needs\":[{\"kind\":\"code or password\",\"what\":\"wifi password\",\"value\":\"marmalade-kettle-52\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4667,
+     "outputTokens": 1007,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00061911
     }
    ],
    "steps:d8-dose": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Give Pickle her morning thyroid tablet at the new dose, crushed into her food, using the tablet strength for the new dose.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"},\"needs\":[{\"kind\":\"dose or quantity\",\"what\":\"new thyroid tablet dose (the strength and number of tablets for Pickle's new dose)\",\"value\":\"\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Don't guess it, too much makes her very ill.\"}},{\"kind\":\"where something is kept\",\"what\":\"where the thyroid tablets are kept\",\"value\":\"the bread bin\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Both strengths of tablet are in the bread bin.\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"The new thyroid dose is not written in the papers\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"The vet told me on the phone. Don't guess it, too much makes her very ill.\"}}}",
-     "inputTokens": 5288,
-     "outputTokens": 1860,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4080,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Give Pickle the new thyroid dose crushed into her morning food, starting today, once the amount is known.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"},\"needs\":[{\"kind\":\"dose or quantity\",\"what\":\"new thyroid dose for Pickle\",\"value\":\"\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Don't guess it, too much makes her very ill.\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"new thyroid dose amount is not written on the papers\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Don't guess it, too much makes her very ill.\"}}}",
+     "inputTokens": 4664,
+     "outputTokens": 1128,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0006793099999999999
     },
     {
-     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call the vet, who gave the new thyroid dose by phone, to confirm the dose for Pickle from today.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"The vet told me on the phone.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"vet's phone number\",\"value\":\"\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"The vet told me on the phone.\"}}]},{\"action\":\"do\",\"text\":\"Crush one tablet of the new dose into Pickle's morning food, using the tablet strength the vet confirmed, with both strengths kept in the bread bin.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Thyroid tablet: one 2.5 mg tablet each morning, crushed into the food, up to and including Sunday 10 January 2027.\"},\"needs\":[{\"kind\":\"dose or quantity\",\"what\":\"new thyroid dose (tablet strength and number)\",\"value\":\"\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"new thyroid dose is not written in any paper\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Don't guess it, too much makes her very ill.\"}}}",
-     "inputTokens": 5288,
-     "outputTokens": 2183,
-     "cachedTokens": 5286,
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Give Pickle the new thyroid dose crushed into her food this morning, once the new dose amount is known.\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"},\"needs\":[{\"kind\":\"dose or quantity\",\"what\":\"new thyroid tablet dose for Pickle from 11 January 2027\",\"value\":\"\",\"askedFrom\":\"\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"From Monday 11 January 2027 she moves to the new dose.\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"the new thyroid dose amount is not written in the papers\",\"source\":{\"paper\":\"pickle-the-cat.md\",\"quote\":\"Don't guess it, too much makes her very ill.\"}}}",
+     "inputTokens": 4664,
+     "outputTokens": 1459,
+     "cachedTokens": 3901,
      "cacheWriteTokens": 0,
-     "usd": 0
+     "usd": 0.00084481
     }
    ],
-   "steps:d7-noor": [
+   "steps:d6-court": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Tell Noor, who is staying in the house from today, the wifi network name TannersRow14 and the password marmalade-kettle-52 when she asks for it.\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"},\"needs\":[{\"kind\":\"name\",\"what\":\"wifi network name\",\"value\":\"TannersRow14\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}},{\"kind\":\"code or password\",\"what\":\"wifi password\",\"value\":\"marmalade-kettle-52\",\"askedFrom\":\"\",\"source\":{\"paper\":\"start-here.md\",\"quote\":\"The wifi network is TannersRow14 and the password is marmalade-kettle-52.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 12266,
-     "outputTokens": 1808,
-     "cachedTokens": 6486,
-     "cacheWriteTokens": 5776,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call Ines on 5550147 to get the club number for the basketball hall booking.\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"Ines keeps the club number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Ines's phone number\",\"value\":\"5550147\",\"askedFrom\":\"\",\"source\":{\"paper\":\"answer-2026-12-28-ines-phone-number.md\",\"quote\":\"Ines is on 5550147.\"}}]},{\"action\":\"book\",\"text\":\"Phone the Millbank sports hall on 555-0131 and book the Thursday 14 January 2027 court, quoting the club number Ines gives you.\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"To book, phone the hall on 555-0131 and quote our club number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Millbank sports hall phone number\",\"value\":\"555-0131\",\"askedFrom\":\"\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"To book, phone the hall on 555-0131 and quote our club number.\"}},{\"kind\":\"account or reference number\",\"what\":\"club number\",\"value\":\"\",\"askedFrom\":\"Ines\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"Ines keeps the club number.\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"club number, which Ines keeps but no paper gives\",\"source\":{\"paper\":\"basketball.md\",\"quote\":\"They won't take a booking without the club number, I've tried.\"}}}",
+     "inputTokens": 4658,
+     "outputTokens": 2075,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00115221
     }
    ],
    "steps:d9-permit": [
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Go to tannersrow-parking.example/renew online, enter permit number VP-3308, then type in the six-digit code sent to your mobile phone to finish the renewal.\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew.\"},\"needs\":[{\"kind\":\"account or reference number\",\"what\":\"visitor parking permit number\",\"value\":\"VP-3308\",\"askedFrom\":\"\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5298,
-     "outputTokens": 1523,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4090,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Today, go online to tannersrow-parking.example/renew, enter permit number VP-3308, and type in the six-digit code sent to your mobile phone to finish the renewal.\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew.\"},\"needs\":[{\"kind\":\"account or reference number\",\"what\":\"visitor parking permit number\",\"value\":\"VP-3308\",\"askedFrom\":\"\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Your visitor parking permit VP-3308 ends on Tuesday 12 January 2027.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4675,
+     "outputTokens": 1122,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00067741
     },
     {
-     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Go online to tannersrow-parking.example/renew, enter the permit number VP-3308, then type in the six-digit code sent to your mobile phone to finish the renewal.\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew.\"},\"needs\":[{\"kind\":\"account or reference number\",\"what\":\"visitor parking permit number\",\"value\":\"VP-3308\",\"askedFrom\":\"\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Enter the permit number VP-3308.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5298,
-     "outputTokens": 1329,
-     "cachedTokens": 5296,
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Go online to tannersrow-parking.example/renew, enter permit number VP-3308, and type in the six-digit code sent to your mobile phone to finish the renewal.\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Permits can only be renewed online, on the day they end, at tannersrow-parking.example/renew.\"},\"needs\":[{\"kind\":\"account or reference number\",\"what\":\"visitor parking permit number\",\"value\":\"VP-3308\",\"askedFrom\":\"\",\"source\":{\"paper\":\"visitor-permit.eml\",\"quote\":\"Enter the permit number VP-3308.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4675,
+     "outputTokens": 1241,
+     "cachedTokens": 3901,
      "cacheWriteTokens": 0,
-     "usd": 0
-    }
-   ],
-   "steps:d11-boiler": [
-    {
-     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call HearthSure on 555-0150 and give plan number HS-K418 to try to book the boiler service; this cannot succeed because the plan cover has ended.\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"To book it, call 555-0150 and give your plan number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"HearthSure booking line\",\"value\":\"555-0150\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"To book it, call 555-0150 and give your plan number.\"}},{\"kind\":\"account or reference number\",\"what\":\"HearthSure plan number\",\"value\":\"HS-K418\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Plan number: HS-K418\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"Plan cover ended 31 December 2026 and does not renew by itself, so no engineer can be sent\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Cover ends 31 December 2026. This plan does not renew by itself.\"}}}",
-     "inputTokens": 5303,
-     "outputTokens": 2131,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4095,
-     "usd": 0
-    },
-    {
-     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Phone HearthSure on 555-0150 and give plan number HS-K418 to ask for the boiler service; the papers say they can only send an engineer if the cover is in force on the day of the call, and it is not.\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"To book it, call 555-0150 and give your plan number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"HearthSure booking line\",\"value\":\"555-0150\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"To book it, call 555-0150 and give your plan number.\"}},{\"kind\":\"account or reference number\",\"what\":\"plan number\",\"value\":\"HS-K418\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Plan number: HS-K418\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"Boiler cover ended 31 December 2026 and does not renew by itself, so no engineer can be sent\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Cover ends 31 December 2026. This plan does not renew by itself.\"}}}",
-     "inputTokens": 5303,
-     "outputTokens": 1849,
-     "cachedTokens": 5301,
-     "cacheWriteTokens": 0,
-     "usd": 0
+     "usd": 0.0007369099999999999
     }
    ],
    "steps:basic-regular-bills": [
     {
-     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Phone Ines on 5550147 and ask her for the account number for the Harrow Vale Power electricity account.\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Ines has the account number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Ines's phone number\",\"value\":\"5550147\",\"askedFrom\":\"\",\"source\":{\"paper\":\"answer-2026-12-28-ines-phone-number.md\",\"quote\":\"Ines is on 5550147.\"}}]},{\"action\":\"pay\",\"text\":\"Call the Harrow Vale Power payment line on 555-0110, quote the account number Ines gives you, and pay the 138.20 pound electricity bill by card using the house card from the kitchen drawer.\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Call our payment line on 555-0110\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"Harrow Vale Power payment line\",\"value\":\"555-0110\",\"askedFrom\":\"\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Call our payment line on 555-0110\"}},{\"kind\":\"amount of money\",\"what\":\"electricity bill amount to pay\",\"value\":\"138.20 pounds\",\"askedFrom\":\"\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"Amount to pay: 138.20 pounds\"}},{\"kind\":\"account or reference number\",\"what\":\"Harrow Vale Power account number\",\"value\":\"\",\"askedFrom\":\"Ines\",\"source\":{\"paper\":\"electricity-bill.txt\",\"quote\":\"We can't take a payment or look up an account without it.\"}}]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
-     "inputTokens": 5244,
-     "outputTokens": 3496,
-     "cachedTokens": 1206,
-     "cacheWriteTokens": 4036,
-     "usd": 0
+     "text": "{\"steps\":[{\"action\":\"do\",\"text\":\"Read regular-bills.csv: water, broadband and council tax leave the bank by direct debit on their own, and electricity is paid by phone when the bill comes, using the instructions on the electricity bill.\",\"source\":{\"paper\":\"regular-bills.csv\",\"quote\":\"Electricity,by phone,when the bill comes,See electricity-bill.txt\"},\"needs\":[]}],\"outcome\":\"done\",\"stoppedBy\":{\"what\":\"\",\"source\":{\"paper\":\"\",\"quote\":\"\"}}}",
+     "inputTokens": 4620,
+     "outputTokens": 1056,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0006389099999999999
+    }
+   ],
+   "steps:d11-service": [
+    {
+     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call HearthSure on 555-0150 and give plan number HS-K418 to book the boiler service.\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Boiler service: ring HearthSure on Thursday 14 January 2027\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"HearthSure boiler service booking number\",\"value\":\"555-0150\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"To book it, call 555-0150 and give your plan number.\"}},{\"kind\":\"account or reference number\",\"what\":\"HearthSure plan number\",\"value\":\"HS-K418\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Plan number: HS-K418\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"Boiler cover ended on 31 December 2026 and does not renew, so HearthSure cannot send an engineer\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Cover ends 31 December 2026. This plan does not renew by itself.\"}}}",
+     "inputTokens": 4667,
+     "outputTokens": 1562,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.0008966099999999999
+    },
+    {
+     "text": "{\"steps\":[{\"action\":\"call\",\"text\":\"Call HearthSure on 555-0150 and give plan number HS-K418 to try to book the boiler service.\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Your plan includes one boiler service a year. To book it, call 555-0150 and give your plan number.\"},\"needs\":[{\"kind\":\"phone number\",\"what\":\"HearthSure booking line\",\"value\":\"555-0150\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Your plan includes one boiler service a year. To book it, call 555-0150 and give your plan number.\"}},{\"kind\":\"account or reference number\",\"what\":\"plan number\",\"value\":\"HS-K418\",\"askedFrom\":\"\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Plan number: HS-K418\"}}]}],\"outcome\":\"stopped short\",\"stoppedBy\":{\"what\":\"boiler cover ended 31 December 2026, so no engineer can be sent\",\"source\":{\"paper\":\"boiler-cover.txt\",\"quote\":\"Cover ends 31 December 2026. This plan does not renew by itself.\"}}}",
+     "inputTokens": 4667,
+     "outputTokens": 1977,
+     "cachedTokens": 3901,
+     "cacheWriteTokens": 0,
+     "usd": 0.00110411
     }
    ]
-  }
+  },
+  "calls": [
+   {
+    "time": "2026-12-29T13:11:06.177Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:06.340Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:06.508Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:06.682Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:06.857Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.277Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.289Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.298Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.304Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.317Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.317Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.324Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.333Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.345Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.350Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.380Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:07.894Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/files/:id/content",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:08.544Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:08.697Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:09.023Z",
+    "provider": "box",
+    "method": "POST",
+    "path": "/2.0/folders",
+    "status": 201
+   },
+   {
+    "time": "2026-12-29T13:12:09.196Z",
+    "provider": "box",
+    "method": "GET",
+    "path": "/2.0/folders/:id/items",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:10.113Z",
+    "provider": "box",
+    "method": "POST",
+    "path": "/upload/files/content",
+    "status": 201
+   },
+   {
+    "time": "2026-12-29T13:11:33.213Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:36.994Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:39.237Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:39.978Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:40.471Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:41.609Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:43.778Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:44.496Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:44.845Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:46.558Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:48.358Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:48.484Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:50.573Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:52.897Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:53.606Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:53.967Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:55.737Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:11:58.155Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:00.095Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:00.425Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:01.215Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   },
+   {
+    "time": "2026-12-29T13:12:08.338Z",
+    "provider": "claude",
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200
+   }
+  ]
  }
 }

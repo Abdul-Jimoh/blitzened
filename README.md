@@ -35,7 +35,7 @@ Then it asks you one question, the one whose answer buys the most days. You type
 
 ![The question: What is Ines's phone number?](art/readme/question.webp)
 
-We ran that whole loop once on the sample house. The first drill lasted 3 of 12 days. A spoken answer about Ines was written down and put with the papers, and the next drill lasted 7. Both are saved in [proof/loop.json](proof/loop.json). The spoken answer was a computer voice, and the second drill ran through Claude Code on the builder's computer. The answer was filed in Box afterwards, by the same code that files an owner's.
+We ran that whole loop on the Sprites with the sample house. The drill on 28 December lasted 3 of 12 days and asked for Ines's phone number. The answer was said aloud, written down by Deepgram and filed in Box. The drill on 29 December read it there and lasted 7. Both are saved in [proof/loop.json](proof/loop.json), with every reply from the model. The spoken answer was a computer voice, and we started both drills by hand.
 
 It works on a phone, without sound and with motion turned off. Without JavaScript every page can still be read and the saved runs play, but a new "Run me over" needs it.
 
