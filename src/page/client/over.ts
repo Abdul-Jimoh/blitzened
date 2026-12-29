@@ -17,6 +17,8 @@ const PROBLEMS: Record<string, string> = {
   big: 'That is more than one page. Up to 8,000 characters, please.',
   kind: "That file isn't plain text, so the stand-in can't read it. Copy the words out of it and paste them here.",
 }
+/** The endings of files that are plain text. */
+const PLAIN = /\.(?:txt|md|csv|eml)$/i
 const BASICS: Record<string, string> = { 'way-in': 'getting in', heating: 'the heating', power: 'the power', internet: 'getting online', water: 'shutting off the water', 'regular-bills': 'the regular bills' }
 const jobName = (id: string) => BASICS[id.replace('basic-', '')] ?? 'a job it found on your page'
 
@@ -33,7 +35,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
   const live = find<HTMLElement>('[data-live]')
   const outcome = find<HTMLElement>('[data-outcome]')
   const button = find<HTMLButtonElement>('.main')
-  let name = 'page.txt'
+  let name = 'your-page.txt'
   button.disabled = false
 
   house.papers(start.papers)
@@ -43,10 +45,11 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
   const take = async (picked: File | undefined) => {
     if (!picked) return
     problem(null)
-    if (picked.size > 40_000) return problem(/\.(?:txt|md|csv|eml)$/i.test(picked.name) ? 'big' : 'kind')
+    if (picked.size > 40_000) return problem(PLAIN.test(picked.name) ? 'big' : 'kind')
     const text = await picked.text()
     if (/[\u0000-\u0008\u000E-\u001F\uFFFD]/.test(text)) return problem('kind')
-    name = picked.name
+    // The file's own name can say who somebody is, so only its ending is sent.
+    name = `your-page${picked.name.match(PLAIN)?.[0].toLowerCase() ?? '.txt'}`
     field.value = text
     field.focus()
   }
@@ -58,7 +61,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
       if (what === 'drop') void take(e.dataTransfer?.files[0])
     })
   }
-  find<HTMLButtonElement>('[data-sample]').addEventListener('click', () => { problem(null); name = 'page.md'; field.value = start.sample; field.focus() })
+  find<HTMLButtonElement>('[data-sample]').addEventListener('click', () => { problem(null); name = 'your-page.md'; field.value = start.sample; field.focus() })
 
   /** Adds headings under whatever is there, so nothing typed is lost, and puts the cursor behind the first. */
   const addLines = (lines: string[]) => {
@@ -177,7 +180,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
         for (const l of lines.filter(Boolean)) {
           const line = JSON.parse(l) as Line
           if (line.type === 'progress') tell(line.progress)
-          if (line.type === 'outcome') { done = true; show(line.outcome, { name: `your-page${name.match(/\.\w+$/)?.[0] ?? '.txt'}`, text }) }
+          if (line.type === 'outcome') { done = true; show(line.outcome, { name, text }) }
           if (line.type === 'instead') { done = true; show(line.outcome, undefined, line.why) }
         }
         if (end) break

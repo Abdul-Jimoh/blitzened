@@ -60,6 +60,13 @@ describe('the server in front', () => {
       expect(last.outcome!.saved).toMatch(/^Saved run/)
     }
   })
+  it('hands on the page and nothing else that came with it, least of all the name of the file', async () => {
+    let handed = ''
+    const front = await at({ handOn: async (_path, _headers, body) => { handed = body.toString('utf8'); return new Response('{"type":"started"}\n') } })
+    const text = 'The spare key is under the blue pot by the back door.'
+    await (await fetch(`${front}/api/run-me-over`, { method: 'POST', body: JSON.stringify({ name: 'Vera Holm, 4 Mill Lane.md', text, from: 'my computer' }) })).text()
+    expect(JSON.parse(handed)).toEqual({ name: 'your-page.md', text })
+  })
   it('never hands on a page that is refused anyway', async () => {
     let asked = 0
     const front = await at({ handOn: async () => { asked++; return new Response('{}') } })

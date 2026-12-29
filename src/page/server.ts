@@ -163,7 +163,8 @@ export function pageServer(deps: PageDeps): Server {
     const body = await read(req, MOST_JSON)
     const page = body === null ? 'big' : pageOf(safely(() => JSON.parse(body.toString('utf8'))))
     if (typeof page === 'string') return sendJson(res, 422, { problem: page })
-    if (handOn && await passedOn('/api/run-me-over', 'application/json', body!, req, res)) return
+    // Only what was kept of it: a file's own name can say who somebody is, and goes no further than here.
+    if (handOn && await passedOn('/api/run-me-over', 'application/json', Buffer.from(JSON.stringify(page)), req, res)) return
     res.writeHead(200, { ...HEADERS, 'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no' })
     const line = (value: object) => void (res.writableEnded || res.destroyed || res.write(`${JSON.stringify(value)}\n`))
     line({ type: 'started' })
