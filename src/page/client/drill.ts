@@ -252,7 +252,7 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
     wrong!.hidden = true
     field!.focus()
   })
-  if (form && field) listenIn(form, field, (level) => house.voice(level), measure)
+  if (form && field) listenIn(form, field, (level) => house.voice(level), measure, (open) => sound.microphone(open))
 
   /** The narrator's words, above the buttons, for as long as they are being said. */
   sound.caption = (words) => {

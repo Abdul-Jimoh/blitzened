@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node"] },
-  "include": ["src/page/client"],
+  "include": ["src/page/client", "test/client"],
   "exclude": []
 }

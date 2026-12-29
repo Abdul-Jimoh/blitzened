@@ -4,6 +4,8 @@ import { RATE, RECORDING_TYPE, recordingOf } from '../recording'
 const MOST_MS = 30_000
 const SILENCE_MS = 1_600
 const TAP_MS = 350
+/** A microphone that opens slower than this was waiting for somebody to answer the browser's question. */
+const ASKED_MS = 700
 
 const kindOfRecording = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) => MediaRecorder.isTypeSupported(t))
 
@@ -23,7 +25,7 @@ async function plain(audio: Blob): Promise<Uint8Array<ArrayBuffer>> {
   }
 }
 
-export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (value: number | null) => void, changed: () => void): void {
+export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (value: number | null) => void, changed: () => void, microphone: (open: boolean) => void): void {
   const button = form.querySelector<HTMLButtonElement>('[data-voice]')
   const note = form.querySelector<HTMLElement>('.voice-note')
   const wrong = form.querySelector<HTMLElement>('.wrong')
@@ -34,6 +36,9 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
   let pressed = 0
   let keep = true
   let timers: number[] = []
+  let listener: AudioContext | undefined
+  let asking = false
+  let allowed = false
 
   const say = (text: string) => { wrong.hidden = false; wrong.textContent = text; changed() }
   const end = (use: boolean) => {
@@ -42,18 +47,28 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
   }
   const quiet = () => {
     for (const t of timers.splice(0)) clearInterval(t)
+    void listener?.close()
+    listener = undefined
     level(null)
+  }
+  /** The microphone is open only while it is needed. The page's own sound can't be itself again before. */
+  const letGo = () => {
+    quiet()
+    for (const t of stream?.getTracks() ?? []) t.stop()
+    stream = undefined
+    button.textContent = 'Tap and say it'
+    microphone(false)
   }
 
   const start = () => {
     if (!stream) return
+    quiet()
     const chunks: Blob[] = []
     const type = kindOfRecording()
     recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32_000 })
     recorder.ondataavailable = (e) => chunks.push(e.data)
     recorder.onstop = () => {
-      quiet()
-      button.textContent = 'Tap and say it'
+      letGo()
       if (keep) void write(new Blob(chunks, { type: recorder?.mimeType || type || 'audio/webm' }))
     }
     keep = true
@@ -66,15 +81,15 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
 
   /** The lamp climbs with the voice and never falls while somebody speaks, so it can't flicker. */
   const follow = (from: MediaStream) => {
-    const context = new AudioContext()
-    const listener = context.createAnalyser()
-    context.createMediaStreamSource(from).connect(listener)
-    const wave = new Float32Array(listener.fftSize)
+    listener = new AudioContext()
+    const meter = listener.createAnalyser()
+    listener.createMediaStreamSource(from).connect(meter)
+    const wave = new Float32Array(meter.fftSize)
     let top = 0
     let heard = 0
     timers.push(window.setInterval(() => {
-      if (recorder?.state !== 'recording') return void context.close()
-      listener.getFloatTimeDomainData(wave)
+      if (recorder?.state !== 'recording') return
+      meter.getFloatTimeDomainData(wave)
       const loud = Math.sqrt(wave.reduce((n, v) => n + v * v, 0) / wave.length)
       if (loud > 0.015) heard = performance.now()
       top = Math.max(top, Math.min(1, loud * 9))
@@ -104,12 +119,20 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
 
   const press = async () => {
     if (recorder?.state === 'recording') return end(true)
+    if (asking) return
     pressed = performance.now()
-    if (stream) return start()
-    // The first press only asks for the microphone, so that nobody speaks into a question from their browser.
+    if (stream?.active) return start()
+    asking = true
+    microphone(true)
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true } }).catch(() => undefined)
-    if (stream) button.textContent = 'Ready. Tap and say it'
-    else { button.hidden = note.hidden = true; say('No microphone, then. Type it instead.'); field.focus() }
+    asking = false
+    // Nobody should speak into a question from their browser, so whoever may have been asked one is told when it is their turn.
+    if (stream && allowed && performance.now() - pressed < ASKED_MS) start()
+    else if (stream) {
+      button.textContent = 'Ready. Tap and say it'
+      timers.push(window.setTimeout(letGo, MOST_MS))
+    } else { microphone(false); button.hidden = note.hidden = true; say('No microphone, then. Type it instead.'); field.focus() }
+    allowed = true
   }
   button.addEventListener('pointerdown', (e) => { button.setPointerCapture(e.pointerId); void press() })
   button.addEventListener('pointerup', (e) => {

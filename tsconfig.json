@@ -26,6 +26,7 @@
     "vitest.config.ts"
   ],
   "exclude": [
-    "src/page/client"
+    "src/page/client",
+    "test/client"
   ]
 }

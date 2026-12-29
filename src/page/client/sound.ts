@@ -7,6 +7,10 @@ interface Voice { made: string; lines: Record<string, [from: number, words: stri
 
 const MUSIC = 0.42
 const UNDER_WORDS = 0.13
+/** What browsers take for a tap when a page asks for sound. On a touch screen only lifting the finger counts, never putting it down. */
+const TAPS = ['pointerup', 'touchend', 'click', 'keydown'] as const
+/** Time enough for the sound's own clock to be seen moving. */
+const LOOK_MS = 400
 
 export class Sound {
   private context: AudioContext | undefined
@@ -16,6 +20,9 @@ export class Sound {
   private speaking: { source?: AudioBufferSourceNode; going: boolean } | undefined
   private wound = true
   private turn = 0
+  private recording = false
+  private stuck = false
+  private look: ReturnType<typeof setTimeout> | undefined
   /** Told whenever sound goes on or off. */
   changed: (on: boolean) => void = () => {}
   /** Told the words that are being said, or nothing when it is quiet. */
@@ -26,13 +33,14 @@ export class Sound {
   /** Must be called from a tap or a key: browsers allow sound only then. */
   begin(): void {
     heard.on = true
-    this.context ??= new AudioContext()
-    void this.context.resume()
+    this.open()
     this.music()
     this.changed(true)
   }
   end(): void {
     heard.on = false
+    this.purpose()
+    this.keepOn()
     this.hush()
     this.music()
     this.changed(false)
@@ -41,17 +49,66 @@ export class Sound {
   /** On the next page of the same visit it goes on by itself, as soon as the browser lets it. */
   carryOn(): void {
     if (!heard.on) return
-    this.context = new AudioContext()
+    this.open()
     this.music()
     this.changed(true)
-    if (this.context.state === 'running') return
-    const kinds = ['pointerdown', 'keydown'] as const
-    const go = () => { for (const k of kinds) removeEventListener(k, go); if (heard.on) void this.context?.resume() }
-    for (const k of kinds) addEventListener(k, go)
   }
 
   constructor() {
-    document.addEventListener('visibilitychange', () => { if (this.on) void (document.hidden ? this.context!.suspend() : this.context!.resume()) })
+    document.addEventListener('visibilitychange', () => {
+      if (this.on && document.hidden) void this.context!.suspend().catch(() => {})
+      this.keepOn()
+    })
+    addEventListener('pageshow', this.keepOn)
+  }
+
+  private open(): void {
+    this.purpose()
+    if (!this.context) {
+      this.context = new AudioContext()
+      // A call, another app or a locked screen can stop it at any time.
+      this.context.onstatechange = this.keepOn
+    }
+    this.keepOn()
+  }
+
+  /** Told before the microphone is asked for, and again when it has been let go. */
+  microphone(open: boolean): void {
+    this.recording = open
+    this.purpose()
+    this.keepOn()
+  }
+
+  /** Tells an iPhone what the sound is for. Left to itself it takes a page's sound for a noise in passing, which the silent switch turns off. While something only plays, the microphone may be cut off. */
+  private purpose(): void {
+    const session = (navigator as { audioSession?: { type: string } }).audioSession
+    const type = this.recording ? 'play-and-record' : heard.on ? 'playback' : 'auto'
+    if (session && session.type !== type) session.type = type
+  }
+
+  /** Starts the sound, now and again at every tap or key, until it really runs. Begins anew whenever it stops. */
+  private readonly keepOn = (): void => {
+    const { context } = this
+    clearTimeout(this.look)
+    if (!context || !heard.on || document.hidden) return this.atTaps(false)
+    this.atTaps(true)
+    const { stuck } = this
+    this.stuck = false
+    if (stuck) void context.suspend().catch(() => {})
+    if (stuck || context.state !== 'running') void context.resume().catch(() => {})
+    const from = context.currentTime
+    this.look = setTimeout(() => {
+      if (context.state !== 'running') return
+      // A phone can say that it runs while its clock stands still. The next tap then stops it first and starts it afresh.
+      this.stuck = context.currentTime === from
+      if (!this.stuck) this.atTaps(false)
+    }, LOOK_MS)
+  }
+  private atTaps(listen: boolean): void {
+    for (const k of TAPS) {
+      if (listen) addEventListener(k, this.keepOn, { capture: true, passive: true })
+      else removeEventListener(k, this.keepOn, { capture: true })
+    }
   }
 
   private load(file: string, version = '1'): Promise<AudioBuffer | null> {

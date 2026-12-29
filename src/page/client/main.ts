@@ -125,7 +125,7 @@ function owner(house: House, start: { scene: Scene; papers: Paper[] }): void {
   house.show(start.scene, { animate: false })
   const form = one<HTMLFormElement>('[data-owner]')
   const field = one<HTMLTextAreaElement>('#answer')
-  if (form && field) listenIn(form, field, (level) => house.voice(level), () => {})
+  if (form && field) listenIn(form, field, (level) => house.voice(level), () => {}, (open) => sound.microphone(open))
 }
 
 /** A paper opens over the page instead of leading away from it. */
