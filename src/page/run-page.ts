@@ -106,12 +106,13 @@ export function runPage(data: PublicData, shown?: SavedPage): { body: Html; titl
 <div class="guide"><h2>Every run tests six things</h2>
 <ul class="six"><li>Getting in</li><li>Heating</li><li>Lights going out</li><li>Internet</li><li>Shutting off the water</li><li>Paying bills</li></ul>
 <p>Add anything else your home needs, and say when, like “feed the cat every morning” or “bins out on Tuesday”.</p></div>
-<form class="hand-over" data-run>
+<form class="hand-over" method="post" action="/run-me-over" data-run>
+<noscript><p class="says">A new run needs JavaScript. The saved ones below play without it.</p></noscript>
 <label class="ask-for" for="page">Write it however you like, even like a text message</label>
 <div class="starts"><button class="link" type="button" data-outline>Start from an outline</button><button class="link" type="button" data-sample>Use an example</button></div>
 <textarea id="page" name="page" rows="7" placeholder="The spare key is…" data-most="${MOST_BYTES}"></textarea>
 <p class="wrong" role="alert" hidden></p>
-<div class="row"><button class="main" type="submit">Run me over</button></div>
+<div class="row"><button class="main" type="submit" disabled>Run me over</button></div>
 <div class="drop"><label for="file">Or choose a file, or drop it here</label><input type="file" id="file" accept=".txt,.md,.csv,.eml,text/plain,text/markdown,text/csv,message/rfc822"></div>
 <div class="promise"><p>Your page isn't saved here. It goes to one machine that is reset before and after, and from there to Anthropic, the company behind its model. Leave out anything you wouldn't show to somebody you don't know.</p>
 <details class="more"><summary>What happens to your page, in full</summary><p>This site passes it, without saving it, to one machine that is reset before and after. That machine can reach its language model and nothing else, so the text of your page goes to that model's company, Anthropic (or, if Anthropic is down, through OpenRouter). Then the machine is reset and the page is gone from it.</p>

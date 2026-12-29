@@ -37,7 +37,7 @@ Then it asks you one question, the one whose answer buys the most days. You type
 
 We ran that whole loop once on the sample house. The first drill lasted 3 of 12 days. A spoken answer about Ines was written down and put with the papers, and the next drill lasted 7. Both are saved in [proof/loop.json](proof/loop.json). The spoken answer was a computer voice, and the second drill ran through Claude Code on the builder's computer. The answer was filed in Box afterwards, by the same code that files an owner's.
 
-It works on a phone, without sound, with motion turned off, and without JavaScript.
+It works on a phone, without sound and with motion turned off. Without JavaScript every page can still be read and the saved runs play, but a new "Run me over" needs it.
 
 ![Four screens on a phone](art/readme/phone.webp)
 
@@ -81,7 +81,7 @@ In the sample house it found 20 of 20 hidden facts over four drills, with no fal
 - **The model tries, code decides.** Every step must quote a paper word for word. Code checks the quote, and catches papers that have run out and codes that would go to your phone. No quote, no credit. The rules are in [src/core/check.ts](src/core/check.ts).
 - **The question is found by counting.** Code strikes out the jobs that each answer would settle and sees how many days that adds: [src/story/question.ts](src/story/question.ts).
 - **No service's key is on a Sprite.** Box, Deepgram, Anthropic and OpenRouter (the backup) are all reached through Sprites connectors.
-- **It can't overspend.** Each run's highest possible cost is set aside before it starts, with 30 cents a day for everything: [src/keeper/ledger.ts](src/keeper/ledger.ts). A saved drill of the sample house took about a minute and cost 2 to 3 cents with Claude Haiku 5.5.
+- **It can't overspend.** Each run's highest possible cost is set aside before it starts, with 30 cents a day and $2.80 in all, listening included. The backup model has 15 cents of its own: [src/keeper/ledger.ts](src/keeper/ledger.ts). A saved drill of the sample house took about a minute and cost 2 to 3 cents with Claude Haiku 5.5.
 
 **The agent runs on the two Sprites. [blitzened.fly.dev](https://blitzened.fly.dev) is only its front door:** one small Fly.io machine that is always awake, so nobody waits for a Sprite to wake up. It shows the pages and the saved drills, and passes "Run me over" and spoken answers on to the keeper. It has no connectors, and it never runs a drill or touches Box.
 
@@ -125,7 +125,7 @@ Use a Box account made only for this: the connector reaches everything in the ac
 
 - It never does anything in the real world. Nobody is rung and nothing is paid.
 - It takes each day by itself, so it misses a job that has to be started the day before.
-- It never asks for a password, a PIN or a bank login, because answers are kept as plain files.
+- It is built never to ask for a password, a PIN or a bank code, because answers are kept as plain files.
 - It is for homes only.
 
 ## Licence

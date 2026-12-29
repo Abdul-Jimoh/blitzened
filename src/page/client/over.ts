@@ -34,6 +34,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
   const outcome = find<HTMLElement>('[data-outcome]')
   const button = find<HTMLButtonElement>('.main')
   let name = 'page.txt'
+  button.disabled = false
 
   house.papers(start.papers)
   house.show(start.scene ?? empty(), { animate: false })

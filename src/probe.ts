@@ -32,7 +32,7 @@ async function askModel() {
 
 /** Counts key-shaped strings in the environment and the home folder. The strings themselves are never printed. */
 function countKeys(): number {
-  const pattern = 'sk-or-v1-[0-9a-f]{20,}|fm2_[A-Za-z0-9+/=_-]{40,}|deepgram.{0,40}[^0-9a-f][0-9a-f]{40}([^0-9a-f]|$)'
+  const pattern = 'sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|box.{0,40}[^A-Za-z0-9][A-Za-z0-9]{32}([^A-Za-z0-9]|$)|fm2_[A-Za-z0-9+/=_-]{40,}|deepgram.{0,40}[^0-9a-f][0-9a-f]{40}([^0-9a-f]|$)'
   const inEnv = Object.entries(process.env).filter(([k, v]) => new RegExp(pattern, 'i').test(`${k}=${v}`)).length
   let inHome = 0
   try {

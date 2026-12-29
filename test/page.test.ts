@@ -190,6 +190,11 @@ describe('the guide to "Run me over"', () => {
 })
 
 describe('what a visitor hands over', () => {
+  it('says without JavaScript that a new run needs it, and can’t put a note in the address or keep one', async () => {
+    const { text } = await get('/run-me-over')
+    expect(text).toMatch(/<form class="hand-over" method="post"[^>]*>\s*<noscript><p class="says">A new run needs JavaScript/)
+    expect(text).toMatch(/<button class="main" type="submit" disabled>Run me over/)
+  })
   it('is refused as empty if it is the outline with nothing filled in, before any run starts', async () => {
     expect(await runOver({ name: 'a.txt', text: OUTLINE.join(' \n') })).toMatchObject({ status: 422, lines: [{ problem: 'empty' }] })
     expect(pageOf({ name: 'a.txt', text: `${OUTLINE.join(' \n')} Feed the cat every morning.` })).toMatchObject({ name: 'your-page.txt' })

@@ -33,7 +33,7 @@ The commands that start with `plan-` and call a model (`plan-drills`, `plan-page
 - `src/model/`: calls to the model, the spending cap for each run, and saved replies played back.
 - `src/keeper/`: the night, the Box folder, the ledger of money, the owner's page and a visitor's run.
 - `src/story/`: what a drill means for a reader, and the choice of the one question.
-- `src/page/`: the site. `client/` runs in the browser. Every page works without JavaScript.
+- `src/page/`: the site. `client/` runs in the browser. Every page can be read without JavaScript, and saved runs play. A new "Run me over" needs it.
 - `data/sample-house/`: the invented house on the first page. `data/unseen-*/`: homes for testing. `data/answers/`: the answer keys. `data/notes/`: example notes for "Run me over".
 - `proof/`: raw results. Each drill holds the model's replies word for word, so it can be marked again.
 - `scripts/`, `art/`: tools for the builder. Not deployed, apart from the two deploy scripts themselves.
@@ -45,9 +45,10 @@ The commands that start with `plan-` and call a model (`plan-drills`, `plan-page
 | The sample house copes for 3 of 12 days, and one answer makes it 7 | `proof/loop.json`, `test/loop.test.ts`, `npm run score` |
 | Every step must quote a paper word for word | `findQuote` and `checkPlan` in `src/core/check.ts`, `test/check.test.ts` |
 | Box refuses the stand-in, and a file left on it is gone after a reset | `proof/platform.json` (`standin.box` is 403, `markerGone` is true), `test/platform.test.ts` |
-| No key is stored on a Sprite | `keysFound` is 0 for both in `proof/platform.json` |
+| No service's key is stored on a Sprite. The keeper makes two keys of its own, for the owner's page and for the front | `keysFound` is 0 for both in `proof/platform.json`; `secret()` in `src/keeper/main.ts` |
 | The question is found by counting days, not by the model | `src/story/question.ts`, `test/question.test.ts` |
-| Spending is capped before a run starts: 30 cents a day, $2.80 in all | `src/keeper/ledger.ts`, `test/spend.test.ts` |
+| Spending is capped before a run starts: 30 cents a day and $2.80 in all, listening included, and 15 cents in all for the backup model | `src/keeper/ledger.ts`, `test/spend.test.ts` |
+| A recording is refused before it is paid for if it is over 30 seconds | `src/page/recording.ts`, `test/recording.test.ts` |
 | A visitor's page is never written down by the site or the keeper | `runOnePage` in `src/keeper/visitor.ts`, `test/serve.test.ts` |
 | When money or a limit runs out, a saved run is shown and labelled as saved | `test/serve.test.ts`, `test/page.test.ts` |
 | How often the drill is right on homes it had never seen | `/can-you-trust-it` on the site, `data/public/scoreboard.json`, `test/through-claude-code.test.ts` |
