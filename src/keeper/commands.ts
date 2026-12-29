@@ -109,10 +109,18 @@ export async function drill(box: Box, standin: StandinDoor, say: (line: string) 
 
 const SMALL_WORDS = new Set('what is the are how can you say where who when does do somebody this a an of for to has have its it your without in on or and out run takes place'.split(' '))
 
-/** What the owner said becomes a paper of its own beside the others. Nothing they wrote is ever changed. */
+/** What the owner said becomes a paper of its own beside the others. Nothing they wrote is ever changed: a name that something else has is not used again. */
 export async function fileAnswer(box: Box, question: Pick<Question, 'ask'>, said: string, { now = new Date(), root = ROOT, how }: { now?: Date; root?: string; how?: How } = {}): Promise<string> {
   const words = question.ask.toLowerCase().replace(/['’]s\b/g, '').split(/[^a-z0-9]+/).filter((w) => w && !SMALL_WORDS.has(w)).slice(0, 4)
-  const name = `answer-${now.toISOString().slice(0, 10)}-${words.join('-') || 'note'}.md`
-  await box.upload(await box.folder(root, 'house'), name, answerPaper(question.ask, said, now, how))
-  return name
+  const start = `answer-${now.toISOString().slice(0, 10)}-${words.join('-') || 'note'}`
+  const folder = await box.folder(root, 'house')
+  const there = await box.list(folder)
+  for (let n = 1; ; n++) {
+    const name = `${start}${n > 1 ? `-${n}` : ''}.md`
+    const taken = there.find((i) => i.name === name)
+    // The same question answered again is a new version of the same paper.
+    if (taken && !(taken.type === 'file' && (await box.download(taken.id)).startsWith(`Question: ${question.ask}\n`))) continue
+    await box.upload(folder, name, answerPaper(question.ask, said, now, how))
+    return name
+  }
 }

@@ -48,6 +48,16 @@ describe("the owner's page", () => {
     await send('Ines is on 555-0147. She works days.')
     expect(fake.items.find((i) => i.name === name)!.versions).toHaveLength(1)
   })
+  it('keeps two answers of one day apart when their questions begin alike', async () => {
+    const { box, fake } = await open()
+    const ask = (who: string) => ({ ask: `What is the emergency contact phone number for ${who}?` })
+    const names = [await fileAnswer(box, ask('Ines'), '555-0147', { now: NOW }), await fileAnswer(box, ask('Marek'), '555-0199', { now: NOW }), await fileAnswer(box, ask('Ines'), '555-0148', { now: NOW })]
+    expect(names).toEqual([1, 2, 1].map((n) => `answer-2026-12-29-emergency-contact-phone-number${n > 1 ? `-${n}` : ''}.md`))
+    const filed = (await papersFrom(box)).papers.filter((p) => p.name.startsWith('answer-')).map((p) => p.text)
+    expect(filed.filter((t) => t.includes('555-0199'))).toHaveLength(1)
+    expect(filed.filter((t) => t.includes('555-0148'))).toHaveLength(1)
+    expect(fake.items.find((i) => i.name === names[0])!.versions).toHaveLength(2)
+  })
   it('hands the next drill the answer', async () => {
     const { send, state, options } = await open()
     await send('Ines is on 555-0147.')
