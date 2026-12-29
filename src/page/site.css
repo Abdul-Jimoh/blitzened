@@ -10,6 +10,7 @@
   --marker: #ffe08a; --sheet: #fffdf6; --thread: #ea4a35;
   --text: var(--chalk); --soft: var(--frost); --rule: #45598f; --act: var(--gold); --act-text: #1d1633; --act-over: #ffdc94; --over: rgb(255 255 255 / .12);
   --display: Besley, BesleyWait, Georgia, serif; --body: Atkinson, AtkinsonWait, Arial, sans-serif; --mono: AtkinsonMono, Menlo, monospace;
+  --lead: clamp(1.125rem, 1.03rem + .45vw, 1.3125rem); --house: 42svh;
   --bar: 3.25rem; --strung: 3.1rem; --row: 4.25rem; --side: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right)); --low: env(safe-area-inset-bottom, 0px);
   --drift: url('/pictures/drift.svg') top / 100% 1.6rem no-repeat, linear-gradient(#000 0 0) 0 1.55rem / 100% 100% no-repeat;
 }
@@ -37,6 +38,8 @@ mark { background: var(--marker); color: var(--ink); padding: 0 .12em; box-decor
 pre { font: 400 .9375rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
 textarea { display: block; width: 100%; padding: .7rem 1rem; border: 2px solid var(--slate); border-radius: 1.1rem; background: var(--sheet); color: var(--ink); font: 400 1.0625rem/1.45 var(--body); resize: vertical }
 [hidden] { display: none !important }
+/* The sentence under a heading, and the one that sums a result up: between a heading and the body. */
+.lead { font-size: var(--lead); line-height: 1.45; color: var(--soft); text-wrap: pretty }
 .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .skip { position: fixed; z-index: 30; left: var(--side); top: .4rem; padding: .6rem 1rem; background: var(--chalk); color: var(--ink); border-radius: 99rem; transform: translateY(-200%) }
 .skip:focus { transform: none }
@@ -199,10 +202,12 @@ html:has(.out) body::before { filter: brightness(.55) }
 .pull .big-score { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4rem); white-space: nowrap }
 .pull { position: relative; z-index: 2 }
 .pull > * + * { margin-top: 1.1rem }
-.pull h1 { font-size: clamp(1.75rem, 1.2rem + 2.8vw, 3.25rem) }
-.pull h2 { padding-top: 1.5rem; font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem) }
+.pull h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 800; line-height: 1.08 }
+.over .pull h1 { font-size: clamp(1.4rem, .95rem + 2.1vw, 2.25rem) }
+.pull h1 + .lead { margin-top: .7rem }
+.pull h2 { padding-top: 2rem; font-size: clamp(1.3125rem, 1.15rem + .7vw, 1.625rem) }
 .result > * + *, .outcome > * + *, .progress > * + * { margin-top: .6rem }
-.says { font: 600 1.1875rem/1.4 var(--display) }
+.says { font: 650 var(--lead)/1.4 var(--body); text-wrap: pretty }
 .tally { display: none }
 .js .result .big-score { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .more summary, .check summary { min-height: 2.75rem; padding: .55rem 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em }
@@ -216,20 +221,26 @@ html:has(.out) body::before { filter: brightness(.55) }
 .papers .rests { display: block; color: var(--soft); font-size: .9375rem }
 .papers pre { margin-top: .5rem; padding: 1rem 1.2rem; background: var(--sheet); color: var(--ink); border-radius: 4px 7px 5px 8px }
 .papers .gone .file { text-decoration: line-through; text-decoration-color: var(--berry-bright); text-decoration-thickness: 2px }
-.guide { max-width: 34rem }
-.guide > * + * { margin-top: .6rem }
-.pull .guide h2 { padding-top: 0; font: 650 1.0625rem/1.4 var(--body) }
-.six { display: grid; grid-template-columns: auto auto; justify-content: start; gap: .3rem 1.5rem; padding: 0; list-style: none; font: 600 clamp(.9375rem, .8rem + .6vw, 1.125rem)/1.45 var(--display) }
-.missing h3, .skipped h3 { padding-top: .4rem; font: 600 1.1875rem/1.4 var(--display) }
+.guide { max-width: 34rem; color: var(--soft) }
+.guide > * + * { margin-top: .55rem }
+.pull .guide h2 { padding-top: 0; font: 650 1.0625rem/1.4 var(--body); color: var(--text); letter-spacing: 0 }
+.six { display: grid; grid-template-columns: repeat(2, max-content); gap: .15rem 1.6rem; color: var(--text) }
+.six li { position: relative; padding-left: 1.15rem }
+.six li::before { content: ''; position: absolute; left: 0; top: .5em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--gold) }
+.missing, .skipped { margin-top: 1.1rem !important }
+.missing h3, .skipped h3 { font-size: 1.1875rem; line-height: 1.3; margin-bottom: .2rem }
+.pull > .hand-over { margin-top: 1.6rem }
 .hand-over > * + * { margin-top: .75rem }
 .hand-over .starts { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0 }
-.hand-over textarea { margin-top: .25rem; scroll-margin-top: calc(var(--bar) + 6rem); scroll-margin-bottom: 5rem }
-.hand-over label { display: block; font-weight: 650; margin-bottom: .3rem }
-.drop { padding: 1.1rem 1.3rem; border: 2px dashed var(--rule); border-radius: 1.5rem }
+.hand-over textarea { margin-top: .25rem }
+.hand-over label { display: block; font-weight: 650 }
+.hand-over .ask-for { font: 750 clamp(1.1875rem, 1.05rem + .5vw, 1.375rem)/1.25 var(--display); letter-spacing: -.01em; text-wrap: balance; scroll-margin-top: calc(var(--bar) + 1rem) }
+.drop { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: .5rem 1rem; border: 1px dashed var(--rule); border-radius: 1.1rem; color: var(--soft) }
+.hand-over .drop label { font-weight: 400 }
 .drop.over { border-color: var(--gold); background: var(--deep) }
 .drop input { max-width: 100%; font: inherit; min-height: 2.75rem }
 .drop input::file-selector-button { min-height: 2.75rem; margin-right: .75rem; padding: 0 1.1rem; font: 650 1rem var(--body); color: var(--chalk); background: none; border: 2px solid currentColor; border-radius: 99rem }
-.promise { padding: .5rem 0 0; color: var(--soft); font-size: .9375rem }
+.promise { padding: 0; color: var(--soft); font-size: .9375rem }
 .promise p + p { margin-top: .5rem }
 .outcome .page-shown { padding: 1rem 1.2rem; background: var(--sheet); color: var(--ink); border-radius: 4px 7px 5px 8px }
 .outcome .page-shown.wiped, .outcome .page-shown.wiped mark { background-color: var(--sheet); color: transparent }
@@ -237,11 +248,14 @@ html:has(.out) body::before { filter: brightness(.55) }
 
 /* The pages to read: the night above, and then snow with the words on it. */
 .paper main { position: relative; z-index: 2; min-height: calc(100svh - 7.5rem); margin-top: 7.5rem; padding: 0 }
-.report, .one { max-width: 52rem; margin: 0 auto; padding: 4.5rem var(--side) 6rem }
+.report, .one { max-width: 46rem; margin: 0 auto; padding: 4.5rem var(--side) 6rem }
 .report > * + *, .one > * + * { margin-top: 1rem }
-.report h1, .one h1 { font-size: clamp(2rem, 1.3rem + 3.2vw, 3.75rem); font-weight: 800 }
-.report h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); margin-top: 3.25rem }
-.report h3 { font-size: 1.3125rem }
+.report h1, .one h1 { font-size: clamp(2.125rem, 1.4rem + 2.9vw, 3.5rem); font-weight: 800 }
+/* The form's title is small, and what it says is large. */
+.report .report-head h1 { font-size: clamp(1.375rem, 1.2rem + .7vw, 1.75rem) }
+.report-head .big-score { font-size: clamp(3rem, 1.8rem + 5vw, 5.5rem) }
+.report h2 { font-size: clamp(1.375rem, 1.2rem + .75vw, 1.75rem); margin-top: 3rem }
+.report h3 { font-size: 1.1875rem }
 .report p, .report li { max-width: 68ch; text-wrap: pretty }
 .report-head > * + * { margin-top: .6rem }
 /* The house as the drill left it, in a snow globe. */
@@ -289,9 +303,9 @@ thead th { color: var(--soft); font-weight: 650 }
 td q { display: block; width: fit-content; margin-top: .2rem }
 tr.miss td:first-child { box-shadow: inset 4px 0 var(--berry); padding-left: .8rem }
 .check > * + * { margin-top: .5rem }
-.check h3 { display: inline }
+.check h3 { display: inline; font: 650 1.0625rem/1.4 var(--body); letter-spacing: 0 }
 .how-steps li { padding-top: .75rem }
-.how-steps h2 { margin-top: 1rem }
+.how-steps h2 { margin-top: 1.25rem }
 .how-steps h2 + p { margin-top: .45rem }
 
 dialog.paper { width: min(40rem, 94vw); max-height: 86vh; padding: 1.4rem; border: 0; border-radius: 5px 8px 6px 9px; background: var(--sheet); color: var(--ink) }
@@ -349,6 +363,12 @@ dialog.paper form { float: right }
   .garland [aria-current] b { top: 1.2rem; font-size: .8125rem }
   .garland button { height: 2.75rem }
 }
+/* Each number beside its words, so that none is left alone on a line. */
+@media (max-width: 37.49rem) {
+  .figures { grid-template-columns: 1fr; gap: 1rem }
+  .figures p { display: grid; grid-template-columns: 8.6rem 1fr; gap: 1rem; align-items: center; max-width: none }
+  .figures .big-score { margin: 0 }
+}
 @media (max-width: 22rem) { .ask-row { gap: .5rem; font-size: .9375rem } .link { font-size: .9375rem } }
 /* On a wide window the words stand in the sky, beside the house, with nothing around them. */
 @media (min-width: 64rem), (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) {
@@ -373,7 +393,10 @@ dialog.paper form { float: right }
   .js .out > .stage { grid-column: 2; grid-row: 1; position: sticky; top: var(--bar); height: calc(100svh - var(--bar)) }
   .js .out > .pull { grid-column: 1; grid-row: 1; padding-top: 1rem }
   .js .out .stage .area { inset: 0 0 1rem }
-  .js .out .tally { display: block; position: absolute; right: 0; top: .25rem; font: 800 2.25rem/1.1 var(--display) }
+  .six { grid-template-columns: repeat(3, max-content) }
+  .hand-over .ask-for { font-size: 1.1875rem }
+  .js .out:has(.tally) .stage .area { top: 3.6rem }
+  .js .out .tally { display: block; position: absolute; left: 0; right: 0; top: 1rem; text-align: center; font: 800 2.5rem/1.1 var(--display) }
 }
 @media (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) and (max-width: 63.99rem) {
   :root { --left: var(--side) }
@@ -409,9 +432,9 @@ dialog.paper form { float: right }
 .owner h2 { margin-top: 2rem }
 /* On a phone, the house you are changing stays in sight above the list. */
 @media (max-width: 63.99rem) and (min-height: 37.51rem) {
-  .js .over .outcome, .js .over .progress, .js .over textarea { scroll-margin-top: calc(42svh + var(--bar) + 1rem) }
-  .js .over textarea { scroll-margin-bottom: 1rem }
-  .js .out > .stage { position: sticky; top: 0; z-index: 3; height: calc(42svh + var(--bar)); margin: calc(-1 * var(--bar)) calc(-1 * var(--side)) 0; overflow: hidden; background: var(--night) url('/pictures/sky-tall.webp') 50% 88% / cover }
+  .js .over { --house: 28svh }
+  .js .over .outcome, .js .over .progress, .js .over .ask-for { scroll-margin-top: calc(var(--house) + var(--bar) + 1rem) }
+  .js .out > .stage { position: sticky; top: 0; z-index: 3; height: calc(var(--house) + var(--bar)); margin: calc(-1 * var(--bar)) calc(-1 * var(--side)) 0; overflow: hidden; background: var(--night) url('/pictures/sky-tall.webp') 50% 88% / cover }
   .js .out .stage .area { inset: var(--bar) 0 0 }
   .js .out:has(.tally) .stage .area { bottom: 2.6rem }
   .js .out > .pull { padding-top: 1rem }

@@ -67,7 +67,7 @@ export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; t
 <div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/lit-small.avif 900w, /pictures/lit-large.avif 1400w" sizes="(min-width: 1024px) 60vw, 100vw"><img src="/pictures/lit-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div><p class="tally" data-score>${now.daysCoped} of ${now.days} days</p></div>
 <div class="pull">
 <h1>Take a page out</h1>
-<p>The sample house, with every question answered. Take a paper away and see what goes dark.</p>
+<p class="lead">The sample house, with every question answered. Take a paper away and see what goes dark.</p>
 <div class="result"><p class="big-score" data-score>${now.daysCoped} of ${now.days} days</p>
 <p class="says" role="status" data-says>${now.says}</p>
 <ul class="also" data-lost>${now.lost.map((l) => html`<li><b>Day ${l.day}:</b> ${l.title}${l.nobodyKnows && ' Nobody knows.'}</li>`)}</ul>

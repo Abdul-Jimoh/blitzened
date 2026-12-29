@@ -69,8 +69,12 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
     const at = from.length + lines[0]!.length + 1
     field.setSelectionRange(at, at)
     field.scrollTop = field.scrollHeight
-    // On a phone the house covers the top of the screen, and the box has to be seen below it.
-    field.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    inSight()
+  }
+  /** Moves the page only when the box isn't all there, and then to the line above it, so that no heading is left half under the bar. */
+  const inSight = () => {
+    const { top, bottom } = field.getBoundingClientRect()
+    if (top < 120 || bottom > innerHeight - 20) find('.ask-for').scrollIntoView({ block: 'start', behavior: 'instant' })
   }
   find<HTMLButtonElement>('[data-outline]').addEventListener('click', () => addLines(start.outline))
 
@@ -109,7 +113,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
       add.addEventListener('click', () => {
         const lines = (o.missing ?? []).map((m) => m.line)
         if (lines.length) addLines(lines)
-        else { field.focus({ preventScroll: true }); field.scrollIntoView({ block: 'nearest', behavior: 'instant' }) }
+        else { field.focus({ preventScroll: true }); inSight() }
       })
       again.append(add)
     }

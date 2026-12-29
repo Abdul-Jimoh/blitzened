@@ -107,9 +107,9 @@ export function runPage(data: PublicData, shown?: SavedPage): { body: Html; titl
 <ul class="six"><li>Getting in</li><li>Heating</li><li>Lights going out</li><li>Internet</li><li>Shutting off the water</li><li>Paying bills</li></ul>
 <p>Add anything else your home needs, and say when, like “feed the cat every morning” or “bins out on Tuesday”.</p></div>
 <form class="hand-over" data-run>
-<label for="page">Write it however you like, even like a text message</label>
+<label class="ask-for" for="page">Write it however you like, even like a text message</label>
 <div class="starts"><button class="link" type="button" data-outline>Start from an outline</button><button class="link" type="button" data-sample>Use an example</button></div>
-<textarea id="page" name="page" rows="9" placeholder="The spare key is…" data-most="${MOST_BYTES}"></textarea>
+<textarea id="page" name="page" rows="7" placeholder="The spare key is…" data-most="${MOST_BYTES}"></textarea>
 <p class="wrong" role="alert" hidden></p>
 <div class="row"><button class="main" type="submit">Run me over</button></div>
 <div class="drop"><label for="file">Or choose a file, or drop it here</label><input type="file" id="file" accept=".txt,.md,.csv,.eml,text/plain,text/markdown,text/csv,message/rfc822"></div>

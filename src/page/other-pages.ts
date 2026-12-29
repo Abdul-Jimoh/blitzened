@@ -39,7 +39,7 @@ export function testPage(data: PublicData): { body: Html; title: string } {
     title: 'Can you trust it?',
     body: html`<article class="report tested">
 <h1>Can you trust it?</h1>
-<p>We hid gaps in ${last.houses.length} made-up homes that the drill had never seen. Then we checked what it noticed.</p>
+<p class="lead">We hid gaps in ${last.houses.length} made-up homes that the drill had never seen. Then we checked what it noticed.</p>
 <div class="figures"><p><span class="big-score">${last.right} of ${last.drills}</span> homes right: the drill stopped on the right day</p>
 <p><span class="big-score">${last.found} of ${last.planted}</span> hidden gaps found</p>
 <p><span class="big-score">${last.falseAlarms}</span> false alarms: jobs it called stuck that weren't on our list</p></div>
@@ -70,7 +70,7 @@ export function howPage(data: PublicData): { body: Html; title: string } {
     title: 'How it works',
     body: html`<article class="report how">
 <h1>How it works</h1>
-<p>In most homes one person knows which bill is paid by phone, where the water shuts off and how much the cat may have. Nobody finds out what is missing from the papers until that person is in hospital. So Blitzened finds out every night, while it doesn't matter.</p>
+<p class="lead">In most homes one person knows which bill is paid by phone, where the water shuts off and how much the cat may have. Nobody finds out what is missing from the papers until that person is in hospital. So Blitzened finds out every night, while it doesn't matter.</p>
 <ol class="how-steps">
 <li><h2>Your papers stay in Box</h2><p>Bills, notes, emails and manuals, as plain files in one folder of your own. Blitzened reads them and files its answers and reports beside them. It can't delete anything.</p></li>
 <li><h2>One machine remembers, one forgets</h2><p>The keeper is a Fly.io Sprite that holds the schedule and the history. The stand-in is a second Sprite that is put back to a clean state before every drill. Box refuses it, and it can reach its language model and nothing else. All it knows about you is the folder it is handed.</p></li>
