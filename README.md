@@ -91,7 +91,7 @@ You need Node 22 or newer. This costs nothing and needs no account or key:
 
 ```sh
 npm ci
-npm run page     # the whole site on http://localhost:4321, with saved runs
+npm run page     # the whole site, with saved runs. It prints its address, http://localhost:4321 if that is free
 npm test         # every test, with no network
 ```
 

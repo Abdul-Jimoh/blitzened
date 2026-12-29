@@ -11,7 +11,7 @@ Node 22 or newer. Nothing here needs an account, a key or money.
 | `npm ci` | Installs the development tools. The programs have no runtime dependencies | |
 | `npm test` | Every test, with no network | All pass, in about 15 to 30 seconds |
 | `npm run typecheck` | TypeScript, server and browser | No output |
-| `npm run page` | The whole site on http://localhost:4321, from saved drills | "Run me over" plays a saved run here, because a new one needs the two Sprites |
+| `npm run page` | The whole site on http://localhost:4321, or the next free port, from saved drills. It prints the address | "Run me over" plays a saved run here, because a new one needs the two Sprites |
 | `npm run score` | Marks three saved drills of the sample house again from the model's raw replies | H1 to H5 found in each, 3 days coped with, then `PASSED` |
 | `npm run unseen` | Marks every saved drill on homes the drill had never seen | A table by prompt version. It rewrites `proof/unseen.json` with the same content |
 | `npm run plan-summary` | The same for the drills run through Claude Code, with today's rules and as they were then | A table by home. It rewrites `proof/through-claude-code.json` with the same content |
