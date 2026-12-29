@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { Server } from 'node:http'
+import { request, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -155,6 +155,11 @@ describe('the page without a script', () => {
   })
   it('never calls the days measured', async () => {
     for (const path of ['/', '/report', '/how-it-works', '/take-a-page-out']) expect(words((await get(path)).text)).not.toMatch(/\bmeasured\b/i)
+  })
+  it('says so too when the address begins with two slashes, and never takes it for another host', async () => {
+    const { port } = server.address() as AddressInfo
+    const status = (path: string) => new Promise((resolve, reject) => request({ port, host: '127.0.0.1', path }, (res) => { res.resume(); resolve(res.statusCode) }).on('error', reject).end())
+    for (const path of ['//nope', '//not here!'.replace(' ', '%20'), '///', '//report']) expect(await status(path), path).toBe(404)
   })
   it('says plainly that it has no such page', async () => {
     for (const path of ['/nope', '/report/day-13', '/papers/..%2F..%2Fpackage.json', '/house/../package.json', '/constructor/x.json']) expect((await get(path)).status, path).toBe(404)

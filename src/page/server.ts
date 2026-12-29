@@ -219,7 +219,8 @@ export function pageServer(deps: PageDeps): Server {
 
   return createServer(async (req, res) => {
     try {
-      const url = new URL(req.url ?? '/', 'http://here')
+      // An address that begins with two slashes would be read as the name of another host.
+      const url = new URL((req.url ?? '/').replace(/^\/{2,}/, '/.//'), 'http://here')
       // Fly's proxy sets Host. It hands on x-forwarded-host as the visitor sent it, so that one is not believed.
       const host = req.headers.host ?? 'localhost'
       const origin = site ?? `${/^(?:localhost|127\.)/.test(host) ? 'http' : 'https'}://${/^[\w.:-]+$/.test(host) ? host : 'localhost'}`
