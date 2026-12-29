@@ -92,6 +92,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
   const show = (o: PageOutcome, paper: Paper | undefined, why = '') => {
     progress.hidden = true
     outcome.hidden = false
+    root.classList.add('shown')
     const words = (j: PageOutcome['jobs'][number]) => [make('b', `Day ${j.day}, ${j.ok ? 'covered' : 'stuck'}: `), `${j.title} ${j.said}`]
     // What stopped it is said at once. The rest is a list that opens.
     const stopped = o.jobs.find((j) => !j.ok)
@@ -153,6 +154,7 @@ export function runOver(house: House, start: { scene?: Scene; papers: Paper[]; s
     button.disabled = true
     outcome.hidden = true
     progress.hidden = false
+    root.classList.add('shown')
     live.replaceChildren()
     says.textContent = 'Resetting the machine first, so that it knows nothing.'
     house.show(empty(), { animate: false })

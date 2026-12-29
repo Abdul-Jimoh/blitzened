@@ -99,7 +99,7 @@ export function runPage(data: PublicData, shown?: SavedPage): { body: Html; titl
   const outcome = shown && outcomeOf(shown, shown.paper, savedLabel(shown))
   return {
     title: 'Run me over',
-    body: html`<div class="out over">
+    body: html`<div class="out over${shown && ' shown'}">
 <div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/dark-small.avif"><img src="/pictures/dark-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div></div>
 <div class="pull">
 <h1>Could a <span class="kept">stand-in</span> run your home on one page?</h1>

@@ -38,8 +38,11 @@ class House {
     addEventListener('resize', fit)
     if (wantsStill() || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
     const begin = () => void this.move(places, size)
-    if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 1500 })
-    else setTimeout(begin, 300)
+    const soon = () => { if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 1500 }); else setTimeout(begin, 300) }
+    if (this.stage.root.offsetHeight > 0) return soon()
+    // A house that isn't on the screen can't be tried out for speed, so that waits until it is.
+    const seen = new ResizeObserver(() => { if (this.stage.root.offsetHeight > 0) { seen.disconnect(); soon() } })
+    seen.observe(this.stage.root)
   }
 
   private async move(places: Awaited<ReturnType<typeof loadPlaces>>, size: 'small' | 'large'): Promise<void> {
@@ -86,6 +89,7 @@ function takeOut(house: House, start: { scene: Scene; papers: Paper[] }): void {
     for (const e of all('[data-score]', root)) e.textContent = `${now.daysCoped} of ${now.days} days`
     one('[data-says]', root)!.textContent = now.says
     one('[data-words]', root)!.textContent = now.words
+    one('[data-short]', root)!.textContent = now.short
     one('[data-lost]', root)!.replaceChildren(...now.lost.map((l) => {
       const li = document.createElement('li')
       li.append(Object.assign(document.createElement('b'), { textContent: `Day ${l.day}: ` }), l.title + (l.nobodyKnows ? ' Nobody knows.' : ''))
@@ -147,7 +151,7 @@ const switches = one<HTMLElement>('.switches')
 const switchOf = (key: Switch) => one<HTMLButtonElement>(`[data-switch="${key}"]`)
 const settle = () => {
   document.documentElement.classList.toggle('dull', !lightsOn())
-  if (wants('festive')) snow.begin(); else snow.end()
+  if (wants('festive') && !one('.out')) snow.begin(); else snow.end()
   for (const key of ['music', 'narrator', 'festive', 'picture'] as const) switchOf(key)?.setAttribute('aria-checked', String(wants(key)))
 }
 const press = (key: Switch) => {
@@ -165,8 +169,8 @@ const press = (key: Switch) => {
 }
 
 const story = dataIn<StoryData>('story')
-const told = house && story && drill(house, story, { snow, sound, still: wantsStill })
-sound.changed = (on) => { speaker?.setAttribute('aria-pressed', String(on)); told?.heard() }
+if (house && story) drill(house, story, { snow, sound, still: wantsStill })
+sound.changed = (on) => { speaker?.setAttribute('aria-pressed', String(on)) }
 if (speaker && switches) {
   speaker.hidden = switches.hidden = false
   speaker.addEventListener('click', () => (sound.on ? sound.end() : sound.begin()))

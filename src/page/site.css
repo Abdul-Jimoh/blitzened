@@ -46,8 +46,11 @@ textarea { display: block; width: 100%; padding: .7rem 1rem; border: 2px solid v
 .row { display: flex; flex-wrap: wrap; gap: .6rem }
 .small { font-size: .9375rem; color: var(--soft) }
 .snow { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none }
+/* It falls round the words, not over them. */
+html:has(.drill) .snow { -webkit-mask: var(--clear, none); mask: var(--clear, none) }
+html:has(.at-start) .snow { -webkit-mask: var(--clear, linear-gradient(transparent 32%, #000 42%)); mask: var(--clear, linear-gradient(transparent 32%, #000 42%)) }
 
-.bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 var(--side); background: linear-gradient(var(--night) 55%, transparent) }
+.bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 var(--side); background: var(--night) }
 html:has(.drill) .bar { background: none; pointer-events: none }
 .bar > * { pointer-events: auto }
 .bar:focus-within { z-index: 20 }
@@ -123,7 +126,8 @@ html:not(.js) .drill .stage img { aspect-ratio: 900 / 730; object-fit: cover; ob
 .card .row { margin-top: 1rem }
 .score, .big-score { font: 800 clamp(2.5rem, 1.6rem + 4.4vw, 5rem)/1 var(--display); letter-spacing: -.02em }
 .card .score { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem); white-space: nowrap }
-.status { display: inline-block; padding: .05rem .7rem .1rem; border-radius: 99rem }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem }
+.status { padding: .05rem .75rem .1rem; border-radius: 99rem; font-weight: 700 }
 .status.held { background: var(--gold); color: #2a1a05 }
 .status.stuck { background: var(--berry); color: #fff }
 .also { font-size: 1rem }
@@ -176,7 +180,6 @@ html:not(.js) .drill .stage img { aspect-ratio: 900 / 730; object-fit: cover; ob
 /* One thing to do; the others are there, but quieter. */
 .aside { border-color: transparent; padding-inline: 1rem }
 .js .controls [data-go='play'] { min-width: 5.4rem }
-.js .calm .controls [data-go='play'] { display: none }
 .js .drill.at-start:not(.speaking) .controls { display: none }
 .js .drill.at-start:not(.speaking) .card { bottom: 0; padding-bottom: calc(1.25rem + var(--low)) }
 
@@ -226,7 +229,7 @@ html:has(.out) body::before { filter: brightness(.55) }
 .guide { max-width: 34rem; color: var(--soft) }
 .guide > * + * { margin-top: .55rem }
 .pull .guide h2 { padding-top: 0; font: 650 1.0625rem/1.4 var(--body); color: var(--text); letter-spacing: 0 }
-.six { display: grid; grid-template-columns: repeat(2, max-content); gap: .15rem 1.6rem; color: var(--text) }
+.six { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: .15rem 1.6rem; color: var(--text) }
 .six li { position: relative; padding-left: 1.15rem }
 .six li::before { content: ''; position: absolute; left: 0; top: .5em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--gold) }
 .missing, .skipped { margin-top: 1.1rem !important }
@@ -240,7 +243,8 @@ html:has(.out) body::before { filter: brightness(.55) }
 .drop { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: .5rem 1rem; border: 1px dashed var(--rule); border-radius: 1.1rem; color: var(--soft) }
 .hand-over .drop label { font-weight: 400 }
 .drop.over { border-color: var(--gold); background: var(--deep) }
-.drop input { max-width: 100%; font: inherit; min-height: 2.75rem }
+/* What was chosen shows up in the box above, so its name isn't said here, where it would be cut short. */
+.drop input { max-width: 100%; width: 9.5rem; font: inherit; color: transparent; min-height: 2.75rem }
 .drop input::file-selector-button { min-height: 2.75rem; margin-right: .75rem; padding: 0 1.1rem; font: 650 1rem var(--body); color: var(--chalk); background: none; border: 2px solid currentColor; border-radius: 99rem }
 .promise { padding: 0; color: var(--soft); font-size: .9375rem }
 .promise p + p { margin-top: .5rem }
@@ -255,15 +259,22 @@ html:has(.out) body::before { filter: brightness(.55) }
 .report h1, .one h1 { font-size: clamp(2.125rem, 1.4rem + 2.9vw, 3.5rem); font-weight: 800 }
 /* The form's title is small, and what it says is large. */
 .report .report-head h1 { font-size: clamp(1.375rem, 1.2rem + .7vw, 1.75rem) }
-.report-head .big-score { font-size: clamp(3rem, 1.8rem + 5vw, 5.5rem) }
+.report-head .big-score { font-size: clamp(2.6rem, 1.2rem + 7vw, 4.25rem); white-space: nowrap }
 .report h2 { font-size: clamp(1.375rem, 1.2rem + .75vw, 1.75rem); margin-top: 3rem }
 .report h3 { font-size: 1.1875rem }
 .report p, .report li { max-width: 68ch; text-wrap: pretty }
 .report-head > * + * { margin-top: .6rem }
 /* The house as the drill left it, in a snow globe. */
-.night { position: relative; display: block; width: min(100%, 21rem); margin: 0 auto 4.5rem }
-.night::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: -2.6rem; height: 4.2rem; background: linear-gradient(90deg, #6d141b, var(--berry) 40%, #7c1720); border-radius: 1rem 1rem 1.4rem 1.4rem }
-.night::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 2.2rem rgb(200 222 255 / .55), inset 1.2rem 1.2rem 2rem rgb(255 255 255 / .22), 0 .8rem 2rem rgb(20 33 63 / .3) }
+.night { position: relative; display: block; width: 12rem; margin: 1.25rem 0 }
+.night::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 2.2rem rgb(200 222 255 / .55), inset 1.2rem 1.2rem 2rem rgb(255 255 255 / .22), 0 .5rem 1.2rem rgb(20 33 63 / .22) }
+@media (min-width: 40rem) {
+  .report-head { display: grid; grid-template-columns: 1fr 15rem; gap: 0 2.5rem; align-items: center }
+  .report-head .night { width: 100%; margin: 0 }
+  .report-head .form { grid-column: 1 / -1 }
+}
+.result-line > * + * { margin-top: .6rem }
+.report .next { margin-top: 3rem }
+.state { font-weight: 650 }
 .night img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 9% 14% 5%; border-radius: 50%; background: var(--night) url('/pictures/sky-tall.webp') 50% 100% / cover }
 .form { margin-top: 1.25rem; border-top: 1px solid var(--rule) }
 .form div { display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--rule) }
@@ -340,7 +351,7 @@ dialog.paper form { float: right }
   .js .card .date { font-size: .9375rem }
   .js .card .said { font-size: 1.0625rem; line-height: 1.4 }
   .js .quote { padding: .7rem .9rem .3rem; margin-top: .8rem !important }
-  .js .quote blockquote p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: .9375rem }
+  .js .quote blockquote p { font-size: .9375rem; line-height: 1.4 }
   .js .card .row { margin-top: .75rem; gap: .5rem }
   .js .card .row > * { flex: 1 1 auto; padding-inline: .8rem }
   .js .drill .ask .card { max-height: 68svh }
@@ -356,7 +367,7 @@ dialog.paper form { float: right }
   .js .card .row > * { min-height: 2.75rem; padding-inline: .7rem; font-size: 1rem }
   .js .controls > * { min-height: 2.75rem }
   .js .quote { padding: .5rem .8rem .1rem; margin-top: .6rem !important }
-  .js .quote blockquote p { -webkit-line-clamp: 2 }
+  .js .quote blockquote p { font-size: .875rem }
   .js .ask textarea { height: 3.2rem; min-height: 0; padding-block: .55rem }
   .js .ask .small { font-size: .875rem; line-height: 1.35 }
   .js .ask .said:not(.why) { display: none }
@@ -371,10 +382,10 @@ dialog.paper form { float: right }
   .figures p { display: grid; grid-template-columns: 8.6rem 1fr; gap: 1rem; align-items: center; max-width: none }
   .figures .big-score { margin: 0 }
 }
-@media (max-width: 22rem) { .ask-row { gap: .5rem; font-size: .9375rem } .link { font-size: .9375rem } }
+@media (max-width: 22rem) { .js .card .when { gap: .4rem } .js .card .when p { font-size: .8125rem } .js .card .status { padding-inline: .55rem } .ask-row { gap: .5rem; font-size: .9375rem } .link { font-size: .9375rem } }
 /* On a wide window the words stand in the sky, beside the house, with nothing around them. */
 @media (min-width: 64rem), (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) {
-  :root { --left: max(2.5rem, calc((100vw - 90rem) / 2 + 2.5rem)) }
+  :root { --left: max(2.5rem, calc((100vw - 90rem) / 2 + 2.5rem)); --clear: linear-gradient(90deg, transparent 38%, #000 46%) }
   html { font-size: 1.125rem }
   .js .garland { top: 0; left: 13rem; right: 13rem }
   .js .drill .card, .js .controls { left: var(--left); right: auto; width: min(37vw, 33rem); padding-inline: 0 }
@@ -398,11 +409,16 @@ dialog.paper form { float: right }
   .six { grid-template-columns: repeat(3, max-content) }
   .hand-over .ask-for { font-size: 1.1875rem }
   .js .out:has(.tally) .stage .area { top: 3.6rem }
-  .js .out .tally { display: block; position: absolute; left: 0; right: 0; top: 1rem; text-align: center; font: 800 2.5rem/1.1 var(--display) }
+  .js .out .tally { display: block; position: absolute; z-index: 1; left: 0; right: 0; top: 1rem; text-align: center; font: 800 2.5rem/1.1 var(--display) }
+  .tally .why { display: none }
 }
 @media (orientation: landscape) and (max-height: 37.5rem) and (min-width: 40rem) and (max-width: 63.99rem) {
   :root { --left: var(--side) }
   html { font-size: 1rem }
+  .six { grid-template-columns: repeat(2, minmax(0, max-content)) }
+  /* The question needs the whole height. The day's bulbs lead back. */
+  .js .drill:has(.ask.now):not(.speaking) .controls { display: none }
+  .js .drill .ask .card { bottom: 0; top: calc(var(--bar) + .25rem); padding-bottom: .5rem }
   .js .drill .card, .js .controls { width: 48vw; --text: var(--chalk); --soft: var(--frost); --act: var(--gold); --act-text: #1d1633; color: var(--text); background: none; -webkit-mask: none; mask: none }
   .js .drill .card { bottom: var(--row) }
   .js .drill .step:not(.opening) .card { width: calc(48vw + .5rem) }
@@ -433,16 +449,28 @@ dialog.paper form { float: right }
 .nights li + li { border-top: 1px solid var(--rule) }
 .owner h2 { margin-top: 2rem }
 /* On a phone, the house you are changing stays in sight above the list. */
-@media (max-width: 63.99rem) and (min-height: 37.51rem) {
+@media (max-width: 63.99rem) and (min-height: 30rem) {
   .js .over { --house: 28svh }
   .js .over .outcome, .js .over .progress, .js .over .ask-for { scroll-margin-top: calc(var(--house) + var(--bar) + 1rem) }
-  .js .out > .stage { position: sticky; top: 0; z-index: 3; height: calc(var(--house) + var(--bar)); margin: calc(-1 * var(--bar)) calc(-1 * var(--side)) 0; overflow: hidden; background: var(--night) url('/pictures/sky-tall.webp') 50% 88% / cover }
+  .js .out > .stage { position: sticky; top: 0; z-index: 3; height: calc(var(--house) + var(--bar)); margin: calc(-1 * var(--bar)) calc(50% - 50vw) 0; background: linear-gradient(rgb(10 18 48 / .4) 0 0), var(--night) url('/pictures/sky-tall.webp') 50% 88% / cover }
+  /* What scrolls under it fades, instead of being cut. */
+  .js .out > .stage::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 1.75rem; background: linear-gradient(#101a3c, transparent); pointer-events: none }
+  main:has(.out) { overflow-x: clip }
+  /* The house comes when there is something to show. Until then the words and the box have the screen. */
+  .js .over:not(.shown) > .stage { display: none }
+  .js .over:not(.shown) .ask-for { scroll-margin-top: calc(var(--bar) + .75rem) }
   .js .out .stage .area { inset: var(--bar) 0 0 }
-  .js .out:has(.tally) .stage .area { bottom: 2.6rem }
+  .js .out:has(.tally) .stage .area { bottom: 4.6rem }
   .js .out > .pull { padding-top: 1rem }
-  .js .tally { display: block; position: absolute; left: var(--side); right: var(--side); bottom: .5rem; font: 800 1.5rem/1.2 var(--display); text-align: center }
+  .js .tally { display: block; position: absolute; z-index: 1; left: var(--side); right: var(--side); bottom: 0; height: 4.4rem; font: 800 1.5rem/1.2 var(--display); text-align: center }
+  .tally .why { margin-top: .15rem; font: 400 1rem/1.3 var(--body); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
 }
-@media (max-width: 63.99rem) and (max-height: 37.5rem) and (orientation: portrait) {
+@media (max-width: 37.49rem) and (min-height: 26.3rem) and (max-height: 40rem) {
+  .js .out { --house: 34svh }
+  .js .drill:has(.ask.now):not(.speaking) .controls { display: none }
+  .js .drill:not(.speaking) .ask .card { bottom: 0; max-height: 76svh; padding-bottom: 1rem }
+}
+@media (max-width: 63.99rem) and (max-height: 29.99rem) and (orientation: portrait) {
   .js .out > .stage { position: relative; height: 60svh; overflow: hidden }
   .js .out .stage .area { inset: 0 }
 }

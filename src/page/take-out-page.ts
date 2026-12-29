@@ -11,6 +11,8 @@ export interface Without {
   days: number
   /** One sentence that says what happened. */
   says: string
+  /** The same in a few words, to stand under the house on a phone. */
+  short: string
   lost: { title: string; day: number; nobodyKnows: boolean }[]
   scene: Scene
   words: string
@@ -45,7 +47,8 @@ function count({ answered: { saved, papers } }: PublicData, without: string[]): 
   const says = without.length === 0 ? `Every paper is in its place, and the house gets through all ${story.days} days.`
     : !first ? `Nothing changes. Nobody needed ${list(without)}.`
     : `Without ${list(without)} it stops on day ${first.day}: ${first.title}${out.unknown.includes(first.id) ? ' Nobody even knows it is due.' : ''}${lamps.length > 0 ? ` Lights out: ${list(lamps)}.` : ''}`
-  return { without, daysCoped: out.daysCoped, days: story.days, says, lost: lost.map((j) => ({ title: j.title, day: j.day, nobodyKnows: out.unknown.includes(j.id) })), scene, words: inWords(scene) }
+  const short = without.length === 0 ? 'Every paper is in its place.' : first ? `Day ${first.day}: ${first.title}` : 'Nothing changes.'
+  return { short, without, daysCoped: out.daysCoped, days: story.days, says, lost: lost.map((j) => ({ title: j.title, day: j.day, nobodyKnows: out.unknown.includes(j.id) })), scene, words: inWords(scene) }
 }
 
 const address = (names: string[]) => (names.length === 0 ? '/take-a-page-out' : `/take-a-page-out?${names.map((n) => `without=${encodeURIComponent(n)}`).join('&')}`)
@@ -64,7 +67,7 @@ export function takeOutPage(data: PublicData, wanted: string[]): { body: Html; t
   return {
     title: 'Take a page out',
     body: html`<div class="out">
-<div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/lit-small.avif 900w, /pictures/lit-large.avif 1400w" sizes="(min-width: 1024px) 60vw, 100vw"><img src="/pictures/lit-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div><p class="tally" data-score>${now.daysCoped} of ${now.days} days</p></div>
+<div class="stage" aria-hidden="true"><div class="area"></div><div class="frame"><picture><source type="image/avif" srcset="/pictures/lit-small.avif 900w, /pictures/lit-large.avif 1400w" sizes="(min-width: 1024px) 60vw, 100vw"><img src="/pictures/lit-small.webp" width="900" height="1064" alt=""></picture><canvas class="lights" hidden></canvas><svg class="cords" viewBox="0 0 110 130"></svg></div><div class="tally"><p data-score>${now.daysCoped} of ${now.days} days</p><p class="why" data-short>${now.short}</p></div></div>
 <div class="pull">
 <h1>Take a page out</h1>
 <p class="lead">The sample house, with every question answered. Take a paper away and see what goes dark.</p>

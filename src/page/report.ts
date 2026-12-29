@@ -8,7 +8,7 @@ const line = (j: Job): Html | false => j.source !== undefined && html`<p class="
 const status = (j: Job, story: Story): string => (j.ok ? 'Covered' : 'Stuck') + (j.day > story.daysCoped + 1 ? ', looked at after the house had stopped' : '')
 
 function entry(j: Job, story: Story): Html {
-  return html`<li><h4>${j.title}</h4><p class="status"><b>${status(j, story)}.</b> ${j.stuck ? j.said : ''}</p>
+  return html`<li><h4>${j.title}</h4><p class="state">${status(j, story)}</p>${j.stuck && html`<p>${j.said}</p>`}
 ${j.steps.length > 0 && html`<ol class="tried">${j.steps.map((s) => html`<li>${s.text}</li>`)}</ol>`}${line(j)}</li>`
 }
 
@@ -30,10 +30,12 @@ export function reportPage(data: PublicData, only?: number): { body: Html; title
   const best = story.questions[0]
   const others = story.questions.slice(1)
   const scores = data.nights.map((n) => n.result.daysCoped)
+  const night = html`<picture class="night"><source type="image/avif" srcset="/pictures/night-small.avif"><img src="/pictures/night-small.webp" width="900" height="1064" alt="The model house as the drill left it: ${story.daysCoped} days in, its lamps out where the papers ran out."></picture>`
   const top = html`<header class="report-head">
-<h1>Accident report</h1>
+<div class="result-line"><h1>Accident report</h1>
 <p class="big-score">${story.daysCoped} of ${story.days} days</p>
-<p>The days are simulated. The drill was real, and so is every line quoted here.</p>
+<p>The days are simulated. The drill was real, and so is every line quoted here.</p></div>
+${night}
 <dl class="form">
 <div><dt>Date of drill</dt><dd>${dateLine(story.ranOn)}, ${story.ranAt} UTC</dd></div>
 <div><dt>Person</dt><dd>You, the owner of a made-up sample house</dd></div>
@@ -55,7 +57,6 @@ export function reportPage(data: PublicData, only?: number): { body: Html; title
     title: `Accident report: ${story.daysCoped} of ${story.days} days`,
     story,
     body: html`<article class="report">
-<picture class="night"><source type="image/avif" srcset="/pictures/night-small.avif"><img src="/pictures/night-small.webp" width="900" height="1064" alt="The model house as the drill left it: ${story.daysCoped} days in, its lamps out where the papers ran out."></picture>
 ${top}
 <h2>Day by day</h2>
 <ol class="days">${Array.from({ length: story.days }, (_, i) => dayEntry(i + 1, story, true))}</ol>
@@ -66,6 +67,7 @@ ${others.length > 0 && html`<h3>What the other questions would have bought</h3><
 <h2>Every official drill so far</h2>
 <p class="spread">${scores.join(', ')} of ${story.days}</p>
 <p>${scores.length} drills on the same papers, newest first, none left out.</p>
+<p class="row next"><a class="main" href="/run-me-over">Try a page of your own</a><a class="button" href="/take-a-page-out">Take a page out of the sample house</a></p>
 <p class="small">This drill made ${story.cost.calls} model calls in ${Math.round(story.seconds)} seconds and cost ${cost(story.cost.usd)}. Where the stand-in wrote "you" to itself in its steps, this page says "it".</p>
 </article>`,
   }

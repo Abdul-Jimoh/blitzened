@@ -99,7 +99,7 @@ describe('the page without a script', () => {
   })
   it('tells the whole drill, to the day it stops, and the question', async () => {
     const text = words((await get('/')).text)
-    for (const part of ['our sample house lasted 3 of 12 days', "You're hit by a reindeer.", 'The stand-in arrives and the door is locked.', 'Day 4 of 12', 'The stand-in needs a phone number for Ines. No paper gives it.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)
+    for (const part of ['our sample house lasted 3 of 12 days', "You're hit by a reindeer.", 'The stand-in arrives and the door is locked.', 'Day 4 of 12', 'It is paid by phone. Ines has the account number, and no paper says how to reach Ines.', "What is Ines's phone number?", 'from 3 days to 7']) expect(text).toContain(part)
   })
   it('means the owner whenever it says "you", and never calls the one in charge a stranger on a page', async () => {
     for (const path of ['/', '/report', '/take-a-page-out', '/run-me-over', '/how-it-works', '/can-you-trust-it']) expect(words((await get(path)).text), path).not.toMatch(/stranger/i)
@@ -190,6 +190,9 @@ describe('the guide to "Run me over"', () => {
 })
 
 describe('what a visitor hands over', () => {
+  it('ends every page to read with something to do next', async () => {
+    for (const path of ['/report', '/can-you-trust-it', '/how-it-works']) expect((await get(path)).text, path).toMatch(/class="row next"><a class="main" href="\/run-me-over"/)
+  })
   it('says without JavaScript that a new run needs it, and can’t put a note in the address or keep one', async () => {
     const { text } = await get('/run-me-over')
     expect(text).toMatch(/<form class="hand-over" method="post"[^>]*>\s*<noscript><p class="says">A new run needs JavaScript/)

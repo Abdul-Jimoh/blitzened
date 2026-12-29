@@ -16,7 +16,7 @@ export interface StoryData { steps: StepData[]; end: string[]; coped: number; co
 interface House { show(scene: Scene, change: Change): void; papers(list: Paper[]): void; fit(): void; voice(level: number | null): void }
 type Moment = 'accident' | 'stop' | 'day' | 'filed' | 'end' | 'still'
 
-export function drill(house: House, data: StoryData, { snow, sound, still }: { snow: Snow; sound: Sound; still: () => boolean }): { heard: () => void } {
+export function drill(house: House, data: StoryData, { snow, sound, still }: { snow: Snow; sound: Sound; still: () => boolean }): void {
   const root = one<HTMLElement>('.drill')!
   const sections = all<HTMLElement>('.step', root)
   const after = one<HTMLElement>('#after', root)!
@@ -262,12 +262,8 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
     measure()
     if (words === '') point()
   }
-  /** With the house still, going on by itself is only wanted together with sound. */
-  const heard = () => root.classList.toggle('calm', still() && !sound.on)
-
   house.papers(data.papers)
   controls.hidden = garland.hidden = false
-  heard()
   let asked = false
   addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; look() }) } }, { passive: true })
   addEventListener('resize', () => { look(); measure() })
@@ -277,5 +273,4 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
   look()
   quiet = false
   stop()
-  return { heard }
 }

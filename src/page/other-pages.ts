@@ -59,6 +59,7 @@ ${checkTable(c)}</details>`)}
 <details class="check"><summary><h3>The five facts we hid in it</h3></summary><table><thead><tr><th scope="col">What was left out</th><th scope="col">Where</th><th scope="col">Day</th><th scope="col">Found</th></tr></thead>
 <tbody>${official.rows.map((r) => html`<tr><td data-head="What was left out">${r.fact}</td><td data-head="Where"><a href="/papers/${encodeURIComponent(r.paper)}">${r.paper}</a><q>${r.line}</q></td><td data-head="Day">${r.day}</td><td data-head="Found">${r.foundIn} of ${r.runs}</td></tr>`)}</tbody></table></details>
 ${official.falseAlarms.length > 0 && html`<h3>The false alarms</h3><ul class="plain">${official.falseAlarms.map((f) => html`<li>${f.job}, in drill ${f.run}</li>`)}</ul>`}
+<p class="row next"><a class="main" href="/run-me-over">Try a page of your own</a><a class="button" href="/take-a-page-out">Take a page out of the sample house</a></p>
 <p class="small">The checks on new homes ran on the builder's computer through Claude Code, with the same model, instructions and checks as the live machines, to save the live site's credit.</p>
 </article>`,
   }
@@ -79,6 +80,7 @@ export function howPage(data: PublicData): { body: Html; title: string } {
 </ol>
 <h2>What it doesn't do</h2>
 <ul class="plain"><li>The days are simulated. Nobody rings anybody.</li><li>It takes each day by itself, so it misses a job that has to be started the day before.</li><li>It can be wrong. <a href="/can-you-trust-it">Can you trust it?</a> shows how often, misses included.</li></ul>
+<p class="row next"><a class="main" href="/run-me-over">Try a page of your own</a><a class="button" href="/take-a-page-out">Take a page out of the sample house</a></p>
 <p class="small">Last official drill: ${dateLine(last.runId.slice(0, 10))}.</p>
 </article>`,
   }
