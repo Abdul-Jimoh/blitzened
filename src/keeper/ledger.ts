@@ -30,8 +30,8 @@ export const MONEY = {
   voice: 0.005,
 }
 
-/** A run that has said nothing for this long has died. Its money stays spent, but it no longer keeps others waiting. */
-const LOST_AFTER_MS = 10 * 60_000
+/** A run that has not ended after this long has died. Its money stays spent, but it no longer keeps others waiting. `RUN_MS` ends every live one well before. */
+export const LOST_AFTER_MS = 10 * 60_000
 
 export type Kind = 'night' | 'visitor' | 'voice'
 export type Refusal = 'day' | 'total' | 'tries' | 'busy'

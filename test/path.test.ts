@@ -1,14 +1,16 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { closeAll, fakeBox, listen } from './fakes'
 import type { Paper } from '../src/core/types'
 import type { House } from '../src/drill/problems'
 import { Box } from '../src/keeper/box'
 import type { Call } from '../src/keeper/calls'
 import { drill, papersFrom, seed } from '../src/keeper/commands'
-import { DrillFailed, drillOn } from '../src/keeper/standin'
+import { LOST_AFTER_MS } from '../src/keeper/ledger'
+import { DrillFailed, drillOn, RUN_MS } from '../src/keeper/standin'
+import { runOnePage } from '../src/keeper/visitor'
 import type { Model } from '../src/model/model'
 import { RecordedModel, type Recording } from '../src/model/recorded'
 import { standinServer } from '../src/standin/server'
@@ -140,6 +142,44 @@ describe('from Box to the stand-in and back', () => {
       expect((await fetch(`${standin.url}/drill`, { method: 'POST', body: JSON.stringify({ papers, ...house, limits }) })).status).toBe(400)
     }
     expect((await fetch(`${standin.url}/papers`)).status).toBe(404)
+  })
+})
+
+describe('a run that hangs', () => {
+  const hanging: Model = { ask: () => new Promise(() => {}) }
+  /** Every limit on a whole run is up after a moment. The short ones, for a single request, stay as they are. */
+  const soon = (ms: number) => {
+    const real = AbortSignal.timeout.bind(AbortSignal)
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((asked) => real(asked >= RUN_MS.visitor ? ms : asked))
+  }
+  afterEach(() => void vi.restoreAllMocks())
+
+  it('is over, page taken off and all, before the ledger lets the next one in', () => {
+    const [reset, wake] = [90_000, 60_000]
+    expect(RUN_MS.visitor + reset + wake + reset).toBeLessThan(LOST_AFTER_MS)
+    expect(RUN_MS.night + reset).toBeLessThan(LOST_AFTER_MS)
+  })
+  it('of a visitor is broken off, and their page taken off the machine', async () => {
+    soon(100)
+    const { events, standin } = await setUp(() => hanging)
+    await expect(runOnePage(standin, papers[0]!, '2026-12-30', limits)).rejects.toThrow('stopped before the drill was finished')
+    expect(events.filter((e) => e === 'wipe')).toHaveLength(2)
+  })
+  it('of a night is broken off too', async () => {
+    soon(300)
+    const { fake, box, standin } = await setUp(() => hanging)
+    await expect(drill(box, standin, () => {}, { limits })).rejects.toThrow('stopped before the drill was finished')
+    expect(fake.reports()).toHaveLength(0)
+  })
+  it('keeps the night’s result if only a trial of a question hangs, and touches the machine no more', async () => {
+    soon(1_000)
+    let drills = 0
+    const { events, box, standin } = await setUp(() => (drills++ === 0 ? new RecordedModel(recording, { repeat: true }) : hanging))
+    const done = await drill(box, standin, () => {}, { limits, tryOut: 3 })
+    expect(done).toMatchObject({ result: { daysCoped: 3 }, tried: [] })
+    expect(events.filter((e) => e === 'wipe')).toHaveLength(2)
+    // The one that hung may have cost all it was allowed. The others never began.
+    expect(done.spent.usd).toBeCloseTo(0.01 + 0.03, 9)
   })
 })
 

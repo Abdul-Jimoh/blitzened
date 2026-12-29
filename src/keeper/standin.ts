@@ -9,11 +9,20 @@ export interface StandinDoor {
   /** Puts the stand-in back to its clean checkpoint. */
   restore: () => Promise<void>
   healthTimeoutMs?: number
+  /** Ends the run that uses this door. From then on nothing is reset or handed over through it. */
+  signal?: AbortSignal
 }
 
-export async function waitUntilHealthy({ url, healthTimeoutMs = 60_000 }: StandinDoor): Promise<void> {
+/**
+ * How long a run may use the stand-in. The ledger lets the next one in after ten minutes, and a run that hung must be off the
+ * machine by then, or it would reset it under the next. A visitor's page is still taken off afterwards, which can take four minutes more.
+ */
+export const RUN_MS = { visitor: 4 * 60_000, night: 8 * 60_000 }
+
+export async function waitUntilHealthy({ url, healthTimeoutMs = 60_000, signal }: StandinDoor): Promise<void> {
   const until = Date.now() + healthTimeoutMs
   for (;;) {
+    signal?.throwIfAborted()
     const ok = await fetch(`${url}/health`, { signal: AbortSignal.timeout(5_000) }).then((r) => r.ok, () => false)
     if (ok) return
     if (Date.now() > until) throw new Error('the stand-in did not answer')
@@ -43,8 +52,8 @@ function stopped(cause?: unknown): never {
 }
 
 /** Runs one drill on the stand-in. Throws unless a whole result came back. */
-export async function drillOn({ url }: StandinDoor, request: DrillRequest, onLine: (line: DrillLine) => void = () => {}): Promise<DrillReply> {
-  const res = await fetch(`${url}/drill`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) }).catch(stopped)
+export async function drillOn({ url, signal }: StandinDoor, request: DrillRequest, onLine: (line: DrillLine) => void = () => {}): Promise<DrillReply> {
+  const res = await fetch(`${url}/drill`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request), ...(signal ? { signal } : {}) }).catch(stopped)
   if (!res.ok || !res.body) throw new Error(`the stand-in refused the drill: ${res.status}`)
   const replies: DrillReply[] = []
   const read = (text: string) => {

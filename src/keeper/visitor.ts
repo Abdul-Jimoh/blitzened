@@ -1,6 +1,6 @@
 import type { DrillResult, Paper } from '../core/types'
 import type { Limits, Spent } from '../model/live'
-import { drillOn, type StandinDoor, waitUntilHealthy, wipe } from './standin'
+import { drillOn, RUN_MS, type StandinDoor, waitUntilHealthy, wipe } from './standin'
 
 /** One page is a few hundred words. This is room for a long one, and keeps the price of a run inside its limit. */
 export const MOST_BYTES = 8_000
@@ -38,11 +38,12 @@ export type Progress = { step: 'ready' | 'reading' | 'waiting' | 'unwiped' } | {
 
 /** Resets the machine, lets it try to run a home on one page, and resets it again. The page is never written down here. */
 export async function runOnePage(standin: StandinDoor, page: Paper, startDate: string, limits: Limits, onProgress: (p: Progress) => void = () => {}): Promise<VisitorRun> {
-  await wipe(standin)
+  const timed = { ...standin, signal: AbortSignal.timeout(RUN_MS.visitor) }
+  await wipe(timed)
   onProgress({ step: 'ready' })
   const handedOver = new Date().toISOString()
   try {
-    const { result, spent } = await drillOn(standin, { papers: [page], startDate, days: 12, limits }, (line) => {
+    const { result, spent } = await drillOn(timed,{ papers: [page], startDate, days: 12, limits }, (line) => {
       if (line.type === 'started') onProgress({ step: 'reading' })
       if (line.type === 'waiting') onProgress({ step: 'waiting' })
       if (line.type === 'progress') onProgress({ step: 'job', job: line.problem, day: line.day, ok: line.ok })

@@ -6,7 +6,7 @@ import type { Recording } from '../model/recorded'
 import { afterTrying, answerPaper, type How, pretendAnswer, type Question, questions, type Tried } from '../story/question'
 import type { Box } from './box'
 import type { Call } from './calls'
-import { DrillFailed, drillOn, type StandinDoor, wipe } from './standin'
+import { DrillFailed, drillOn, RUN_MS, type StandinDoor, wipe } from './standin'
 
 export const ROOT = 'Blitzened'
 const PAPER = /\.(?:md|txt|csv|eml)$/i
@@ -59,7 +59,7 @@ async function tryQuestions(standin: StandinDoor, house: House, papers: Paper[],
   for (const q of found) {
     const pretend = pretendAnswer(q)
     const left = limits.usd - spent.usd
-    if (!pretend || left < TRIAL_USD) continue
+    if (!pretend || left < TRIAL_USD || standin.signal?.aborted) continue
     const usd = Math.min(left, 2 * TRIAL_USD)
     const most = { usd, backupUsd: Math.max(0, Math.min(usd, limits.backupUsd - spent.backupUsd)) }
     try {
@@ -79,8 +79,9 @@ async function tryQuestions(standin: StandinDoor, house: House, papers: Paper[],
 }
 
 /** Wipes the stand-in, hands it the papers, finds the one question, and files the report beside the papers. */
-export async function drill(box: Box, standin: StandinDoor, say: (line: string) => void, options: DrillOptions): Promise<Drilled> {
+export async function drill(box: Box, door: StandinDoor, say: (line: string) => void, options: DrillOptions): Promise<Drilled> {
   const { limits, now = new Date(), root = ROOT, tryOut = 0 } = options
+  const standin = { ...door, signal: AbortSignal.timeout(RUN_MS.night) }
   await wipe(standin)
   say('the stand-in is wiped and ready')
   const { house, papers } = await papersFrom(box, root)
