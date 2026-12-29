@@ -1,8 +1,8 @@
 /** The house without movement: finished pictures, with the lamps added up when they change and the cords drawn over them. */
 import type { Paper } from '../../core/types'
-import type { Scene } from '../../story/scene'
+import { isStuck, type Scene } from '../../story/scene'
 import { drawing, place, TALL, WIDE } from '../cords'
-import { addLight, develop, FAIRY, FAIRY_LEVEL, type Places } from '../light'
+import { addLight, develop, FAIRY, FAIRY_LEVEL, FAIRY_LOW, type Places } from '../light'
 import { type Change, loadLight, type Picture, type Stage } from './picture'
 
 export class Still implements Picture {
@@ -53,8 +53,9 @@ export class Still implements Picture {
   }
 
   /** The finished picture that is already there shows every lamp lit, so it stays until something else is wanted. */
-  private async light({ hangs }: Scene): Promise<void> {
-    const levels = { ...Object.fromEntries(FAIRY.map((f) => [f, this.lights ? FAIRY_LEVEL : 0])), ...Object.fromEntries(hangs.map((h) => [h.lamp, h.level])) }
+  private async light(scene: Scene): Promise<void> {
+    const { hangs } = scene
+    const levels = { ...Object.fromEntries(FAIRY.map((f) => [f, this.lights ? FAIRY_LEVEL * (isStuck(scene) ? FAIRY_LOW : 1) : 0])), ...Object.fromEntries(hangs.map((h) => [h.lamp, h.level])) }
     const key = JSON.stringify(levels)
     if (key === this.shown) return
     const turn = ++this.turn

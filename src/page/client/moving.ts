@@ -1,13 +1,15 @@
 /** The house that moves: the same photographs added up by the graphics card, with real cords, clips and papers in front of them. */
 import {
+  MeshBasicMaterial,
+  AdditiveBlending,
   AddEquation, AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CustomBlending, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HalfFloatType, LinearFilter, Matrix4, Mesh,
   MeshLambertMaterial, MeshStandardMaterial, NoColorSpace, type Object3D, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene as World, ShaderMaterial, Shape, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three'
 import type { Paper } from '../../core/types'
-import type { End, Hang, Scene } from '../../story/scene'
+import { type End, type Hang, isStuck, type Scene } from '../../story/scene'
 import { type Lamp, LAMPS } from '../../story/story'
-import { dropOf, ORDER, PAPER, place, type Placed, sheetLines, TALL, WIDE } from '../cords'
-import { FAIRY, FAIRY_LEVEL, type Places } from '../light'
+import { CLIP_GROWN, dropOf, ORDER, PAPER, place, type Placed, sheetLines, TALL, WIDE } from '../cords'
+import { FAIRY, FAIRY_LEVEL, FAIRY_LOW, type Places } from '../light'
 import { BOXES, CORDS, DEPTH, EAVE, EYE, HALF, RIDGE, type Spot, WALL_BEHIND } from '../model'
 import { type Change, loadLight, type Picture, type Stage } from './picture'
 
@@ -222,6 +224,19 @@ class Cord {
   }
 }
 
+/** A soft round light. */
+function glowing(): CanvasTexture {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 128, height: 128 })
+  const c = canvas.getContext('2d')!
+  const light = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+  light.addColorStop(0, 'rgb(255 190 95 / .75)')
+  light.addColorStop(0.4, 'rgb(255 170 70 / .28)')
+  light.addColorStop(1, 'rgb(255 160 60 / 0)')
+  c.fillStyle = light
+  c.fillRect(0, 0, 128, 128)
+  return new CanvasTexture(canvas)
+}
+
 function drawSheet(name: string, paper: Paper | undefined, quote: string | undefined): CanvasTexture {
   const [w, h] = [530, 700]
   const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
@@ -309,6 +324,8 @@ class Moving implements Picture {
   private readonly sheets = new Map<string, CanvasTexture>()
   private readonly metal = new MeshStandardMaterial({ color: '#c09a52', metalness: 0.55, roughness: 0.38 })
   private readonly steel = new MeshStandardMaterial({ color: '#c9ccc4', metalness: 0.55, roughness: 0.32 })
+  private readonly brass = new MeshStandardMaterial({ color: '#e6b85c', metalness: 0.4, roughness: 0.35, emissive: '#c98a2a', emissiveIntensity: 0.55 })
+  private glow: CanvasTexture | undefined
   private known: Paper[] = []
   private scene: Scene | undefined
   private placed: Placed | undefined
@@ -433,7 +450,7 @@ class Moving implements Picture {
   private twinkle(seconds: number): boolean {
     let changing = false
     FAIRY.forEach((name, i) => {
-      const to = this.turnOf === null ? 0 : this.turnOf === i ? 1 : 0.42
+      const to = this.turnOf === null ? 0 : (this.turnOf === i ? 1 : 0.42) * (this.scene && isStuck(this.scene) ? FAIRY_LOW : 1)
       const from = this.level.get(name)!
       if (Math.abs(to - from) < 0.01) return
       this.level.set(name, from + (to - from) * Math.min(1, seconds * 3.2))
@@ -490,7 +507,7 @@ class Moving implements Picture {
     cord.slack = hang.end === 'paper' || hang.end === 'key' ? 0 : 1
     cord.group.visible = hang.end !== 'none'
     if (hang.end === 'paper' || hang.end === 'clip') {
-      const thing: Thing = { kind: hang.end, object: hang.end === 'paper' ? this.sheet(hang) : this.clip(true) }
+      const thing: Thing = { kind: hang.end, object: hang.end === 'paper' ? this.sheet(hang) : hang.lamp === this.scene?.about ? this.wanted() : this.clip(true) }
       this.things.set(hang.lamp, thing)
       cord.end.add(thing.object)
     }
@@ -676,6 +693,20 @@ class Moving implements Picture {
     loop.position.z = 0.05
     group.add(loop)
     if (open) group.rotation.z = 0.9
+    return group
+  }
+
+  /** The clip that the day is about: larger than the others, and the one thing with a light on it. */
+  private wanted(): Object3D {
+    const group = new Group()
+    const clip = this.clip(true)
+    clip.scale.setScalar(CLIP_GROWN)
+    clip.position.z = -0.12
+    clip.traverse((o) => { if (o instanceof Mesh) o.material = this.brass })
+    const glow = new Mesh(new PlaneGeometry(2.6, 2.6), new MeshBasicMaterial({ map: this.glow ??= glowing(), transparent: true, depthWrite: false, blending: AdditiveBlending }))
+    glow.rotation.x = Math.PI / 2
+    glow.position.set(0, 0.2, -0.3)
+    group.add(glow, clip)
     return group
   }
 

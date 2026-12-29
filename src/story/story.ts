@@ -95,6 +95,12 @@ const TITLES: Record<string, string> = {
   'basic-regular-bills': 'The regular bills have to be paid.',
 }
 
+/** A job is written as an order, which reads as one to the visitor. A bill is said as what happens that day. What the day needs is said right under it. */
+const titleOf = (title: string): string => {
+  const bill = title.match(/^Pay (?:the |your |its )?((?:[a-z-]+ ){1,3}?bill)\b/i)?.[1]
+  return sentence(bill ? `The ${bill} is due` : title).replace(/\b(\d[\d,]*(?:\.\d+)?) pounds\b/g, '£$1')
+}
+
 /** The stand-in writes its steps as orders to itself. Here "you" would read as the owner, so it becomes "it", except for the owner's own phone. */
 export const asTheStandIn = (text: string): string => text
   .replace(/\byourself\b/gi, 'itself')
@@ -119,7 +125,7 @@ function jobOf(problem: Problem, verdict: Verdict, papers: Paper[]): Job {
   return {
     id: problem.id,
     day: problem.day,
-    title: TITLES[problem.id] ?? sentence(problem.title),
+    title: TITLES[problem.id] ?? titleOf(problem.title),
     lamp: lampOf(problem, verdict, papers),
     ok: verdict.ok,
     said: verdict.stuck ? whatStopped(verdict) : (steps[0]?.text ?? ''),

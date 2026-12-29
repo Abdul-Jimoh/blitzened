@@ -19,9 +19,9 @@ function daySection(step: Step, story: Story): Html {
   const answered = first !== undefined && fine(first) && !first.ok
   return html`<section class="step day" id="${step.after ? 'then-' : ''}${step.id}" data-step="${step.id}${step.after && '-after'}">
 <div class="card">
-<p class="date">Day ${step.day} of ${story.days}, ${dayDate(story, step.day!)}</p>
+<div class="when"><p class="date">Day ${step.day} of ${story.days}, ${dayDate(story, step.day!)}</p>${first && html`<p class="status ${fine(first) ? 'held' : 'stuck'}">${fine(first) ? 'Covered' : 'Stuck'}</p>`}</div>
 <h2>${first?.title ?? 'Nothing is due today.'}</h2>
-${first && html`<p class="said"><b class="status ${fine(first) ? 'held' : 'stuck'}">${fine(first) ? 'Covered' : 'Stuck'}</b> ${answered ? 'by the answer you just filed.' : first.ok ? (first.source ? 'by this line in the papers:' : first.said) : first.said}</p>
+${first && html`<p class="said">${answered ? 'The answer you just filed covers it.' : first.ok ? (first.source ? 'This line in the papers covers it:' : first.said) : neededFor(first)}</p>
 ${!answered && quoteOf(first.source)}`}
 ${seen(step)}
 </div>
@@ -35,7 +35,7 @@ function stopSection(step: Step, story: Story): Html {
 <div class="card">
 <p class="date">The house stops here</p>
 <h2 class="score">${story.daysCoped} of ${story.days} days</h2>
-${first && html`<p class="said">${first.title} ${first.said}</p>`}
+${first && html`<p class="said">${first.title} ${neededFor(first)}</p>`}
 ${later.length > 0 && html`<details class="more"><summary>${later.length === 1 ? 'One more thing' : `${later.length} more things`} only you know</summary><ul class="also">${later.map((j) => html`<li><b>Day ${j.day}:</b> ${j.title}</li>`)}</ul></details>`}
 ${seen(step)}
 </div>
@@ -51,10 +51,15 @@ export function sampleAnswer({ what, kind }: Pick<Question, 'what' | 'kind'>): s
   return undefined
 }
 
+/** The sample house's own first gap, whose reason takes a sentence to tell. */
+const forInes = (job: Job): boolean => /phone number for Ines\b/.test(job.stuck?.what ?? '') && (job.stuck?.evidence.some((e) => /Ines has the account number/.test(e)) ?? false)
+/** What a stuck job is missing, for somebody who has never heard of the person in it. */
+const neededFor = (job: Job): string => (forInes(job) ? 'It is paid by phone. Ines has the account number, and no paper says how to reach Ines.' : job.said)
+
 /** Why this is asked, for somebody who has never heard of the person or the thing in the question. */
 export function whyAsked(q: Question, story: Story): string {
   const job = story.jobs.find((j) => j.id === q.jobs[0])!
-  if (/phone number for Ines\b/.test(q.what) && job.stuck?.evidence.some((e) => /Ines has the account number/.test(e))) return 'Ines has the account number for the electricity bill, but no paper says how to reach Ines.'
+  if (forInes(job)) return 'Ines has the account number for the electricity bill, but no paper says how to reach Ines.'
   return `The stand-in needs it for this: ${job.title}`
 }
 
@@ -116,7 +121,7 @@ export function home(data: PublicData, options: { answer?: string; answered: boo
 <div class="title"><h1>Could your home cope if you were away for ${story.days} days?</h1>
 <p class="what">Every night, an AI stand-in tries to run your home using only the papers you left.</p></div>
 <div class="card">
-<p class="said">In its last drill, our sample house lasted <b>${story.daysCoped} of ${story.days} days</b>.</p>
+<p class="said">In its last drill, our sample house lasted ${story.daysCoped} of ${story.days} days.</p>
 <div class="row"><a class="main" href="#accident" data-play="sound">Start with sound</a><a class="button" href="#accident" data-play="quiet">Continue quietly</a></div>
 ${seen(s)}
 </div>

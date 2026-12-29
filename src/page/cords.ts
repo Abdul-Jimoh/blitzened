@@ -60,6 +60,10 @@ function paperAt([x, y]: Point, name: string, paper: Paper | undefined, quote: s
   return `<g><rect x="${n(left)}" y="${n(y)}" width="${PAPER.w}" height="${PAPER.h}" fill="#fbfaf5"/><text class="cord-name" x="${n(left + 0.7)}" y="${n(y + 2)}">${esc(name.slice(0, 26))}</text>${rows.map((r, i) => `${r.marked ? `<rect x="${n(left + 0.5)}" y="${n(y + 2.6 + i * 0.72)}" width="${PAPER.w - 1}" height=".72" fill="#f3dc80"/>` : ''}<text class="cord-line" x="${n(left + 0.7)}" y="${n(y + 3.15 + i * 0.72)}">${esc(r.text)}</text>`).join('')}</g><path class="cord-clip" d="M${n(x - 1)} ${n(y - 1)}h2l.4 2h-2.8z"/>`
 }
 
+/** How much larger the clip is that the day is about. */
+export const CLIP_GROWN = 2.2
+const GLOW = '<radialGradient id="clip-light"><stop offset="0" stop-color="#ffbe5f" stop-opacity=".75"/><stop offset=".4" stop-color="#ffaa46" stop-opacity=".28"/><stop offset="1" stop-color="#ffa03c" stop-opacity="0"/></radialGradient>'
+const wantedClip = ([x, y]: Point) => `${GLOW}<circle cx="${n(x)}" cy="${n(y + 1.5)}" r="9" fill="url(#clip-light)"/><g transform="translate(${n(x)} ${n(y)}) scale(${CLIP_GROWN})">${openClip([0, 1.2])}</g>`
 const openClip = ([x, y]: Point) => `<path class="cord-clip open" d="M${n(x)} ${n(y - 1.2)}L${n(x - 1.7)} ${n(y + 1.8)}M${n(x)} ${n(y - 1.2)}L${n(x + 1.7)} ${n(y + 1.8)}"/><circle class="cord-clip" cx="${n(x)}" cy="${n(y - 1.2)}" r=".55"/>`
 
 const KEY_DRAWING = `<circle cx="${KEY[0]}" cy="${KEY[1]}" r="1.7" class="cord-ring"/><path class="cord-key" d="M${KEY[0]} ${KEY[1] + 1.7}v7.2m0-3h1.9m-1.9 2.1h1.5"/><circle class="cord-key" cx="${KEY[0]}" cy="${KEY[1] + 3}" r="1.5"/>`
@@ -75,7 +79,7 @@ export function drawing(scene: Scene, places: Pick<Places, 'cords'>, papers: Pap
     const end: Point = [ring[0], ring[1] + dropOf(hang)]
     if (hang.end === 'paper') return `<path class="cord" d="${line([...wall, end])}"/>${paperAt(end, hang.paper ?? '', papers.find((p) => p.name === hang.paper), hang.quote)}`
     const loose = `${line(wall.slice(0, 1))}C${n(wall[0]![0] - 1.6)} ${n((wall[0]![1] + wall[1]![1]) / 2)} ${n(wall[1]![0] + 1.4)} ${n(wall[1]![1] - 8)} ${n(wall[1]![0])} ${n(wall[1]![1])}${line(wall.slice(1)).replace('M', 'L')}`
-    return `<path class="cord" d="${loose}q${hang.end === 'loose' ? 2.2 : 1.2} ${n(dropOf(hang) / 2)} 0 ${n(dropOf(hang))}"/>${hang.end === 'clip' ? openClip([end[0], end[1] + 1]) : ''}`
+    return `<path class="cord" d="${loose}q${hang.end === 'loose' ? 2.2 : 1.2} ${n(dropOf(hang) / 2)} 0 ${n(dropOf(hang))}"/>${hang.end !== 'clip' ? '' : hang.lamp === scene.about ? wantedClip([end[0], end[1] + 1]) : openClip([end[0], end[1] + 1])}`
   })
   return cords.join('') + (scene.key ? KEY_DRAWING : '')
 }

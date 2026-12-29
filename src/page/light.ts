@@ -72,3 +72,5 @@ export function develop(sum: Float32Array, wide: number, high: number, matte: Ar
 /** The strings of coloured lights on the roof and the trees. They come in two halves, so that they can take turns. */
 export const FAIRY = ['fairy-a', 'fairy-b'] as const
 export const FAIRY_LEVEL = 0.8
+/** How much of them is left on a day the house can't cope with. */
+export const FAIRY_LOW = 0.04

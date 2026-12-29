@@ -87,4 +87,11 @@ describe('the question', () => {
     expect(answers({ what: 'the new thyroid dose', kind: 'missing' }, 'one tablet')).toBe(true)
     expect(answers({ what: 'the new thyroid dose', kind: 'missing' }, 'ask the vet')).toBe(false)
   })
+
+  it('says that a bill is due instead of ordering the visitor to pay it, whatever words the drill used', () => {
+    const titled = (title: string) => storyOf({ runId: '2027-01-04-0800', house: 'x', result: { days: 12, daysCoped: 12, startDate: '2027-01-04', dropped: [], cost: { calls: 1, usd: 0, seconds: 1 }, problems: [{ id: 'a', day: 2, title, thing: 'x', proof: { paper: 'a.txt', quote: 'x' } }], verdicts: [{ problemId: 'a', ok: true, steps: [] }] } } as unknown as Parameters<typeof storyOf>[0], []).jobs[0]!.title
+    expect(titled('Pay the electricity bill of 138.20 pounds by phone with the account number.')).toBe('The electricity bill is due.')
+    expect(titled('Pay the electricity bill by phone')).toBe('The electricity bill is due.')
+    expect(titled('Leave the cleaner 45 pounds in cash')).toBe('Leave the cleaner £45 in cash.')
+  })
 })

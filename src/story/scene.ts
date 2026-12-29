@@ -68,6 +68,9 @@ export function stepsOf(story: Story): Step[] {
   return steps
 }
 
+/** On the day a lamp has nothing to hang from, the strings of coloured lights go down, so that the empty clip is what is seen. */
+export const isStuck = ({ hangs: all, about }: Pick<Scene, 'hangs' | 'about'>): boolean => all.some((h) => h.lamp === about && h.end === 'clip')
+
 /** Every paper hanging, for "Take a page out". One lamp for each, by the last job that rests on it. */
 export function hangingAll(jobs: Job[]): Scene {
   return {
