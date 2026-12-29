@@ -1,6 +1,6 @@
 import type { DrillResult, Paper } from '../core/types'
 import type { Limits, Spent } from '../model/live'
-import { drillOn, type StandinDoor, waitUntilHealthy } from './standin'
+import { drillOn, type StandinDoor, waitUntilHealthy, wipe } from './standin'
 
 /** One page is a few hundred words. This is room for a long one, and keeps the price of a run inside its limit. */
 export const MOST_BYTES = 8_000
@@ -33,13 +33,12 @@ export interface VisitorRun {
   reset?: string
 }
 
-export type Progress = { step: 'ready' | 'reading' | 'waiting' } | { step: 'job'; job: string; day: number; ok: boolean }
+/** `unwiped` means that the page had been handed over, and the reset after it could not be confirmed. */
+export type Progress = { step: 'ready' | 'reading' | 'waiting' | 'unwiped' } | { step: 'job'; job: string; day: number; ok: boolean }
 
 /** Resets the machine, lets it try to run a home on one page, and resets it again. The page is never written down here. */
 export async function runOnePage(standin: StandinDoor, page: Paper, startDate: string, limits: Limits, onProgress: (p: Progress) => void = () => {}): Promise<VisitorRun> {
-  await waitUntilHealthy(standin)
-  await standin.restore()
-  await waitUntilHealthy(standin)
+  await wipe(standin)
   onProgress({ step: 'ready' })
   const handedOver = new Date().toISOString()
   try {
@@ -48,19 +47,24 @@ export async function runOnePage(standin: StandinDoor, page: Paper, startDate: s
       if (line.type === 'waiting') onProgress({ step: 'waiting' })
       if (line.type === 'progress') onProgress({ step: 'job', job: line.problem, day: line.day, ok: line.ok })
     })
-    const reset = await wipe(standin)
+    const reset = await wipedAfter(standin, onProgress)
     return { result, spent, handedOver, ...(reset ? { reset } : {}) }
   } catch (e) {
-    await wipe(standin)
+    await wipedAfter(standin, onProgress)
     throw e
   }
 }
 
-async function wipe(standin: StandinDoor): Promise<string | undefined> {
+/** The reset that takes the page off the machine again. A machine that has fallen asleep refuses it, so it is woken and asked once more. */
+async function wipedAfter(standin: StandinDoor, onProgress: (p: Progress) => void): Promise<string | undefined> {
   try {
-    await standin.restore()
+    await standin.restore().catch(async () => {
+      await waitUntilHealthy(standin)
+      await standin.restore()
+    })
     return new Date().toISOString()
   } catch {
+    onProgress({ step: 'unwiped' })
     return undefined
   }
 }

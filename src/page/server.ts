@@ -15,7 +15,7 @@ import { layout } from './layout'
 import { howPage, paperPage, testPage } from './other-pages'
 import { reportPage } from './report'
 import { isRecording, MOST_AUDIO, RECORDING_TYPE } from './recording'
-import { outcomeOf, type PageOutcome, REFUSALS, runPage, savedLabel } from './run-page'
+import { outcomeOf, type PageOutcome, REFUSALS, runPage, savedLabel, UNWIPED } from './run-page'
 import { takeOutPage, withoutPapers } from './take-out-page'
 
 export type RunAnswer = { ok: true; run: VisitorRun } | { ok: false; why: Refusal | 'failed' }
@@ -168,15 +168,23 @@ export function pageServer(deps: PageDeps): Server {
     const line = (value: object) => void (res.writableEnded || res.destroyed || res.write(`${JSON.stringify(value)}\n`))
     line({ type: 'started' })
     const heart = setInterval(() => line({ type: 'waiting' }), HEARTBEAT_MS)
+    let unwiped = false
+    const tell = (progress: Progress) => {
+      if (progress.step === 'unwiped') {
+        unwiped = true
+        log("the reset after a visitor's run could not be confirmed")
+      }
+      line({ type: 'progress', progress })
+    }
     try {
-      const answer = await deps.runOver(page, whoIs(req, salt, frontKey), (progress) => line({ type: 'progress', progress })).catch((e: Error) => {
+      const answer = await deps.runOver(page, whoIs(req, salt, frontKey), tell).catch((e: Error) => {
         log(`a visitor's run failed: ${e.name}`)
         return { ok: false as const, why: 'failed' as const }
       })
       if (answer.ok) {
         const { result, handedOver, reset } = answer.run
         line({ type: 'outcome', outcome: outcomeOf({ runId: handedOver, result, handedOver, ...(reset ? { reset } : {}) }, page) })
-      } else line({ type: 'instead', why: REFUSALS[answer.why], outcome: savedOutcome() })
+      } else line({ type: 'instead', why: unwiped ? `${REFUSALS[answer.why]} ${UNWIPED}` : REFUSALS[answer.why], outcome: savedOutcome() })
     } finally {
       clearInterval(heart)
       res.end()

@@ -6,7 +6,7 @@ import type { Recording } from '../model/recorded'
 import { afterTrying, answerPaper, type How, pretendAnswer, type Question, questions, type Tried } from '../story/question'
 import type { Box } from './box'
 import type { Call } from './calls'
-import { DrillFailed, drillOn, type StandinDoor, waitUntilHealthy } from './standin'
+import { DrillFailed, drillOn, type StandinDoor, wipe } from './standin'
 
 export const ROOT = 'Blitzened'
 const PAPER = /\.(?:md|txt|csv|eml)$/i
@@ -51,13 +51,6 @@ export interface DrillOptions {
 const TRIAL_USD = 0.015
 
 const add = (a: Spent, b: Spent): Spent => ({ usd: a.usd + b.usd, backupUsd: a.backupUsd + b.backupUsd, ...((a.gaveUp ?? b.gaveUp) ? { gaveUp: a.gaveUp ?? b.gaveUp } : {}) })
-
-async function wipe(standin: StandinDoor): Promise<void> {
-  // A sleeping Sprite can't be restored, and at night it is always asleep. The first request wakes it.
-  await waitUntilHealthy(standin)
-  await standin.restore()
-  await waitUntilHealthy(standin)
-}
 
 /** Runs the stuck jobs of the best questions again, each with a made-up answer beside the papers. */
 async function tryQuestions(standin: StandinDoor, house: House, papers: Paper[], result: DrillResult, found: Question[], limits: Limits, say: (line: string) => void): Promise<{ tried: Tried[]; spent: Spent }> {

@@ -78,6 +78,9 @@ export const REFUSALS: Record<Refusal | 'failed', string> = {
   failed: 'This run could not be finished.',
 }
 
+/** Added when a run broke off with the visitor's page on the machine. A finished run says the same under its log. */
+export const UNWIPED = 'The reset could not be confirmed, so the machine is reset again before anybody else uses it.'
+
 export const savedLabel = (p: SavedPage): string => `Saved run, ${dateLine(p.runId.match(/\d{4}-\d{2}-\d{2}/)![0], false)}: ${p.about}${p.through ? ' Run on the builder’s computer through Claude Code.' : ' Run on the live machines.'}`
 
 export const MISSING = "What's missing"

@@ -21,6 +21,14 @@ export async function waitUntilHealthy({ url, healthTimeoutMs = 60_000 }: Standi
   }
 }
 
+/** Puts the machine back to its clean state before anything is handed to it. */
+export async function wipe(standin: StandinDoor): Promise<void> {
+  // A sleeping Sprite can't be restored, and at night it is always asleep. The first request wakes it.
+  await waitUntilHealthy(standin)
+  await standin.restore()
+  await waitUntilHealthy(standin)
+}
+
 export interface DrillReply { result: DrillResult; spent: Spent; recording?: Recording; calls?: Call[] }
 
 /** The drill failed, but the stand-in could still say what it had spent. */

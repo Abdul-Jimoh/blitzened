@@ -21,6 +21,8 @@ afterAll(() => { for (const s of open) { s.closeAllConnections(); s.close() } })
 
 let onDrill: (req: IncomingMessage, res: ServerResponse) => void
 let onListen: RequestListener
+let onHealth: () => void
+let onReset: () => void
 let restored = 0
 let logged: string[] = []
 const finish = (res: ServerResponse) => res.end(`${JSON.stringify({ type: 'result', result: saved.result, spent: { usd: 0.0123, backupUsd: 0 } })}\n`)
@@ -29,15 +31,21 @@ beforeEach(() => {
   restored = 0
   logged = []
   onDrill = (_, res) => finish(res)
+  onHealth = () => {}
+  onReset = () => {}
   onListen = (_, res) => res.end(JSON.stringify({ metadata: { duration: 6 }, results: { channels: [{ alternatives: [{ transcript: 'Ines is on 555 0147.' }] }] } }))
 })
 
 async function page(money: Partial<typeof MONEY> = {}, now = new Date()) {
   if (!existsSync(join(APP, 'public'))) { cpSync(join(ROOT, 'data', 'public'), join(APP, 'public'), { recursive: true }); mkdirSync(NIGHTS) }
-  const standin = await at(createServer((req, res) => (req.url === '/health' ? res.end('{}') : onDrill(req, res))))
+  const standin = await at(createServer((req, res) => {
+    if (req.url !== '/health') return onDrill(req, res)
+    onHealth()
+    res.end('{}')
+  }))
   const deepgram = await at(createServer((req, res) => onListen(req, res)))
   const ledger = new Ledger(':memory:', { ...MONEY, judges: 0, ...money })
-  const url = await at(serve({ app: APP, nights: NIGHTS, ledger, standin: { url: standin, restore: async () => { restored++ } }, deepgram: async () => deepgram, salt: 'salt', log: (l) => logged.push(l), now: () => now }))
+  const url = await at(serve({ app: APP, nights: NIGHTS, ledger, standin: { url: standin, restore: async () => { onReset(); restored++ } }, deepgram: async () => deepgram, salt: 'salt', log: (l) => logged.push(l), now: () => now }))
   const over = async (who = '1.2.3.4') => {
     const r = await fetch(`${url}/api/run-me-over`, { method: 'POST', headers: { 'x-forwarded-for': who }, body: JSON.stringify({ name: 'Vera.md', text: SECRET }) })
     const lines = (await r.text()).trim().split('\n').map((l) => JSON.parse(l) as { type: string; why?: string; outcome?: { saved?: string; log: { what: string }[] } })
@@ -68,6 +76,23 @@ describe('a real run', () => {
     expect(last.outcome!.log.map((l) => l.what)).toEqual(['Page handed over', 'Machine reset, page gone'])
     expect(restored).toBe(2)
     expect(ledger.standing().today).toBeCloseTo(0.0123, 9)
+  })
+  it('wakes a machine that fell asleep after the drill, which refuses the reset until then', async () => {
+    let awake = false
+    onHealth = () => { awake = true }
+    onReset = () => { if (!awake) throw new Error('Sprite not running.') }
+    onDrill = (_, res) => { awake = false; finish(res) }
+    const { over } = await page()
+    expect((await over()).last.outcome!.log.map((l) => l.what)).toEqual(['Page handed over', 'Machine reset, page gone'])
+    expect(restored).toBe(2)
+  })
+  it('that breaks off says so when the page could not be taken off the machine again', async () => {
+    let handedOver = false
+    onReset = () => { if (handedOver) throw new Error('no answer') }
+    onDrill = (req) => { handedOver = true; req.socket.destroy() }
+    const { over } = await page()
+    expect((await over()).last).toMatchObject({ type: 'instead', why: 'This run could not be finished. The reset could not be confirmed, so the machine is reset again before anybody else uses it.' })
+    expect(logged).toContain("the reset after a visitor's run could not be confirmed")
   })
   it('is had twice a day, and the third time a saved run plays', async () => {
     const { over } = await page()
