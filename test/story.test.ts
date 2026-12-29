@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { checkPlan } from '../src/core/check'
 import { readHouse, readRuns } from '../scripts/score-runs'
 import { answers, questionFor, questions } from '../src/story/question'
 import { lampsOn, type SavedDrill, storyOf } from '../src/story/story'
@@ -57,6 +58,17 @@ describe('taking a page out', () => {
     const out = takeOut(run.result, papers, ['library-books.txt'])
     expect(out.unknown).toEqual(out.lost)
     expect(out.lost).toHaveLength(1)
+  })
+  it('counts a step that gets ready for a later visit on the day of that visit, as a drill does', () => {
+    const house = { startDate: '2029-10-08', days: 12 }
+    const guide = { name: 'guide.md', text: 'The cleaner comes every Thursday. Add her in the lock app using the invite code.' }
+    const invite = { name: 'invite.md', text: 'Lock app invite code: 8842.' }
+    const cleaner = { id: 'd4-cleaner', day: 4, title: 'Get the lock app ready for the cleaner.', thing: 'cleaner', proof: { paper: 'guide.md', quote: 'The cleaner comes every Thursday.' } }
+    const verdict = checkPlan(cleaner, [{ action: 'do', text: 'Add the cleaner in the lock app before her next visit on Thursday 18 October.', source: { paper: 'guide.md', quote: 'Add her in the lock app using the invite code.' }, needs: [{ what: 'lock app invite code', value: '8842', source: { paper: 'invite.md', quote: 'Lock app invite code: 8842.' } }] }], [guide, invite], '2029-10-11', { house })
+    expect(verdict.ok).toBe(true)
+    const out = takeOut({ ...house, problems: [cleaner], verdicts: [verdict] }, [guide, invite], ['invite.md'])
+    expect(out).toMatchObject({ daysCoped: 10, lost: ['d4-cleaner'] })
+    expect(out.verdicts[0]!.day).toBe(11)
   })
   it('changes nothing for a paper that nobody needed', () => {
     for (const name of ['car-sale.txt', 'boiler-manual.txt']) expect(takeOut(run.result, papers, [name]).lost).toEqual([])
