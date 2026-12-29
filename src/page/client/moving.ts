@@ -3,7 +3,7 @@ import {
   MeshBasicMaterial,
   AdditiveBlending,
   AddEquation, AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CustomBlending, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HalfFloatType, LinearFilter, Matrix4, Mesh,
-  MeshLambertMaterial, MeshStandardMaterial, NoColorSpace, type Object3D, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene as World, ShaderMaterial, Shape, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer, WebGLRenderTarget,
+  MeshLambertMaterial, MeshStandardMaterial, NoColorSpace, type Object3D, OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene as World, ShaderMaterial, Shape, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer, WebGLRenderTarget, Vector4
 } from 'three'
 import type { Paper } from '../../core/types'
 import { type End, type Hang, isStuck, type Scene } from '../../story/scene'
@@ -50,7 +50,7 @@ const HOUSE_VERTEX = `uniform mat4 projector; varying vec4 onPicture; varying ve
 void main(){ vec4 world = modelMatrix * vec4(position,1.); at = world.xyz; onPicture = projector * world; gl_Position = projectionMatrix * viewMatrix * world; }`
 /** The same sum, see-through surroundings and roll-off as in light.ts. */
 const HOUSE_FRAGMENT = `precision highp float;
-uniform sampler2D light, daylight, shadow, matte; uniform float day, sweep, passing;
+uniform sampler2D light, daylight, shadow, matte; uniform vec4 dayAt; uniform float day, sweep, passing;
 varying vec4 onPicture; varying vec3 at;
 float soft(float d){ float t = clamp(d/.08,0.,1.); return t*t*(3.-2.*t); }
 vec3 undo(vec3 c){ vec3 v = pow(c, vec3(2.2)); return v / max(vec3(.004), 1.-v); }
@@ -63,7 +63,7 @@ void main(){
   vec3 x = vec3(0.);
   if (shown > 0.) {
     x = texture2D(light, uv).rgb;
-    if (day > 0.) { float band = smoothstep(.42, 0., abs(uv.x + (uv.y-.5)*.35 - sweep)); x += undo(texture2D(daylight, vec2(uv.x, 1.-uv.y)).rgb) * day * band; }
+    if (day > 0.) { float band = smoothstep(.42, 0., abs(uv.x + (uv.y-.5)*.35 - sweep)); vec2 d = (vec2(uv.x, 1.-uv.y) - dayAt.xy) / dayAt.zw; if (d.x > 0. && d.x < 1. && d.y > 0. && d.y < 1.) x += undo(texture2D(daylight, d).rgb) * day * band; }
     if (passing > -1.) { vec2 s = (uv - vec2(passing, .36)) / vec2(.62, .5); if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) x *= 1. - .93 * texture2D(shadow, s).r; }
   }
   x *= shown;
@@ -365,7 +365,7 @@ class Moving implements Picture {
     this.camera.rotation.set(...places.camera.turn, 'ZYX')
     this.camera.updateMatrixWorld()
     const projector = new Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
-    this.house = new ShaderMaterial({ vertexShader: HOUSE_VERTEX, fragmentShader: HOUSE_FRAGMENT, side: DoubleSide, transparent: true, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms: { matte: { value: texture(matte) }, projector: { value: projector }, light: { value: this.sum.texture }, daylight: { value: day }, shadow: { value: reindeer() }, day: { value: 0 }, sweep: { value: 0 }, passing: { value: -2 } } })
+    this.house = new ShaderMaterial({ vertexShader: HOUSE_VERTEX, fragmentShader: HOUSE_FRAGMENT, side: DoubleSide, transparent: true, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms: { matte: { value: texture(matte) }, projector: { value: projector }, light: { value: this.sum.texture }, dayAt: { value: new Vector4(places.lights.day!.x, places.lights.day!.y, places.lights.day!.w, places.lights.day!.h) }, daylight: { value: day }, shadow: { value: reindeer() }, day: { value: 0 }, sweep: { value: 0 }, passing: { value: -2 } } })
     this.front = new Mesh(new PlaneGeometry(60, 60), this.house)
     this.front.rotation.x = Math.PI / 2
     this.front.position.set(0, 0, 2.2)
