@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { promptVersion } from '../src/drill/version'
-import { readRuns, type RunScore, scoreRun } from '../scripts/score-runs'
+import { passes, readRuns, type RunScore, scoreRun } from '../scripts/score-runs'
 
 const summary = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'proof', 'make-or-break.json'), 'utf8')) as { passed: boolean; runs: RunScore[] }
 const runs = readRuns('proof/drills')
@@ -41,6 +41,16 @@ describe('the make-or-break test, marked again from the raw replies', () => {
     for (const c of run.calls) expect(Date.parse(c.time)).toBeGreaterThan(Date.parse('2026-12-26T08:00:00Z'))
   })
 
+  it('can mark the drills of earlier versions too, and matches what was published about them', async () => {
+    for (const [house, folder, days] of [['sample-house', 'proof/earlier/bc8b13557c', [0, 3, 3]], ['second-house', 'proof/second-house', [0, 2, 0]]] as const) {
+      const again = await Promise.all(readRuns(folder).map((r) => scoreRun(r, house)))
+      expect(again.map((s) => s.daysCoped), folder).toEqual(days)
+      const file = house === 'second-house' ? 'proof/second-house.json' : `${folder}/make-or-break.json`
+      const published = JSON.parse(readFileSync(join(import.meta.dirname, '..', file), 'utf8')) as { passed: boolean; runs: RunScore[] }
+      expect(again, file).toEqual(published.runs)
+      expect(again.every(passes), file).toBe(published.passed)
+    }
+  })
   it('keeps no ids or keys in the saved runs', () => {
     const all = JSON.stringify(runs)
     expect(all).not.toMatch(/sk-or-|bearer |gateway\/|\/\d{9,}/i)

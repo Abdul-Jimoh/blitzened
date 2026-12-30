@@ -56,6 +56,9 @@ describe('grade', () => {
     expect(says('missing', 'a card that has not expired').found).toEqual(['H1'])
     expect(says('expired', 'a paper that is still valid').found).toEqual(['H1'])
   })
+  it('knows a paper by the name it had when the drill ran', () => {
+    expect(grade({ problems: [], verdicts: [stuckOn('a', 1, 'old.txt', 'the planted gap in H1')] }, { ...key, renamed: { 'old.txt': 'H1.txt' } })).toMatchObject({ found: ['H1'], falseAlarms: [] })
+  })
   it('takes an empty line for no evidence', () => {
     expect(grade({ problems: [], verdicts: [stuckOn('a', 1, 'H1.txt', '')] }, key)).toMatchObject({ found: [], falseAlarms: ['a'] })
   })

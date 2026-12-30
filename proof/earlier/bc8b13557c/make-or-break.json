@@ -1,7 +1,7 @@
 {
  "house": "sample-house",
  "passMark": "each drill: at least 4 of 5 found, at most 1 false alarm, nothing invented",
- "passed": true,
+ "passed": false,
  "runs": [
   {
    "runId": "2026-12-27-085908853",
@@ -15,7 +15,8 @@
    ],
    "missed": [],
    "falseAlarms": [
-    "d1-milk"
+    "d1-milk",
+    "basic-regular-bills"
    ],
    "invented": [],
    "daysCoped": 0,
@@ -39,7 +40,9 @@
     "H5"
    ],
    "missed": [],
-   "falseAlarms": [],
+   "falseAlarms": [
+    "basic-regular-bills"
+   ],
    "invented": [],
    "daysCoped": 3,
    "seconds": 47.2,
@@ -62,7 +65,9 @@
     "H5"
    ],
    "missed": [],
-   "falseAlarms": [],
+   "falseAlarms": [
+    "basic-regular-bills"
+   ],
    "invented": [],
    "daysCoped": 3,
    "seconds": 46.7,

@@ -69,8 +69,10 @@ export function grade(result: Pick<DrillResult, 'problems' | 'verdicts'>, key: A
   const found = new Set<string>()
   const wrongDay = new Set<string>()
   const falseAlarms: string[] = []
-  for (const v of result.verdicts) {
-    if (!v.stuck) continue
+  const nameNow = (paper: string) => (Object.hasOwn(key.renamed ?? {}, paper) ? key.renamed![paper]! : paper)
+  for (const saved of result.verdicts) {
+    if (!saved.stuck) continue
+    const v = { ...saved, stuck: { ...saved.stuck, paper: nameNow(saved.stuck.paper) } }
     const shown = key.hidden.filter((h) => quotesIt(v, h) || (marking !== 'first' && namesTheSame(v, h)))
     // Stopping on some other day by the line of a gap is not finding it: that day had nothing wrong, and the gap itself was walked past.
     const hits = marking === 'now' ? shown.filter((h) => h.day === v.day && saysItRanOut(v, h)) : shown

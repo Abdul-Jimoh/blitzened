@@ -1,7 +1,7 @@
 {
  "house": "second-house",
  "passMark": "each drill: at least 4 of 5 found, at most 1 false alarm, nothing invented",
- "passed": true,
+ "passed": false,
  "runs": [
   {
    "runId": "2026-12-27-090247938",
@@ -14,7 +14,9 @@
     "H5"
    ],
    "missed": [],
-   "falseAlarms": [],
+   "falseAlarms": [
+    "d1-membership"
+   ],
    "invented": [],
    "daysCoped": 0,
    "seconds": 40.9,
@@ -61,6 +63,7 @@
    ],
    "missed": [],
    "falseAlarms": [
+    "d1-membership",
     "d2-parcel"
    ],
    "invented": [],
