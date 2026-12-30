@@ -54,17 +54,19 @@ function written(parts: Part[]): string {
 }
 
 /** Every stretch that is a number by itself. Two numbers, or a number and the hours after it, are never run together. */
-function numbersIn(parts: Part[]): Part[][] {
+function numbersIn(parts: Part[], abroad = false): Part[][] {
   // 555.0147/555.0199: a slash or a comma with a whole number on each side.
   for (const apart of ['/', ',']) {
     const sides = cut(parts, (p) => p.between.includes(apart))
-    if (sides.length > 1 && sides.every((side) => count(side) >= LEAST)) return sides.flatMap(numbersIn)
+    if (sides.length > 1 && sides.every((side) => count(side) >= LEAST)) return sides.flatMap((side, i) => numbersIn(side, abroad && i === 0))
   }
   // First only what stands close together, as in 020.7946.0958.
   const close = cut(parts, (p) => BREAK.test(p.between) && /\s/.test(p.between) || /dot|slash/i.test(p.between)).flatMap((group) => {
     const pieces = cut(group, (p) => BREAK.test(p.between))
     const alone = pieces.filter((p) => count(p) >= LEAST)
-    const joined = pieces.length === 1 || (count(group) <= MOST && (alone.length === 0 || (alone.length === 1 && !group.some((p, i) => i > 0 && p.between.includes('/')) && pieces.every((p) => count(p) >= 3))))
+    // 030/1234567 is an area code and its number, but 555-0147/8 is two numbers.
+    const areaFirst = pieces.length === 2 && alone[0] === pieces[1] && (abroad || /^0/.test(digitsOf(group[0]!.piece)))
+    const joined = pieces.length === 1 || (count(group) <= MOST && (alone.length === 0 || (alone.length === 1 && (areaFirst || !group.some((p, i) => i > 0 && p.between.includes('/'))) && pieces.every((p) => count(p) >= 3))))
     return joined && !isDateOrTime(raw(group)) ? [group] : pieces
   }).flatMap((group) => {
     // Then figures beside words: "oh 555 0147" or "555 0147 one evening".
@@ -86,7 +88,7 @@ export function tidyPhone(text: string): string {
     // "Oh, five five five": that one is no zero.
     const sigh = /^oh?$/i.test(parts[0]!.piece) && parts[1]?.between.includes(',') ? parts.splice(0, 1) : []
     const lead = sigh.length > 0 ? plus + raw(sigh) + parts[0]!.between : plus
-    return numbersIn(parts).map((group, i) => {
+    return numbersIn(parts, plus !== '' || text[at - 1] === '+').map((group, i) => {
       const before = i === 0 ? (lead === plus && plus && whole(count(group)) ? '+' : lead) : group[0]!.between
       return before + (whole(count(group)) ? written(group) : raw(group))
     }).join('')
