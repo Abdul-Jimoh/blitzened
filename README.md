@@ -43,7 +43,7 @@ It works on a phone, without sound and with motion turned off. Without JavaScrip
 
 ## Can you trust it?
 
-Partly, and the site says how far. We hid gaps in ten made-up homes that the drill had never seen:
+Partly, and the site says how far. We hid gaps in ten made-up homes that the drill had never seen. To save the live site's credit, these drills ran on the builder's computer through Claude Code, with the same model, prompts and rules as the Sprites:
 
 | | Result |
 |---|---|
