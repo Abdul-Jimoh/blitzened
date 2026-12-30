@@ -38,6 +38,10 @@ describe('a phone number in an answer', () => {
     expect(tidyPhone(said)).toBe(said)
     expect(answers(INES, said)).toBe(false)
   })
+  it.each([['555.0147/555.0199', '555 0147/555 0199'], ['555.0147,555.0199', '555 0147,555 0199'], ['020.7946.0958/0161.496.0147', '020 7946 0958/0161 496 0147']])('is never two numbers run together: %s', (said, tidy) => {
+    expect(tidyPhone(said)).toBe(tidy)
+    expect(phoneNumbers(tidy)).toHaveLength(2)
+  })
   it('is asked for with a hint, and refused with the reason', () => {
     expect(hintFor(INES, 'sample')).toBe('Any made-up number works, with at least 7 digits.')
     expect(hintFor(INES, 'own')).toBe('Any number works, with at least 7 digits.')

@@ -55,6 +55,11 @@ function written(parts: Part[]): string {
 
 /** Every stretch that is a number by itself. Two numbers, or a number and the hours after it, are never run together. */
 function numbersIn(parts: Part[]): Part[][] {
+  // 555.0147/555.0199: a slash or a comma with a whole number on each side.
+  for (const apart of ['/', ',']) {
+    const sides = cut(parts, (p) => p.between.includes(apart))
+    if (sides.length > 1 && sides.every((side) => count(side) >= LEAST)) return sides.flatMap(numbersIn)
+  }
   // First only what stands close together, as in 020.7946.0958.
   const close = cut(parts, (p) => BREAK.test(p.between) && /\s/.test(p.between) || /dot|slash/i.test(p.between)).flatMap((group) => {
     const pieces = cut(group, (p) => BREAK.test(p.between))
