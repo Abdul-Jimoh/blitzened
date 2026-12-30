@@ -4,7 +4,7 @@ Blitzened is a nightly fire drill for the person who runs a home. An AI stand-in
 
 ## Set up and run
 
-Node 22 or newer. Nothing here needs an account, a key or money.
+Node 22.13 or newer. Nothing here needs an account, a key or money.
 
 | Command | What it does | What to expect |
 |---|---|---|

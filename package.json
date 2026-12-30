@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "esbuild src/keeper/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/keeper.mjs && esbuild src/standin/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/standin.mjs && esbuild src/front/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/front.mjs",
