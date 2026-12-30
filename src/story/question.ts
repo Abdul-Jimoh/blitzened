@@ -43,7 +43,7 @@ const SECRET = new RegExp([
   String.raw`pass[ -]?(?:word|code|phrase|key)s?|pins?|log-?(?:in|on)s?|log(?:ging)? in|logging on|log on (?:details?|names?|codes?|id)|sign-?in|one[ -]time|otps?|cvv2?|cvc2?|csc`,
   // A code that comes by text, from the bank or from its card reader works once. The code that a landlord sent opens a door.
   String.raw`codes? (?:[\w'-]+ ){0,4}?(?:sent|sends|text(?:s|ed)?) (?:[\w'-]+ ){0,4}?(?:phone|mobile|text|sms)|(?:sms|text(?: message)?) codes?`,
-  String.raw`codes? (?:that )?(?:(?:the|your|my|our) )?(?:[\w-]+ )?bank (?:sends?|sent|text(?:s|ed)?)|(?<!sort )codes? (?:from|for|of) (?:(?:the|your|my|our) )?(?!food )(?:[\w-]+ )?bank|codes? (?:[\w'-]+ ){1,4}?bank(?:ing)? app`,
+  String.raw`codes? (?:that )?(?:(?:the|your|my|our) )?(?:[\w-]+ )?bank (?:sends?|sent|text(?:s|ed)?)|(?<!sort )codes? (?:from|for|of|(?:[\w'-]+ ){0,3}?(?:sent|texted|given|issued) (?:by|from)) (?:(?:the|your|my|our) )?(?!food )(?:[\w-]+ )?bank|codes? (?:[\w'-]+ ){1,4}?bank(?:ing)? app`,
   String.raw`card reader codes?|codes? (?:[\w'-]+ ){1,4}?card reader|credentials|log on (?:for|to)`,
   String.raw`(?:security|secret) (?:code|number|question|answer|word|phrase)|memorable (?:word|name|place|date|information|number)`,
   String.raw`(?:online|telephone|phone|mobile|internet) banking|bank(?:ing)?(?: app)?(?:'s)? (?:[\w-]+ ){0,2}?(?:details|codes?|log-?in|card)`,
