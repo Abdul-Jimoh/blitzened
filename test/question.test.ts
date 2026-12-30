@@ -6,7 +6,7 @@ import type { DrillResult, Problem, StuckKind } from '../src/core/types'
 import type { Model } from '../src/model/model'
 import { sampleAnswer } from '../src/page/home'
 import { questionAt } from '../src/page/owner-page'
-import { afterTrying, answerPaper, isSecret, pretendAnswer, questions } from '../src/story/question'
+import { afterTrying, answerPaper, answers, isSecret, pretendAnswer, questions } from '../src/story/question'
 import type { SavedDrill } from '../src/story/story'
 import { readHouse } from '../scripts/score-runs'
 
@@ -35,7 +35,15 @@ describe('the one question', () => {
       expect(isSecret({ what, kind: 'missing' }), what).toBe(true)
       expect(questions(stuckOn([4, what], [6, 'the club number'])).map((q) => q.what), what).toEqual(['the club number'])
     }
-    for (const what of ['a phone number for Ines', 'the new thyroid dose', 'the account number', 'the lease reference', 'the spinning class times', 'the parking card colour']) expect(isSecret({ what, kind: 'missing' }), what).toBe(false)
+    for (const what of ['a phone number for Ines', 'the new thyroid dose', 'the account number', 'the lease reference', 'the spinning class times', 'the parking card colour', 'the key safe code', 'the yard gate code', 'the alarm code', 'the code on the lodger’s door', 'the number on the back door']) expect(isSecret({ what, kind: 'missing' }), what).toBe(false)
+  })
+  it('is tried out with an answer of the kind that was asked for', () => {
+    const pretend = (what: string) => pretendAnswer({ ask: 'x', what, kind: 'missing' })!.text.split('\n\n')[1]!.trim()
+    for (const what of ['a phone number for Ines', "Ines's phone number", 'Ines’s phone number', 'a phone number', 'a way to book']) expect(answers({ what: 'a phone number', kind: 'missing' }, pretend(what)), what).toBe(true)
+    for (const what of ["Ines's phone number", 'Ines’s phone number']) expect(pretend(what), what).toContain("Ines's phone number is")
+    for (const what of ['the amount to pay', 'the price of the coal']) expect(pretend(what), what).toMatch(/£\d/)
+    expect(pretend('the new thyroid dose')).toContain('2.5 mg')
+    expect(pretend('the amount of food')).toContain('2.5 mg')
   })
   it('is nothing when nothing is stuck', () => {
     expect(questions(stuckOn())).toEqual([])

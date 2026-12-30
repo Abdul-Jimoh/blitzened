@@ -103,9 +103,11 @@ export const PRETEND_PAPER = 'answer-pretend.md'
 export function pretendAnswer({ ask, what, kind }: Pick<Question, 'ask' | 'what' | 'kind'>): Paper | null {
   // What replaces a paper that ran out, or a phone that is away, can be anything. A made-up one would prove nothing.
   if (kind !== 'missing') return null
-  const person = what.match(/^a phone number for (.+)$/)?.[1]
+  const person = what.match(/^a phone number for (.+)$/)?.[1] ?? what.match(/^(.+?)['’]s? (?:tele|mobile )?phone number$/i)?.[1]
   const thing = what.replace(/^(?:an?|the) /, '')
   const answer = person ? `${person}'s phone number is 555-0172. They pick up most evenings.`
+    : /\bphone number\b|\bway to book\b/i.test(what) ? 'Ring 555-0172. They pick up most evenings.'
+    : /\b(?:amount|sum) (?:to pay|due|owed)\b|\b(?:price|cost)\b/i.test(what) ? `${thing.charAt(0).toUpperCase()}${thing.slice(1)}: £24.50.`
     : `${thing.charAt(0).toUpperCase()}${thing.slice(1)}: ${/\b(?:dose|dosage|amount|how (?:much|many))\b/i.test(what) ? '2.5 mg, one tablet each morning with food' : '4471'}.`
   return { name: PRETEND_PAPER, text: `Question: ${ask}\nAnswered by the owner.\n\n${answer}\n` }
 }
