@@ -22,7 +22,7 @@ describe('the search for keys on a machine', () => {
     ['Deepgram, by its short name', `DG_API_KEY=${hex(40)}`],
   ])('knows one of %s', (_, text) => expect(keysIn(text)).toBe(1))
   it('takes no other long word for one', () => {
-    for (const text of [`git commit ${hex(40)}`, `sandbox ${hex(64)}`, 'https://box.com/folder/12345', `deepgram request ${hex(36)}`, 'sk-or-v1-…']) expect(keysIn(text), text).toBe(0)
+    for (const text of [`git commit ${hex(40)}`, `sandbox ${hex(64)}`, 'https://box.com/folder/12345', `boxVL;drcorn;${'Counter'.repeat(5).slice(0, 32)};`, `deepgram request ${hex(36)}`, 'sk-or-v1-…']) expect(keysIn(text), text).toBe(0)
   })
   it('reads every file, past those it may not open, and says how many those were', () => {
     mkdirSync(join(home, 'deep', 'down'), { recursive: true })

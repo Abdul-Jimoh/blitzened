@@ -7,7 +7,8 @@ const SHAPES = [
   /sk-or-v1-[0-9a-f]{20,}/g,
   /sk-ant-[\w-]{20,}/g,
   /\bf(?:m[12]|o1|t1)_[\w+/=-]{30,}/g,
-  /box[^]{0,60}?(?<![A-Za-z0-9])[A-Za-z0-9]{32}(?![A-Za-z0-9])/gi,
+  // One with no digit at all is a word: the programs that come with a Sprite hold some.
+  /box[^]{0,60}?(?<![A-Za-z0-9])(?=[A-Za-z]*[0-9])[A-Za-z0-9]{32}(?![A-Za-z0-9])/gi,
   /(?:deepgram|\bdg_)[^]{0,60}?(?<![A-Za-z0-9])[0-9a-f]{40}(?![A-Za-z0-9])/gi,
 ]
 const PIECE = 4 << 20
