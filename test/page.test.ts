@@ -69,17 +69,19 @@ describe('the page without a script', () => {
   })
   it('says on the test page that every miss was too early, and how many gaps were found', async () => {
     const checks = data().scoreboard.checks
-    expect(overall(checks)).toEqual({ found: 150, planted: 180, drills: 38, right: 25, early: 13, late: 0 })
+    expect(overall(checks)).toEqual({ found: 154, planted: 180, drills: 38, right: 25, early: 13, late: 0 })
     const text = words((await get('/can-you-trust-it')).text)
     // The homes it had never seen come first, with what went wrong, and the sample house after them.
-    const order = ['9 of 10 homes right', '36 of 45 hidden gaps found', '14 false alarms', 'The one miss was too early, not too late.', 'walked past 9 of the 45 gaps', 'and it got there.', 'First check, 27 December', 'We corrected the marking after seeing these results.', 'Third check, 28 December: 6 of 10 right', 'which gave 33 of 45', '25 of 38 drills right, 150 of 180 gaps found. Every miss was too early.', 'The sample house', '20 of 20 hidden facts found in the sample house'].map((part) => text.indexOf(part))
+    const order = ['9 of 10 homes right', '36 of 45 hidden gaps found', '13 false alarms', 'The one miss was too early, not too late.', 'walked past 9 of the 45 gaps', 'and it got there.', 'First check, 27 December', 'We corrected the marking after seeing these results.', 'Third check, 28 December: 6 of 10 right', 'which gave 33 of 45', '25 of 38 drills right, 154 of 180 gaps found. Every miss was too early.', 'The sample house', '20 of 20 hidden facts found in the sample house'].map((part) => text.indexOf(part))
     expect(order).not.toContain(-1)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     // The marking was already corrected before the fourth check, so nothing there says otherwise.
-    expect(text.slice(0, text.indexOf('The sample house')).split('We corrected the marking').length - 1).toBe(checks.filter((c) => c.remarked && c.sameLine.found !== c.looser.found).length)
-    // The stricter marking came after all four, so each count that it changed is told with the one from before.
-    expect(text).toContain('Before that, this check showed 36 of 45 gaps and 13 false alarms.')
-    expect(text).toContain('Before that, this check showed 39 of 45 gaps and 15 false alarms.')
+    expect(text.slice(0, text.indexOf('The sample house')).split('We corrected the marking').length - 1).toBe(checks.filter((c) => c.remarked && c.sameLine.found !== c.found).length)
+    // The counts stay as they were when the drills ran. What the stricter marking and today's rules make of them is said beside them.
+    expect(text).toContain('Marked that way, these drills found 36 of 45 gaps, with 14 false alarms.')
+    expect(text).toContain('Marked that way, these drills found 35 of 45 gaps, with 23 false alarms.')
+    expect(text).toContain("today's rules and marking give 9 of 10 right, 39 of 45 gaps and 13 false alarms.")
+    expect(text.split('We had seen the answers by then').length - 1).toBe(checks.length)
     expect(text.indexOf('We corrected the marking')).toBeGreaterThan(text.indexOf('First check, 27 December'))
     const [c] = checks
     expect(overall([{ ...c!, houses: [{ ...c!.houses[0]!, right: 4, said: [5, 3, 4] }] }])).toMatchObject({ right: 1, early: 1, late: 1 })

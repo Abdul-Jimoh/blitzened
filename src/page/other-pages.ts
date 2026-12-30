@@ -26,9 +26,10 @@ function verdictOn({ early, late }: { early: number; late: number }): string {
   return `Of the wrong drills, ${early} stopped too early and ${late} too late.`
 }
 
-/** The marking was corrected twice after results were known. That is said wherever it changed a count, with the counts from before. */
-const corrected = (c: Check): Html => html`${c.remarked && c.sameLine.found !== c.looser.found && html`<p>We corrected the marking after seeing these results. At first a gap counted only if the drill quoted the same line as our answer, which gave ${c.sameLine.found} of ${c.planted}. Since then it also counts if the drill says that the same fact is missing.</p>`}
-${(c.looser.found !== c.found || c.looser.falseAlarms !== c.falseAlarms) && html`<p>On 30 December we made the marking stricter: a gap counts only on its own day, and a paper that had run out only if the drill says that it had. Before that, this check showed ${c.looser.found} of ${c.planted} gaps and ${c.looser.falseAlarms} false alarms.</p>`}`
+/** The counts shown are the ones from when the drills ran. What changed afterwards is said beside them, with what it would make of the same answers. */
+const corrected = (c: Check): Html => html`${c.remarked && c.sameLine.found !== c.found && html`<p>We corrected the marking after seeing these results. At first a gap counted only if the drill quoted the same line as our answer, which gave ${c.sameLine.found} of ${c.planted}. Since then it also counts if the drill says that the same fact is missing.</p>`}
+${(c.stricter.found !== c.found || c.stricter.falseAlarms !== c.falseAlarms) && html`<p>On 30 December we made the marking stricter: a gap counts only on its own day, and a paper that had run out only if the drill says that it had. Marked that way, these drills found ${c.stricter.found} of ${c.planted} gaps, with ${c.stricter.falseAlarms} false alarms.</p>`}
+<p>The drill's rules have changed since this check too. On the same saved answers, today's rules and marking give ${c.today.right} of ${c.drills} right, ${c.today.found} of ${c.planted} gaps and ${c.today.falseAlarms} false alarms. We had seen the answers by then, so that proves nothing about new homes.</p>`
 
 export function testPage(data: PublicData): { body: Html; title: string } {
   const { official, checks } = data.scoreboard
@@ -45,7 +46,7 @@ export function testPage(data: PublicData): { body: Html; title: string } {
 <p><span class="big-score">${last.found} of ${last.planted}</span> hidden gaps found</p>
 <p><span class="big-score">${last.falseAlarms}</span> false alarms: jobs it called stuck that weren't on our list</p></div>
 <p class="says">${verdictOn(sum)}</p>
-<p>${sum.early > 0 && 'Too early means it stopped before the first gap on our list. '}${sum.late > 0 && 'Too late means it walked past the first gap. '}It walked past ${last.planted - last.found} of the ${last.planted} gaps without noticing, so a good score is not a promise. We had asked for 9 of 10 right, and ${last.right >= 0.9 * last.drills ? 'it got there' : "it didn't get there"}.</p>
+<p>${sum.early > 0 && 'Too early means it stopped before the first gap on our list. '}${sum.late > 0 && 'Too late means it walked past the first gap. '}It walked past ${last.planted - last.found} of the ${last.planted} gaps without noticing, so a good score is not a promise. We had asked for 9 of 10 right, and ${last.right >= 0.9 * last.drills ? 'it got there' : "it didn't get there"}. These are the results from when the drills ran.</p>
 ${corrected(last)}
 <details class="check"><summary><h3>The ${last.houses.length} homes, one by one</h3></summary>${checkTable(last)}<p>${last.note}</p></details>
 <details class="check"><summary><h3>How the check was done</h3></summary><p>A model wrote the homes from a short brief, with five planted gaps in all but one, which has none. We put right the mistakes we found in them, and locked in each home and its answers before the first drill on it. Then we compared the day the drill stopped with the right day. The days, gaps and false alarms are what each drill said when it ran. We had meant the third check to be the last, and ran this one after putting right what that one showed.</p></details>
