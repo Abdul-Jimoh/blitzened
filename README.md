@@ -148,6 +148,6 @@ Keep both addresses of the keeper private, as they are when they are made. The o
 
 ## Credits
 
-The model house was built and rendered for this project in Blender, with models and textures from [Poly Haven](https://polyhaven.com) (CC0). The music is our own arrangement of the traditional carol "God Rest You Merry, Gentlemen".
+The model house was built and rendered for this project in Blender, with models and textures from [Poly Haven](https://polyhaven.com) (CC0). The music is our own arrangement of the traditional carol "God Rest You Merry, Gentlemen". The narrator is a computer voice from ElevenLabs. The fonts are Atkinson Hyperlegible Next and Mono, and Besley, under the [SIL Open Font License](site/fonts/OFL.txt).
 
 Built for [Hack-mas 2026](https://fly.io/hackmas) by Fly.io.
