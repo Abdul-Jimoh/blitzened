@@ -26,8 +26,9 @@ function verdictOn({ early, late }: { early: number; late: number }): string {
   return `Of the wrong drills, ${early} stopped too early and ${late} too late.`
 }
 
-/** For the checks before the fourth, the marking was corrected after the results were known, so that is said wherever it changed a count. */
-const corrected = (c: PublicData['scoreboard']['checks'][number]) => c.remarked && c.sameLine.found !== c.found && html`<p>We corrected the marking after seeing these results. At first a gap counted only if the drill quoted the same line as our answer, which gave ${c.sameLine.found} of ${c.planted}. Now it also counts if the drill says that the same fact is missing.</p>`
+/** The marking was corrected twice after results were known. That is said wherever it changed a count, with the counts from before. */
+const corrected = (c: Check): Html => html`${c.remarked && c.sameLine.found !== c.looser.found && html`<p>We corrected the marking after seeing these results. At first a gap counted only if the drill quoted the same line as our answer, which gave ${c.sameLine.found} of ${c.planted}. Since then it also counts if the drill says that the same fact is missing.</p>`}
+${(c.looser.found !== c.found || c.looser.falseAlarms !== c.falseAlarms) && html`<p>On 30 December we made the marking stricter: a gap counts only on its own day. Before that, this check showed ${c.looser.found} of ${c.planted} gaps and ${c.looser.falseAlarms} false alarms.</p>`}`
 
 export function testPage(data: PublicData): { body: Html; title: string } {
   const { official, checks } = data.scoreboard

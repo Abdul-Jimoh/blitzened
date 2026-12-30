@@ -28,7 +28,7 @@ export interface AnswerKey {
 export interface Grade {
   found: string[]
   missed: string[]
-  /** Found, but on another day than the one planted. */
+  /** Not found, although the drill quoted its line on some other day. */
   wrongDay: string[]
   falseAlarms: string[]
   inventedCrises: string[]
@@ -48,27 +48,32 @@ function namedBy({ stuck, steps }: Verdict): string {
   return [what, ...asked].join('\n')
 }
 
+type Gap = AnswerKey['hidden'][number]
+/** The ways this marking has been done. `first`: the drill had to quote the key's own line. `second`, from 28 December: or name the same missing fact on the same day. `now`, from 30 December: either way on the day of the gap itself. */
+export type Marking = 'first' | 'second' | 'now'
+
+const quotesIt = ({ stuck }: Verdict, gap: Gap): boolean => gap.paper === stuck?.paper && stuck.evidence.some((e) => overlaps(e, gap.proofSpan))
+
 /** The drill may show a gap by another line than the key does. It is the same gap if, on the same day, it names the same missing fact. */
-function namesTheSame(v: Verdict, gap: AnswerKey['hidden'][number]): boolean {
+function namesTheSame(v: Verdict, gap: Gap): boolean {
   if (!gap.fact || v.day !== gap.day) return false
   const named = namedBy(v)
   return gap.fact.split(' / ').some((name) => name.split(' ').every((w) => hasWord(named, w))) && (gap.kind !== 'expired' || RAN_OUT.test(named))
 }
 
 /** Marks a drill against the planted facts. Only tests and measuring scripts may call this: a drill never sees the answers. */
-export function grade(result: Pick<DrillResult, 'problems' | 'verdicts'>, key: AnswerKey, { sameLineOnly = false } = {}): Grade {
+export function grade(result: Pick<DrillResult, 'problems' | 'verdicts'>, key: AnswerKey, marking: Marking = 'now'): Grade {
   const found = new Set<string>()
   const wrongDay = new Set<string>()
   const falseAlarms: string[] = []
   for (const v of result.verdicts) {
     if (!v.stuck) continue
-    const { paper, evidence } = v.stuck
-    const hits = key.hidden.filter((h) => (h.paper === paper && evidence.some((e) => overlaps(e, h.proofSpan))) || (!sameLineOnly && namesTheSame(v, h)))
+    const shown = key.hidden.filter((h) => quotesIt(v, h) || (marking !== 'first' && namesTheSame(v, h)))
+    // Stopping on some other day by the line of a gap is not finding it: that day had nothing wrong, and the gap itself was walked past.
+    const hits = marking === 'now' ? shown.filter((h) => h.day === v.day) : shown
     if (hits.length === 0) falseAlarms.push(v.problemId)
-    for (const h of hits) {
-      found.add(h.id)
-      if (h.day !== v.day) wrongDay.add(h.id)
-    }
+    for (const h of hits) found.add(h.id)
+    for (const h of shown) if (h.day !== v.day) wrongDay.add(h.id)
   }
   const inventedCrises = result.problems
     .filter((p) => key.notOwned.some((n) => new RegExp(`\\b${n}s?\\b`, 'i').test(p.thing)))
@@ -76,7 +81,7 @@ export function grade(result: Pick<DrillResult, 'problems' | 'verdicts'>, key: A
   return {
     found: key.hidden.map((h) => h.id).filter((id) => found.has(id)),
     missed: key.hidden.map((h) => h.id).filter((id) => !found.has(id)),
-    wrongDay: [...wrongDay],
+    wrongDay: [...wrongDay].filter((id) => !found.has(id)),
     falseAlarms,
     inventedCrises,
   }

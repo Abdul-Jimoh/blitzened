@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type AnswerKey, grade } from '../src/core/score'
+import { type AnswerKey, grade, type Marking } from '../src/core/score'
 import type { Problem, Verdict } from '../src/core/types'
 
 const key: AnswerKey = {
@@ -25,9 +25,9 @@ describe('grade', () => {
   it('credits a gap shown by another line, if the drill names the same missing fact on the same day', () => {
     const named: AnswerKey = { ...key, hidden: [{ ...key.hidden[0]!, fact: 'alarm code' }, { ...key.hidden[1]!, kind: 'expired', fact: 'returns label' }] }
     const says = (what: string, day = 1, evidence = 'another line', steps: Verdict['steps'] = []): Verdict => ({ problemId: 'a', day, ok: false, steps, stuck: { kind: 'missing', what, paper: 'z.txt', evidence: [evidence] } })
-    const found = (v: Verdict, options = {}) => grade({ problems: [], verdicts: [v] }, named, options).found
+    const found = (v: Verdict, marking?: Marking) => grade({ problems: [], verdicts: [v] }, named, marking).found
     expect(found(says('the 4-digit alarm panel code'))).toEqual(['H1'])
-    expect(found(says('the 4-digit alarm panel code'), { sameLineOnly: true })).toEqual([])
+    expect(found(says('the 4-digit alarm panel code'), 'first')).toEqual([])
     expect(found(says('the 4-digit alarm panel code', 3))).toEqual([])
     // The line it quotes may mention the fact while the drill lacks something else.
     expect(found(says('the address of the office', 1, 'The office wants the alarm code.'))).toEqual([])
@@ -41,8 +41,13 @@ describe('grade', () => {
     expect(found(says('the returns label', 2))).toEqual([])
     expect(found(says('the returns label expired on 19 March', 2))).toEqual(['H2'])
   })
-  it('reports a gap found on the wrong day', () => {
-    expect(grade({ problems: [], verdicts: [stuckOn('a', 3, 'H1.txt', 'the planted gap in H1')] }, key).wrongDay).toEqual(['H1'])
+  it('counts a gap only on its own day. Its line quoted on another day is a false alarm', () => {
+    const early = stuckOn('a', 3, 'H1.txt', 'the planted gap in H1')
+    expect(grade({ problems: [], verdicts: [early] }, key)).toMatchObject({ found: [], wrongDay: ['H1'], falseAlarms: ['a'] })
+    // Found on its own day too: then only the other one is false.
+    expect(grade({ problems: [], verdicts: [early, stuckOn('b', 1, 'H1.txt', 'the planted gap in H1')] }, key)).toMatchObject({ found: ['H1'], wrongDay: [], falseAlarms: ['a'] })
+    // The way it was marked before 30 December, which the page still tells.
+    for (const marking of ['first', 'second'] as const) expect(grade({ problems: [], verdicts: [early] }, key, marking)).toMatchObject({ found: ['H1'], falseAlarms: [] })
   })
   it('counts a problem about something the home does not own, but not a card', () => {
     expect(grade({ problems: [about('a', 'the car'), about('b', 'house card')], verdicts: [] }, key).inventedCrises).toEqual(['a'])
