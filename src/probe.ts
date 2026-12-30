@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { keysIn, keysUnder } from './keys'
 import { gatewayList, serviceUrl, viaGateway } from './platform/gateway'
 
 const MODEL = 'anthropic/claude-haiku-5.5'
@@ -30,19 +31,11 @@ async function askModel() {
   return { status: res.status, usd: body.usage?.cost ?? null }
 }
 
-/** Counts key-shaped strings in the environment and the home folder. The strings themselves are never printed. */
-function countKeys(): number {
-  const pattern = 'sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|box.{0,40}[^A-Za-z0-9][A-Za-z0-9]{32}([^A-Za-z0-9]|$)|fm2_[A-Za-z0-9+/=_-]{40,}|deepgram.{0,40}[^0-9a-f][0-9a-f]{40}([^0-9a-f]|$)'
-  const inEnv = Object.entries(process.env).filter(([k, v]) => new RegExp(pattern, 'i').test(`${k}=${v}`)).length
-  let inHome = 0
-  try {
-    const out = execFileSync('grep', ['-rEaio', '--exclude=probe.mjs', pattern, homedir()], { maxBuffer: 64e6, stdio: ['ignore', 'pipe', 'ignore'] })
-    inHome = out.toString().split('\n').filter(Boolean).length
-  } catch (e) {
-    // grep exits 1 when nothing matches; anything else means the search itself failed.
-    if ((e as { status?: number }).status !== 1) throw e
-  }
-  return inEnv + inHome
+/** Counts key-shaped strings in the environment, the home folder and what the deploys left in /tmp. */
+function searched(): { keysFound: number; filesSearched: number; unread: number } {
+  const left = readdirSync('/tmp').filter((f) => f.startsWith('blitzened-')).map((f) => join('/tmp', f))
+  const { keys, files, unread } = keysUnder([homedir(), ...left], ['probe.mjs'])
+  return { keysFound: keys + Object.entries(process.env).filter(([k, v]) => keysIn(`${k}=${v}`) > 0).length, filesSearched: files, unread }
 }
 
 async function keeperBox() {
@@ -99,7 +92,7 @@ const modes: Record<string, () => unknown> = {
   'box-url': () => serviceUrl('box').then((url) => ({ url })),
   keeper: async () => {
     const [box, speech, model] = await Promise.all([keeperBox(), keeperSpeech(args[0]!), askModel()])
-    return { keeper: { node: process.version, box, speech, model, keysFound: countKeys() } }
+    return { keeper: { node: process.version, box, speech, model, ...searched() } }
   },
   standin: async () => {
     const { connections, restricted } = await gatewayList()
@@ -108,7 +101,7 @@ const modes: Record<string, () => unknown> = {
       askModel(),
       status('https://example.org').then(() => 'reached', () => 'blocked'),
     ])
-    const result = { node: process.version, open: connections.length, restricted: restricted.map((r) => r.provider).sort(), box, model, exampleOrg: web, keysFound: countKeys() }
+    const result = { node: process.version, open: connections.length, restricted: restricted.map((r) => r.provider).sort(), box, model, exampleOrg: web, ...searched() }
     writeFileSync(MARKER, 'left before the restore')
     return { standin: result, markerLeft: existsSync(MARKER) }
   },
@@ -117,7 +110,7 @@ const modes: Record<string, () => unknown> = {
     markerGone: !existsSync(MARKER),
     exampleOrgAfterRestore: await status('https://example.org').then(() => 'reached', () => 'blocked'),
   }),
-  keys: () => ({ keysFound: countKeys() }),
+  keys: () => searched(),
   collect: () => collect(args[0]!, args.slice(1)),
 }
 const run = modes[mode ?? '']
