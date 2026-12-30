@@ -94,6 +94,21 @@ describe('dates and expiry', () => {
     expect(checkPlan(boiler, book, [cover], '2027-01-01').stuck).toMatchObject({ kind: 'expired', paper: 'cover.txt', evidence: ['Cover ends 31 December 2026.'] })
     expect(checkPlan(boiler, book, [cover], '2026-12-31').ok).toBe(true)
   })
+  it('is not saved by something else in the same paper that is still valid', () => {
+    const boiler: Problem = { ...problem, thing: 'boiler', proof: q('cover.txt', 'Boiler') }
+    const plan = (text: string, quote: string, stillFine?: string[]) => checkPlan(boiler, [step('book', 'Call 555-0150 to book the boiler visit', q('cover.txt', quote))], [{ name: 'cover.txt', text }], '2027-01-07', stillFine ? { stillFine } : {})
+    const old = 'Boiler cover: call 555-0150 to book. Cover ends 31 December 2026.'
+    const contents = 'Home contents cover: call 555-0160. Cover ends 30 June 2028.'
+    // On the quoted line, in the same paragraph, and a paragraph away.
+    for (const between of ['\n', '\n\n']) expect(plan(`${old}${between}${contents}`, 'call 555-0150 to book').stuck).toMatchObject({ kind: 'expired', evidence: [old] })
+    expect(plan('Boiler visits: call 555-0150.\nBoiler cover ended 31 December 2026.\nContents cover ends 30 June 2028.', 'Boiler visits: call 555-0150.').stuck).toMatchObject({ kind: 'expired', evidence: ['Boiler cover ended 31 December 2026.'] })
+    // And the other way round: what is still valid isn't spoiled by what isn't.
+    expect(plan(`${contents.replace('Home contents', 'Boiler').replace('0160', '0150')}\nThe old gym card expired on 3 January 2026.`, 'call 555-0150').ok).toBe(true)
+    // A line that the job doesn't need hides no other that ran out.
+    const gym = 'Gym card expired on 3 January 2027.'
+    const text = `Boiler visits: call 555-0150.\n\nBoiler cover ended 31 December 2026.\n\n${gym}`
+    expect(plan(text, 'Boiler visits: call 555-0150.', [gym]).stuck?.kind).toBe('expired')
+  })
   it('knows when a single line has run out', () => {
     expect(linePassed('One 2.5 mg tablet up to and including Sunday 10 January 2027.', '2027-01-11')).toBe(true)
     expect(linePassed('One 2.5 mg tablet up to and including Sunday 10 January 2027.', '2027-01-10')).toBe(false)

@@ -2,7 +2,7 @@
  * What counts. The model proposes problems and steps; the functions here decide, from the papers alone.
  * No model, network or clock in this file.
  */
-import { type Expiry, expiryOf, linePassed } from './dates'
+import { endsIn, type Expiry, expiryOf, latestOf, linePassed } from './dates'
 import { blocksOf, findQuote, isBullet, hasWord, linesOf, normalise, paperNamed, phoneNumbers, sectionsOf, sectionWith, sentencesOf } from './text'
 import { whenIs } from './when'
 import type { Need, Paper, Problem, Step, StoppedBy, Stuck, StuckKind, Verdict } from './types'
@@ -298,11 +298,26 @@ function keyNowhere(block: string, step: Step, index: number, paper: Paper, plan
   return null
 }
 
-/** When the part of the paper a quote comes from runs out. An end date above the first heading covers the whole paper. */
-function expiryFor(paper: Paper, quote: string): Expiry | null {
-  const own = expiryOf({ ...paper, text: sectionWith(paper, quote) })
-  const top = sectionsOf(paper)[0] ?? ''
-  return own ?? (/\.csv$/i.test(paper.name) ? null : expiryOf({ ...paper, text: top }))
+/**
+ * When the part of the paper a quote comes from runs out. The nearest end date counts: on the quoted line, then in its paragraph, then in its section.
+ * With several in the paragraph, it is the one whose line has most in common with the quoted one, so the contents cover can't keep the boiler cover alive.
+ * One above the first heading covers the whole paper. `fine` are lines that this job was found not to need.
+ */
+function expiryFor(paper: Paper, quote: string, fine: string[] = []): Expiry | null {
+  const wanted = normalise(quote)
+  // A table is taken a row at a time, so its rows are no paragraph and its first one covers nothing else.
+  const table = /\.csv$/i.test(paper.name)
+  const around = table ? [] : paper.text.split(/\n\s*\n/).filter((b) => normalise(b).includes(wanted))
+  const quoted = linesOf(paper, quote).join('\n')
+  const about = meaningfulWords(quoted)
+  const inCommon = ({ line }: Expiry) => about.filter((w) => hasWord(line, w)).length
+  for (const text of [quoted, around.join('\n'), sectionWith(paper, quote), table ? '' : sectionsOf(paper)[0] ?? '']) {
+    const ends = endsIn(text).filter((e) => !fine.includes(e.line))
+    // Further away than the paragraph a shared word says nothing, and the latest counts.
+    const most = text === around.join('\n') ? Math.max(...ends.map(inCommon)) : 0
+    if (ends.length > 0) return latestOf(ends.filter((e) => inCommon(e) >= most))
+  }
+  return null
 }
 
 const DOCUMENT = '(?:card|slip|pass|permit|label|form|voucher|ticket|certificate|prescription|licen[cs]e|coupon)'
@@ -347,8 +362,8 @@ function checkStep(step: Step, index: number, plan: Plan): Stuck | null {
 
   for (const source of [step.source, ...step.needs.map((n) => n.source)]) {
     const from = paperNamed(papers, source.paper)
-    const end = from && findQuote(papers, source) ? expiryFor(from, source.quote) : null
-    if (from && end && end.date < date && !plan.stillFine?.includes(end.line)) return stuck('expired', `something still valid: ${from.name} ran out on ${end.date}`, from.name, [end.line])
+    const end = from && findQuote(papers, source) ? expiryFor(from, source.quote, plan.stillFine) : null
+    if (from && end && end.date < date) return stuck('expired', `something still valid: ${from.name} ran out on ${end.date}`, from.name, [end.line])
   }
 
   const old = documentRanOut(step, plan)

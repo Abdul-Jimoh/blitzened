@@ -59,16 +59,13 @@ function endDates(line: string, wording: RegExp): string[] {
   })
 }
 
+/** Every end date that a text gives, each with its line. */
+export const endsIn = (text: string): Expiry[] => text.split('\n').map(normalise).flatMap((line) => endDates(line, PAPER_ENDS).map((date) => ({ date, line })))
+
+export const latestOf = (ends: Expiry[]): Expiry | null => ends.reduce<Expiry | null>((latest, end) => (latest && latest.date >= end.date ? latest : end), null)
+
 /** When the paper stops being valid. With several end dates the latest counts, so a paper is never called expired too soon. */
-export function expiryOf(paper: Paper): Expiry | null {
-  let latest: Expiry | null = null
-  for (const line of paper.text.split('\n').map(normalise)) {
-    for (const date of endDates(line, PAPER_ENDS)) {
-      if (!latest || date > latest.date) latest = { date, line }
-    }
-  }
-  return latest
-}
+export const expiryOf = (paper: Paper): Expiry | null => latestOf(endsIn(paper.text))
 
 /** True if this one line says it only holds up to a day that has already passed. */
 export function linePassed(line: string, date: string): boolean {
