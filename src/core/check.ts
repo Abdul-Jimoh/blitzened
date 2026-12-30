@@ -327,16 +327,21 @@ function keyNowhere(block: string, step: Step, index: number, paper: Paper, plan
   return null
 }
 
-const RENEWED = /\brenewed\b/i
-const NOT_YET = /\b(?:not|never|\w+n't|if|unless|until|once|when|must|should|can|will|needs?)\b[^.;]*\brenewed\b|\bto be renewed\b/i
+const NOT_YET = /\b(?:not|never|\w+n't|if|whether|unless|until|once|when|may|might|must|should|would|could|can|will|needs?|to be)\b/i
+/** "New cover ends 31 December 2027", on the line after the one that says it was renewed. */
+const GOES_ON = /^(?:(?:the|your|our|this) )?(?:new\b|it\b|cover\b|policy\b|valid\b|expir)/i
+
 /** Words that the lines about any two covers share, so they don't show that it is the same one. */
 const SAYS_IT_ENDS = /^(?:\d+|cover|policy|plan|contract|new|renewed|valid|until|expires?|expired|expiry|ends?|ended|end|date|call|ring|phone|book|january|february|march|april|may|june|july|august|september|october|november|december)$/
 
-/** "Boiler cover renewed. New cover ends 31 December 2027", written further down than the old date. It has to name the same thing. */
+/** "Boiler cover renewed. New cover ends 31 December 2027", written further down than the old date. The words that say so have to name the same thing. */
 function renewedSince(paper: Paper, old: Expiry | null): Expiry | null {
-  const same = old && meaningfulWords(old.line).filter((w) => !SAYS_IT_ENDS.test(w))
-  const later = old && endsIn(paper.text).filter((e) => e.date > old.date && RENEWED.test(e.line) && !NOT_YET.test(e.line) && same!.some((w) => hasWord(e.line, w)))
-  return later ? latestOf(later) ?? old : old
+  if (!old) return null
+  const same = meaningfulWords(old.line).filter((w) => !SAYS_IT_ENDS.test(w))
+  const renewed = (line: string) => (line.match(/[^.,;?!]*\brenewed\b[^.,;?!]*(?:[.,;?!]|$)/gi) ?? []).some((said) => !said.endsWith('?') && !NOT_YET.test(said) && same.some((w) => hasWord(said, w)))
+  const lines = paper.text.split('\n').map(normalise)
+  const later = lines.flatMap((line, i) => (renewed(line) || (GOES_ON.test(line) && renewed(lines[i - 1] ?? '')) ? endsIn(line) : [])).filter((e) => e.date > old.date)
+  return latestOf(later) ?? old
 }
 
 /**
