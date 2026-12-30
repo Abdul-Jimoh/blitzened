@@ -54,6 +54,12 @@ describe('a phone number in an answer', () => {
     expect(refusal(INES, 'no idea')).toBe("That doesn't give the stand-in a phone number for Ines. A phone number needs at least 7 digits.")
     expect(refusal(INES, '5550147 5550148 5550149')).toBe('A phone number has at most 15 digits. Give just one.')
   })
+  it.each(["Tomas Dunmore's mobile number", 'Ines’s contact number', 'the landline number for the farm'])('is asked for in the same way when it goes by another name: %s', (what) => {
+    const question = { what, kind: 'missing' as const }
+    expect(hintFor(question, 'own')).toBe(hintFor(INES, 'own'))
+    expect(answers(question, '5')).toBe(false)
+    expect(answers(question, tidyAnswer(question, '555.0147'))).toBe(true)
+  })
   it('changes nothing in the answer to any other question', () => {
     const dose = { what: 'the new dose', kind: 'missing' as const }
     expect(hintFor(dose, 'sample')).toBeUndefined()

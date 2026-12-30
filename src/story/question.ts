@@ -97,6 +97,9 @@ export function answerPaper(ask: string, said: string, now: Date, how: How = 'ty
   return `Question: ${ask}\nAnswered by the owner on ${day}, ${how === 'aloud' ? 'said aloud and checked by them' : 'typed'}.\n\n${said.trim()}\n`
 }
 
+/** "Phone number", and what else a plan calls one. */
+const PHONE_NUMBER = /\b(?:(?:tele)?phone|mobile|cell|landline|contact) number\b/i
+
 export const PRETEND_PAPER = 'answer-pretend.md'
 
 /**
@@ -106,10 +109,10 @@ export const PRETEND_PAPER = 'answer-pretend.md'
 export function pretendAnswer({ ask, what, kind }: Pick<Question, 'ask' | 'what' | 'kind'>): Paper | null {
   // What replaces a paper that ran out, or a phone that is away, can be anything. A made-up one would prove nothing.
   if (kind !== 'missing') return null
-  const person = what.match(/^a phone number for (.+)$/)?.[1] ?? what.match(/^(.+?)['’]s? (?:tele|mobile )?phone number$/i)?.[1]
+  const person = what.match(/^a phone number for (.+)$/)?.[1] ?? what.match(/^(.+?)['’]s? (?:(?:mobile |contact )?(?:tele)?phone|mobile|cell|landline|contact) number$/i)?.[1]
   const thing = what.replace(/^(?:an?|the) /, '')
   const answer = person ? `${person}'s phone number is 555-0172. They pick up most evenings.`
-    : /\bphone number\b|\bway to book\b/i.test(what) ? 'Ring 555-0172. They pick up most evenings.'
+    : PHONE_NUMBER.test(what) || /\bway to book\b/i.test(what) ? 'Ring 555-0172. They pick up most evenings.'
     : /\b(?:amount|sum) (?:to pay|due|owed)\b|\b(?:price|cost)\b/i.test(what) ? `${thing.charAt(0).toUpperCase()}${thing.slice(1)}: £24.50.`
     : `${thing.charAt(0).toUpperCase()}${thing.slice(1)}: ${/\b(?:dose|dosage|amount|how (?:much|many))\b/i.test(what) ? '2.5 mg, one tablet each morning with food' : '4471'}.`
   return { name: PRETEND_PAPER, text: `Question: ${ask}\nAnswered by the owner.\n\n${answer}\n` }
@@ -118,7 +121,7 @@ export function pretendAnswer({ ask, what, kind }: Pick<Question, 'ask' | 'what'
 const NUMBER_WORDS = /\b(?:half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|zero|oh)\b/i
 
 type Asked = Pick<Question, 'what' | 'kind'>
-const asksForPhone = ({ what, kind }: Asked): boolean => kind === 'missing' && /\b(?:tele)?phone number\b/i.test(what)
+const asksForPhone = ({ what, kind }: Asked): boolean => kind === 'missing' && PHONE_NUMBER.test(what)
 
 /** What is checked, shown and filed: the owner's own words, with a phone number written so that the drill can read it. */
 export const tidyAnswer = (question: Asked, said: string): string => (asksForPhone(question) ? tidyPhone(said.trim()) : said.trim())

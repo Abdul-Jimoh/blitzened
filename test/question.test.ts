@@ -39,8 +39,8 @@ describe('the one question', () => {
   })
   it('is tried out with an answer of the kind that was asked for', () => {
     const pretend = (what: string) => pretendAnswer({ ask: 'x', what, kind: 'missing' })!.text.split('\n\n')[1]!.trim()
-    for (const what of ['a phone number for Ines', "Ines's phone number", 'Ines’s phone number', 'a phone number', 'a way to book']) expect(answers({ what: 'a phone number', kind: 'missing' }, pretend(what)), what).toBe(true)
-    for (const what of ["Ines's phone number", 'Ines’s phone number']) expect(pretend(what), what).toContain("Ines's phone number is")
+    for (const what of ['a phone number for Ines', "Ines's phone number", 'Ines’s phone number', 'a phone number', 'a way to book', "Ines's mobile number", 'Ines’s contact number', 'a contact number for the vet']) expect(answers({ what: 'a phone number', kind: 'missing' }, pretend(what)), what).toBe(true)
+    for (const what of ["Ines's phone number", 'Ines’s phone number', "Ines's mobile number", 'Ines’s contact number']) expect(pretend(what), what).toContain("Ines's phone number is")
     for (const what of ['the amount to pay', 'the price of the coal']) expect(pretend(what), what).toMatch(/£\d/)
     expect(pretend('the new thyroid dose')).toContain('2.5 mg')
     expect(pretend('the amount of food')).toContain('2.5 mg')
