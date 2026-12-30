@@ -1,5 +1,5 @@
 import { score } from '../core/score'
-import { phoneNumbers } from '../core/text'
+import { normalise, phoneNumbers } from '../core/text'
 import type { DrillResult, Paper, Problem, Stuck, StuckKind, Verdict } from '../core/types'
 
 export interface Question {
@@ -38,8 +38,14 @@ export function questionFor(problem: Problem, stuck: Stuck): string {
 const sameThing = (s: Stuck): string => (s.kind === 'missing' ? s.what.toLowerCase() : s.kind === 'expired' ? `expired ${s.paper}` : `${s.kind} ${s.paper} ${s.evidence.join()}`)
 
 /** The answer is kept as a plain file, so nobody is ever asked to write one of these down. */
-const SECRET = /\b(?:pass(?:word|code|phrase)s?|pins?|log-?ins?|log(?:ging)? in|sign-?in|(?:security|secret) (?:code|number|question|answer|word|phrase)|memorable (?:word|name|place|date|information|number)|one-time|(?:online|telephone|phone|mobile|internet) banking|bank(?:ing)?(?: app)?(?:'s)? (?:details|code|log-?in|card)|(?:approval|authori[sz]ation|verification|confirmation) code|cvv|card(?:'s)? (?:number|details|code)|number (?:of|for|on) the (?:[\w-]+ )*card)\b/i
-export const isSecret = ({ what, kind }: Pick<Question, 'what' | 'kind'>): boolean => kind === 'missing' && SECRET.test(what)
+const SECRET = new RegExp([
+  String.raw`pass(?:word|code|phrase|key)s?|pins?|log-?ins?|log(?:ging)? in|sign-?in|one-time|otps?|cvv2?|cvc2?|csc`,
+  String.raw`(?:security|secret) (?:code|number|question|answer|word|phrase)|memorable (?:word|name|place|date|information|number)`,
+  String.raw`(?:online|telephone|phone|mobile|internet) banking|bank(?:ing)?(?: app)?(?:'s)? (?:[\w-]+ ){0,2}?(?:details|codes?|log-?in|card)`,
+  String.raw`(?:approval|authori[sz]ation|authentication|authenticator|verification|confirmation|recovery|backup|two-factor|2fa) codes?`,
+  String.raw`card(?:'s)? (?:number|details|code)|(?:number|code|digits) (?:of|for|on) the (?:[\w-]+ )*card`,
+].map((part) => `\\b(?:${part})\\b`).join('|'), 'i')
+export const isSecret = ({ what, kind }: Pick<Question, 'what' | 'kind'>): boolean => kind === 'missing' && SECRET.test(normalise(what))
 
 /** The most days first, then the answer that settles more jobs. Equal ones stay in the order of their days. */
 const best = (a: Question, b: Question): number => b.copes - a.copes || b.jobs.length - a.jobs.length
