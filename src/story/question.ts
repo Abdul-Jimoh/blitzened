@@ -97,8 +97,8 @@ export function answerPaper(ask: string, said: string, now: Date, how: How = 'ty
   return `Question: ${ask}\nAnswered by the owner on ${day}, ${how === 'aloud' ? 'said aloud and checked by them' : 'typed'}.\n\n${said.trim()}\n`
 }
 
-/** "Phone number", and what else a plan calls one. */
-const PHONE_NUMBER = /\b(?:(?:tele)?phone|mobile|cell|landline|contact) number\b/i
+/** "Phone number", and what else a plan calls one. The other names count only if they are what is asked for: "the padlock code, with no contact number given" asks for a code. */
+const PHONE_NUMBER = /\b(?:tele)?phone number\b|^[^,;:(]*\b(?:mobile|cell|landline|contact) number\b/i
 
 export const PRETEND_PAPER = 'answer-pretend.md'
 

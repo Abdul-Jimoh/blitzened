@@ -60,6 +60,14 @@ describe('a phone number in an answer', () => {
     expect(answers(question, '5')).toBe(false)
     expect(answers(question, tidyAnswer(question, '555.0147'))).toBe(true)
   })
+  it.each([
+    ['padlock 4-digit combination, held by Ruth Pemberton, with no contact number given', '4471'],
+    ['electricity account number, which only Ines has and her contact number is not in the papers', 'HV-2041'],
+    ['Activation code expired on 2 February 2031; no new code or Fernlight contact number in the papers', 'SNOW31'],
+  ])('is not asked for when it is only mentioned: %s', (what, said) => {
+    expect(hintFor({ what, kind: 'missing' }, 'own')).toBeUndefined()
+    expect(answers({ what, kind: 'missing' }, said)).toBe(true)
+  })
   it('changes nothing in the answer to any other question', () => {
     const dose = { what: 'the new dose', kind: 'missing' as const }
     expect(hintFor(dose, 'sample')).toBeUndefined()
