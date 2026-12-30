@@ -324,6 +324,18 @@ function keyNowhere(block: string, step: Step, index: number, paper: Paper, plan
   return null
 }
 
+const RENEWED = /\brenewed\b/i
+const NOT_YET = /\b(?:not|never|\w+n't|if|unless|until|once|when|must|should|can|will|needs?)\b[^.;]*\brenewed\b|\bto be renewed\b/i
+/** Words that the lines about any two covers share, so they don't show that it is the same one. */
+const SAYS_IT_ENDS = /^(?:\d+|cover|policy|plan|contract|new|renewed|valid|until|expires?|expired|expiry|ends?|ended|end|date|call|ring|phone|book|january|february|march|april|may|june|july|august|september|october|november|december)$/
+
+/** "Boiler cover renewed. New cover ends 31 December 2027", written further down than the old date. It has to name the same thing. */
+function renewedSince(paper: Paper, old: Expiry | null): Expiry | null {
+  const same = old && meaningfulWords(old.line).filter((w) => !SAYS_IT_ENDS.test(w))
+  const later = old && endsIn(paper.text).filter((e) => e.date > old.date && RENEWED.test(e.line) && !NOT_YET.test(e.line) && same!.some((w) => hasWord(e.line, w)))
+  return later ? latestOf(later) ?? old : old
+}
+
 /**
  * When the part of the paper a quote comes from runs out. The nearest end date counts: on the quoted line, then in its paragraph, then in its section.
  * With several in the paragraph, it is the one whose line has most in common with the quoted one, so the contents cover can't keep the boiler cover alive.
@@ -341,7 +353,7 @@ function expiryFor(paper: Paper, quote: string, fine: string[] = []): Expiry | n
     const ends = endsIn(text).filter((e) => !fine.includes(e.line))
     // Further away than the paragraph a shared word says nothing, and the latest counts.
     const most = text === around.join('\n') ? Math.max(...ends.map(inCommon)) : 0
-    if (ends.length > 0) return latestOf(ends.filter((e) => inCommon(e) >= most))
+    if (ends.length > 0) return renewedSince(paper, latestOf(ends.filter((e) => inCommon(e) >= most)))
   }
   return null
 }

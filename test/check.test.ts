@@ -104,6 +104,9 @@ describe('dates and expiry', () => {
     expect(plan('Boiler visits: call 555-0150.\nBoiler cover ended 31 December 2026.\nContents cover ends 30 June 2028.', 'Boiler visits: call 555-0150.').stuck).toMatchObject({ kind: 'expired', evidence: ['Boiler cover ended 31 December 2026.'] })
     // And the other way round: what is still valid isn't spoiled by what isn't.
     expect(plan(`${contents.replace('Home contents', 'Boiler').replace('0160', '0150')}\nThe old gym card expired on 3 January 2026.`, 'call 555-0150').ok).toBe(true)
+    // It was renewed, and that is written further down. Another cover's renewal, or one that hasn't happened, changes nothing.
+    for (const between of ['\n', '\n\n', '\n\n## Later\n']) expect(plan(`${old}${between}Boiler cover renewed. New cover ends 31 December 2027.`, 'call 555-0150 to book').ok).toBe(true)
+    for (const more of ['Contents cover renewed. New cover ends 31 December 2027.', 'Boiler cover not renewed yet. The offer: cover ends 31 December 2027.', 'If the boiler cover is renewed, the new cover ends 31 December 2027.', 'Boiler cover renewed. New cover ended 2 January 2027.']) expect(plan(`${old}\n\n${more}`, 'call 555-0150 to book').stuck?.kind, more).toBe('expired')
     // A line that the job doesn't need hides no other that ran out.
     const gym = 'Gym card expired on 3 January 2027.'
     const text = `Boiler visits: call 555-0150.\n\nBoiler cover ended 31 December 2026.\n\n${gym}`
