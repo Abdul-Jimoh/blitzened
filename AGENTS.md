@@ -68,3 +68,4 @@ The commands that start with `plan-` and call a model (`plan-drills`, `plan-page
 - Each day is taken by itself, so a job that has to be started the day before is missed.
 - The drill is sometimes wrong. The counts are on `/can-you-trust-it`, misses included.
 - The drill reads plain text only: `.md`, `.txt`, `.csv` and `.eml`.
+- A date written only as month and year in figures, such as `08/29` on a bank card, is not read as an end date.
