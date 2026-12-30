@@ -80,15 +80,22 @@ function planUsesOwnerCode(step: Step, papers: Paper[]): { paper: Paper; line: s
 const LOGS_IN = /\b(?:log(?:ging)?[ -]?(?:in|on)|sign(?:ing)?[ -]?in|(?:each|every) login)\b/i
 const ONLINE_BANK = /\b(?:online|internet|mobile) banking\b|\bbank(?:ing)?(?:'s)? app\b/i
 const BY_TRANSFER = /\bbank transfer\b|\btransfer\b[^.;]*\bbank\b/i
-const EVERY_PAYMENT = /\b(?:each|every|any|all)\b[^.;]{0,30}?\b(?:payments?|transfers?)\b(?:[^.;]*?\b(?:over|above|more than)\s+[£$€]?\s?([\d,]+(?:\.\d+)?))?/i
+const EVERY_PAYMENT = /\b(?:each|every|any|all)\b[^.;]{0,30}?\b(?:payments?|transfers?)\b([^.;]*)/i
+/** "Over £250", "of £1,000 or more", "£500 and above". */
+const FROM_A_SUM = /\b(over|above|more than|exceeding|at least|from|of)\s+[£$€]?\s?(\d[\d,]*(?:\.\d+)?)|[£$€]\s?(\d[\d,]*(?:\.\d+)?)\s+(?:or|and) (?:more|over|above|up)\b/i
+/** A code that is asked for only then says nothing about paying a firm by transfer from an account that has paid it before. */
+const ONLY_SOME = /^(?:(?!\band\b)[^,])*?(?:\b(?:to|for) (?:(?:a|any|each|every|somebody|someone|anyone|people) )?(?:new|first[- ]time)\b|\bfor the first time\b|\b(?:not|never) paid before\b)/i
+const BY_CARD = /\bcard (?:payments?|transactions?)\b|\bpayments? (?:made )?(?:by|with|on) (?:(?:the|your|a|any) )?(?:[\w-]+ )?card\b/i
 
 /** "Every payment is approved with a code", or every one over a sum that this one is over. */
 function approvesThis(sentence: string, step: Step): boolean {
   const every = sentence.match(EVERY_PAYMENT)
-  if (!every || step.action !== 'pay') return false
+  if (!every || step.action !== 'pay' || ONLY_SOME.test(every[1]!) || (BY_CARD.test(sentence) && !/\btransfers?\b/i.test(sentence))) return false
   const sum = (text: string) => Number(text.replace(/,/g, ''))
   const most = Math.max(0, ...[...step.text.matchAll(/[£$€]\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(?:pounds|dollars|euros)/gi)].map((m) => sum(m[1] ?? m[2]!)))
-  return every[1] === undefined || most > sum(every[1])
+  const least = every[1]!.match(FROM_A_SUM)
+  if (!least) return true
+  return /^(?:over|above|more than|exceeding)$/i.test(least[1] ?? '') ? most > sum(least[2]!) : most >= sum(least[2] ?? least[3]!)
 }
 
 /** Paying "by online banking" is no plan if another paper says that the bank sends a code to the owner, for its login or for every payment. */
