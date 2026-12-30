@@ -40,11 +40,13 @@ const sameThing = (s: Stuck): string => (s.kind === 'missing' ? s.what.toLowerCa
 
 /** The answer is kept as a plain file, so nobody is ever asked to write one of these down. */
 const SECRET = new RegExp([
-  String.raw`pass(?:word|code|phrase|key)s?|pins?|log-?ins?|log(?:ging)? in|sign-?in|one-time|otps?|cvv2?|cvc2?|csc`,
+  String.raw`pass[ -]?(?:word|code|phrase|key)s?|pins?|log-?(?:in|on)s?|log(?:ging)? in|logging on|log on (?:details?|names?|codes?|id)|sign-?in|one[ -]time|otps?|cvv2?|cvc2?|csc`,
+  // Whatever sends it, a code that comes by text is a one-time code.
+  String.raw`codes? (?:[\w'-]+ ){0,4}?(?:sent|sends|text(?:s|ed)?)|(?<!sort )codes? (?:from|for|of) (?:(?:the|your|my|our) )?(?:[\w-]+ )?bank`,
   String.raw`(?:security|secret) (?:code|number|question|answer|word|phrase)|memorable (?:word|name|place|date|information|number)`,
   String.raw`(?:online|telephone|phone|mobile|internet) banking|bank(?:ing)?(?: app)?(?:'s)? (?:[\w-]+ ){0,2}?(?:details|codes?|log-?in|card)`,
   String.raw`(?:approval|authori[sz]ation|authentication|authenticator|verification|confirmation|recovery|backup|two-factor|2fa) codes?`,
-  String.raw`card(?:'s)? (?:number|details|code)|(?:number|code|digits) (?:of|for|on) the (?:[\w-]+ )*card`,
+  String.raw`card(?:'s)? (?:number|details|code)|(?:number|code|digits) (?:of|for|on) the (?:[\w-]+ )*card|code from the (?:[\w-]+ )?card reader`,
 ].map((part) => `\\b(?:${part})\\b`).join('|'), 'i')
 export const isSecret = ({ what, kind }: Pick<Question, 'what' | 'kind'>): boolean => kind === 'missing' && SECRET.test(normalise(what))
 
