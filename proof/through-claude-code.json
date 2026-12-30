@@ -1,5 +1,5 @@
 {
- "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime and foundAtTheTime count what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses. A second check on two more fresh houses, unseen-14 and unseen-15, was not passed either: two of its ten drills were cut off before the end and have no result, and of the other eight four were right. All four misses had one cause, a job to renew something on the day it ran out, which no paper asked for. That was fixed too, after seeing the answers. The third check was one drill on each of ten fresh houses, unseen-16 to unseen-25, with the same bar. It was not passed: six were right when they ran. The rules behind the four misses were fixed after seeing the answers, and one of the four, unseen-25, is still wrong with the fixes. The way gaps are marked was corrected after seeing the third check. At first a gap counted only if the drill quoted the same line as the answer key. It now also counts if, on the same day, the drill says that the same fact is missing. The few words that name each fact (\"fact\" in the key) were added to unseen-11 to unseen-25 after their drills. On 30 December it was corrected again, more strictly, after an outside review by another company’s model: a gap now counts only on its own day, so a line quoted on another day is a false alarm. The counts from before each correction are in every run, under \"then\": \"sameLine\" and \"looser\". The fourth check was one drill on each of ten more fresh houses, unseen-26 to unseen-35, whose keys had \"fact\" from the start. It ran after the rules that the third check had shown to be wrong were put right, with the same bar, and it was passed: nine were right when they ran. The miss, unseen-34, stopped at a price that no paper gives. The key had overlooked it, and it is still counted as a miss.",
+ "about": "Drills run on the builder’s computer through Claude Code, on the builder’s own Claude plan, to save the live product’s credit. The model, prompts, checks and score are the same as on the Sprites. Box, the Sprites and the wipe are not part of these runs, the reply is asked for as a tool call instead of a response format, and nothing was charged by the token. The live product never uses this route. The marks use the checks as they are now; rightAtTheTime and foundAtTheTime count what each drill said when it ran. Where a check that was added since would have asked again, the last reply is used again. unseen-9 and unseen-12 each showed a fault in the checks, which was then fixed, so they were not used for the final check. That check, ten drills on unseen-11 and unseen-13 with a bar of nine right, was not passed: six were right when they ran. All four misses had one cause, a school that was not recognised as a public place because it is called an Academy. The fix was made after seeing unseen-11, so its later marks prove nothing about new houses. A second check on two more fresh houses, unseen-14 and unseen-15, was not passed either: two of its ten drills were cut off before the end and have no result, and of the other eight four were right. All four misses had one cause, a job to renew something on the day it ran out, which no paper asked for. That was fixed too, after seeing the answers. The third check was one drill on each of ten fresh houses, unseen-16 to unseen-25, with the same bar. It was not passed: six were right when they ran. The rules behind the four misses were fixed after seeing the answers, and one of the four, unseen-25, is still wrong with the fixes. The way gaps are marked was corrected after seeing the third check. At first a gap counted only if the drill quoted the same line as the answer key. It now also counts if, on the same day, the drill says that the same fact is missing. The few words that name each fact (\"fact\" in the key) were added to unseen-11 to unseen-25 after their drills. On 30 December it was corrected again, more strictly, after an outside review by another company’s model: a gap now counts only on its own day, so a line quoted on another day is a false alarm, and a paper that had run out counts only if the drill says that it had. The counts from before each correction are in every run, under \"then\": \"sameLine\" and \"looser\". The fourth check was one drill on each of ten more fresh houses, unseen-26 to unseen-35, whose keys had \"fact\" from the start. It ran after the rules that the third check had shown to be wrong were put right, with the same bar, and it was passed: nine were right when they ran. The miss, unseen-34, stopped at a price that no paper gives. The key had overlooked it, and it is still counted as a miss.",
  "through": [
   "Claude Code 2.1.352 on the builder's own Claude plan, claude-haiku-5-5, effort medium"
  ],
@@ -100,9 +100,9 @@
    "rightAtTheTime": 1,
    "right": 4,
    "coped": "4",
-   "found": "5 of 5",
-   "falseAlarms": 0,
-   "foundAtTheTime": "5 (same line only: 5)"
+   "found": "4 of 5",
+   "falseAlarms": 2,
+   "foundAtTheTime": "4 (same line only: 5)"
   },
   {
    "house": "unseen-17",
@@ -144,9 +144,9 @@
    "rightAtTheTime": 0,
    "right": 8,
    "coped": "8",
-   "found": "5 of 5",
-   "falseAlarms": 1,
-   "foundAtTheTime": "4 (same line only: 4)"
+   "found": "4 of 5",
+   "falseAlarms": 2,
+   "foundAtTheTime": "3 (same line only: 4)"
   },
   {
    "house": "unseen-21",
@@ -1052,12 +1052,15 @@
    "run": "unseen-16-20261228091531035-1",
    "house": "unseen-16",
    "planted": 5,
-   "found": 5,
-   "falseAlarms": [],
+   "found": 4,
+   "falseAlarms": [
+    "basic-regular-bills",
+    "d10-northmere"
+   ],
    "daysCoped": 4,
    "then": {
-    "found": 5,
-    "falseAlarms": 0,
+    "found": 4,
+    "falseAlarms": 2,
     "sameLine": {
      "found": 5,
      "falseAlarms": 0
@@ -1151,14 +1154,15 @@
    "run": "unseen-20-20261228091800332-1",
    "house": "unseen-20",
    "planted": 5,
-   "found": 5,
+   "found": 4,
    "falseAlarms": [
-    "basic-regular-bills"
+    "basic-regular-bills",
+    "d10-energy"
    ],
    "daysCoped": 8,
    "then": {
-    "found": 4,
-    "falseAlarms": 4,
+    "found": 3,
+    "falseAlarms": 5,
     "sameLine": {
      "found": 4,
      "falseAlarms": 3

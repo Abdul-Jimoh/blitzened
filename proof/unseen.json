@@ -1,5 +1,5 @@
 {
- "about": "Drills on houses that a model wrote from a short brief: other companies’ models for unseen-1 to unseen-10, Claude Haiku through Claude Code for the later ones. Each house and its answer key were committed before the first drill on it. For unseen-1 to unseen-10 \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms. From unseen-11 on, a gap also counts if the drill says on the same day that the same fact is missing. That correction was made on 28 December, after seeing the results of unseen-16 to unseen-25. On 30 December the marking was made stricter for all of them: a gap counts only on its own day. Drills through Claude Code used the builder’s own Claude plan (claude-haiku-5-5, medium effort) to save the live product’s credit: same prompts, checks and score, but no Box, Sprite or wipe, and nothing charged by the token.",
+ "about": "Drills on houses that a model wrote from a short brief: other companies’ models for unseen-1 to unseen-10, Claude Haiku through Claude Code for the later ones. Each house and its answer key were committed before the first drill on it. For unseen-1 to unseen-10 \"missed\" is strict: a gap found by a different line than the one in the key is listed there and under falseAlarms. From unseen-11 on, a gap also counts if the drill says on the same day that the same fact is missing. That correction was made on 28 December, after seeing the results of unseen-16 to unseen-25. On 30 December the marking was made stricter for all of them: a gap counts only on its own day, and a paper that had run out only if the drill says that it had. Drills through Claude Code used the builder’s own Claude plan (claude-haiku-5-5, medium effort) to save the live product’s credit: same prompts, checks and score, but no Box, Sprite or wipe, and nothing charged by the token.",
  "versions": [
   {
    "promptVersion": "70cb3ddc71",
@@ -779,8 +779,13 @@
    "through": "Claude Code, on the builder’s computer",
    "daysCoped": 4,
    "rightCount": 4,
-   "missed": [],
-   "falseAlarms": [],
+   "missed": [
+    "H4"
+   ],
+   "falseAlarms": [
+    "basic-regular-bills",
+    "d10-northmere"
+   ],
    "usd": 0
   },
   {
@@ -836,13 +841,15 @@
    "daysCoped": 3,
    "rightCount": 8,
    "missed": [
+    "H2",
     "H3"
    ],
    "falseAlarms": [
     "d4-access",
     "d4-lock",
     "d5-fee",
-    "basic-regular-bills"
+    "basic-regular-bills",
+    "d10-energy"
    ],
    "usd": 0
   },

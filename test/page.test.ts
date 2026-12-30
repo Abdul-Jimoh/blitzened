@@ -69,10 +69,10 @@ describe('the page without a script', () => {
   })
   it('says on the test page that every miss was too early, and how many gaps were found', async () => {
     const checks = data().scoreboard.checks
-    expect(overall(checks)).toEqual({ found: 152, planted: 180, drills: 38, right: 25, early: 13, late: 0 })
+    expect(overall(checks)).toEqual({ found: 150, planted: 180, drills: 38, right: 25, early: 13, late: 0 })
     const text = words((await get('/can-you-trust-it')).text)
     // The homes it had never seen come first, with what went wrong, and the sample house after them.
-    const order = ['9 of 10 homes right', '36 of 45 hidden gaps found', '14 false alarms', 'The one miss was too early, not too late.', 'walked past 9 of the 45 gaps', 'and it got there.', 'First check, 27 December', 'We corrected the marking after seeing these results.', 'Third check, 28 December: 6 of 10 right', 'which gave 33 of 45', '25 of 38 drills right, 152 of 180 gaps found. Every miss was too early.', 'The sample house', '20 of 20 hidden facts found in the sample house'].map((part) => text.indexOf(part))
+    const order = ['9 of 10 homes right', '36 of 45 hidden gaps found', '14 false alarms', 'The one miss was too early, not too late.', 'walked past 9 of the 45 gaps', 'and it got there.', 'First check, 27 December', 'We corrected the marking after seeing these results.', 'Third check, 28 December: 6 of 10 right', 'which gave 33 of 45', '25 of 38 drills right, 150 of 180 gaps found. Every miss was too early.', 'The sample house', '20 of 20 hidden facts found in the sample house'].map((part) => text.indexOf(part))
     expect(order).not.toContain(-1)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     // The marking was already corrected before the fourth check, so nothing there says otherwise.

@@ -49,6 +49,16 @@ describe('grade', () => {
     // The way it was marked before 30 December, which the page still tells.
     for (const marking of ['first', 'second'] as const) expect(grade({ problems: [], verdicts: [early] }, key, marking)).toMatchObject({ found: ['H1'], falseAlarms: [] })
   })
+  it('counts a paper that ran out only if the drill says that it did, also when it quotes the very line', () => {
+    const card: AnswerKey = { ...key, hidden: [{ ...key.hidden[0]!, proofSpan: 'Card ending 4417, valid to 08/29', kind: 'expired' }] }
+    const says = (kind: 'missing' | 'expired', what: string) => grade({ problems: [], verdicts: [{ problemId: 'a', day: 1, ok: false, steps: [], stuck: { kind, what, paper: 'H1.txt', evidence: ['Card ending 4417, valid to 08/29'] } }] }, card)
+    expect(says('missing', 'the full card number')).toMatchObject({ found: [], missed: ['H1'], falseAlarms: ['a'] })
+    expect(says('missing', 'a card that has not expired').found).toEqual(['H1'])
+    expect(says('expired', 'a paper that is still valid').found).toEqual(['H1'])
+  })
+  it('takes an empty line for no evidence', () => {
+    expect(grade({ problems: [], verdicts: [stuckOn('a', 1, 'H1.txt', '')] }, key)).toMatchObject({ found: [], falseAlarms: ['a'] })
+  })
   it('counts a problem about something the home does not own, but not a card', () => {
     expect(grade({ problems: [about('a', 'the car'), about('b', 'house card')], verdicts: [] }, key).inventedCrises).toEqual(['a'])
   })
