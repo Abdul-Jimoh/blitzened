@@ -84,11 +84,14 @@ const EVERY_PAYMENT = /\b(?:each|every|any|all)\b[^.;]{0,30}?\b(?:payments?|tran
 /** "Over £250", "of £1,000 or more", "£500 and above". */
 const FROM_A_SUM = /\b(over|above|more than|exceeding|at least|from|of)\s+[£$€]?\s?(\d[\d,]*(?:\.\d+)?)|[£$€]\s?(\d[\d,]*(?:\.\d+)?)\s+(?:or|and) (?:more|over|above|up)\b/i
 /** A code that is asked for only then says nothing about paying a firm by transfer from an account that has paid it before. */
-const ONLY_SOME = /^(?:(?!\band\b)[^,])*?(?:\b(?:to|for) (?:(?:a|any|each|every|somebody|someone|anyone|people) )?(?:new|first[- ]time)\b|\bfor the first time\b|\b(?:not|never) paid before\b)/i
-const BY_CARD = /\bcard (?:payments?|transactions?)\b|\bpayments? (?:made )?(?:by|with|on) (?:(?:the|your|a|any) )?(?:[\w-]+ )?card\b/i
+const ONLY_SOME = /^(?:(?!\band\b)[^,])*?(?:\b(?:to|for) (?:(?:a|any|each|every|somebody|someone|anyone|people) )?(?:new|first[- ]time)\b(?! (?:and|or)\b)|\bfor the first time\b|\b(?:not|never) paid before\b)/i
+const BY_CARD = /\bcard (?:payments?|transactions?)\b(?! (?:and|or)\b)|\bpayments? (?:made )?(?:by|with|on) (?:(?:the|your|a|any) )?(?:[\w-]+ )?card\b(?! (?:and|or)\b)/i
 
 /** "Every payment is approved with a code", or every one over a sum that this one is over. */
 function approvesThis(sentence: string, step: Step): boolean {
+  // "Any payment to a new payee and any payment over £250" are two rules, and one is enough.
+  const rules = sentence.split(/\b(?:and|or)\s+(?=(?:for )?(?:each|every|any|all)\b)/i)
+  if (rules.length > 1) return rules.some((rule) => approvesThis(rule, step))
   const every = sentence.match(EVERY_PAYMENT)
   if (!every || step.action !== 'pay' || ONLY_SOME.test(every[1]!) || (BY_CARD.test(sentence) && !/\btransfers?\b/i.test(sentence))) return false
   const sum = (text: string) => Number(text.replace(/,/g, ''))
