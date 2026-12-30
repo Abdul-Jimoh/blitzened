@@ -1,5 +1,5 @@
 import type { FiledAnswer } from '../keeper/state'
-import type { How, Question } from '../story/question'
+import { hintFor, type How, type Question } from '../story/question'
 import { inWords, stepsOf } from '../story/scene'
 import { dateLine, type SavedDrill, storyOf } from '../story/story'
 import { type Html, html, jsonScript } from './html'
@@ -63,12 +63,14 @@ export function ownerPage(view: OwnerView): { title: string; body: Html; head?: 
     if (answered) return { title: 'You can let go', body: html`<h1>The paper holds it now. You can let go.</h1><div class="result">${score}
 <p class="says">Counted from the drill: ${question.copes} of ${story.days} days with this answer. The whole drill runs again tonight.</p>
 <p>Filed in your Box folder as ${answered.file}: “${answered.said}”</p>${again(canRun, 'Run the whole drill now')}</div>` }
+    const hint = hintFor(question, 'own')
     return { title: question.ask, body: html`<h1>${question.ask}</h1><div class="result">${score}
 <p class="says">${question.copes > story.daysCoped ? `Simulated: this answer takes your home from ${story.daysCoped} days to ${question.copes}.` : 'More than one thing stops your home that day, so no single answer buys a day yet. This is the first of them.'}</p>
-<form action="/answer" method="post" data-owner="${question.what}" data-kind="${question.kind}">
+<form action="/answer" method="post" data-owner data-what="${question.what}" data-kind="${question.kind}">
 <input type="hidden" name="q" value="${at}"><input type="hidden" name="run" value="${last.runId}"><input type="hidden" name="how" value="${how}">
 <label for="answer">Your answer</label>
-<textarea id="answer" name="answer" rows="3" maxlength="600" autocomplete="off" required>${given}</textarea>
+<textarea id="answer" name="answer" rows="3" maxlength="600" autocomplete="off" required${hint && html` aria-describedby="answer-hint"`}>${given}</textarea>
+${hint && html`<p class="hint" id="answer-hint">${hint}</p>`}
 <p class="wrong" role="alert"${!wrong && html` hidden`}>${wrong}</p>
 <p class="small voice-note" hidden>Your recording goes to Deepgram to be written down. Check the words before you file them: a wrong digit is worse than a gap.</p>
 <div class="row"><button class="main" type="submit">File it and let go</button>

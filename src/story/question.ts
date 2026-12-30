@@ -1,6 +1,7 @@
 import { score } from '../core/score'
 import { normalise, phoneNumbers } from '../core/text'
 import type { DrillResult, Paper, Problem, Stuck, StuckKind, Verdict } from '../core/types'
+import { tidyPhone, triedOne } from './phone'
 
 export interface Question {
   /** What the owner is asked. */
@@ -114,12 +115,29 @@ export function pretendAnswer({ ask, what, kind }: Pick<Question, 'ask' | 'what'
 
 const NUMBER_WORDS = /\b(?:half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|zero|oh)\b/i
 
+type Asked = Pick<Question, 'what' | 'kind'>
+const asksForPhone = ({ what, kind }: Asked): boolean => kind === 'missing' && /\b(?:tele)?phone number\b/i.test(what)
+
+/** What is checked, shown and filed: the owner's own words, with a phone number written so that the drill can read it. */
+export const tidyAnswer = (question: Asked, said: string): string => (asksForPhone(question) ? tidyPhone(said.trim()) : said.trim())
+
+/** Said beside the answer box before anybody tries. */
+export const hintFor = (question: Asked, whose: 'sample' | 'own'): string | undefined => (asksForPhone(question) ? `Any ${whose === 'sample' ? 'made-up ' : ''}number works, with at least 7 digits.` : undefined)
+
+/** Why an answer was not taken. */
+export function refusal(question: Asked, said: string): string {
+  const other = `That doesn't give the stand-in ${question.what}.`
+  if (!asksForPhone(question)) return other
+  if (tidyAnswer(question, said).replace(/\D/g, '').length > 15) return 'A phone number has at most 15 digits. Give just one.'
+  return `${triedOne(said) ? '' : `${other} `}A phone number needs at least 7 digits.`
+}
+
 /** Whether what somebody said holds the kind of thing that was asked for. A wrong digit can't be seen from here, so they check it too. */
-export function answers(question: Pick<Question, 'what' | 'kind'>, said: string): boolean {
-  const text = said.trim()
+export function answers(question: Asked, said: string): boolean {
+  const text = tidyAnswer(question, said)
   if (text.length < 2) return false
   if (question.kind !== 'missing') return text.split(/\s+/).length >= 3
-  if (/\bphone number\b/i.test(question.what)) return phoneNumbers(text).length > 0
+  if (asksForPhone(question)) return phoneNumbers(text).length > 0
   if (/\b(?:number|code|pin|reference|dose|dosage|amount|how (?:much|many))\b/i.test(question.what)) return /\d/.test(text) || NUMBER_WORDS.test(text)
   return true
 }

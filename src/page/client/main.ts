@@ -1,4 +1,5 @@
-import type { Paper } from '../../core/types'
+import type { Paper, StuckKind } from '../../core/types'
+import { tidyAnswer } from '../../story/question'
 import type { Scene } from '../../story/scene'
 import type { Without } from '../take-out-page'
 import { drill, type StoryData } from './drill'
@@ -125,7 +126,7 @@ function owner(house: House, start: { scene: Scene; papers: Paper[] }): void {
   house.show(start.scene, { animate: false })
   const form = one<HTMLFormElement>('[data-owner]')
   const field = one<HTMLTextAreaElement>('#answer')
-  if (form && field) listenIn(form, field, (level) => house.voice(level), () => {}, (open) => sound.microphone(open))
+  if (form && field) listenIn(form, field, (level) => house.voice(level), () => {}, (open) => sound.microphone(open), (words) => tidyAnswer({ what: form.dataset.what ?? '', kind: form.dataset.kind as StuckKind }, words))
 }
 
 /** A paper opens over the page instead of leading away from it. */

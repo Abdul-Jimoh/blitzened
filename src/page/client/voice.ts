@@ -25,7 +25,7 @@ async function plain(audio: Blob): Promise<Uint8Array<ArrayBuffer>> {
   }
 }
 
-export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (value: number | null) => void, changed: () => void, microphone: (open: boolean) => void): void {
+export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (value: number | null) => void, changed: () => void, microphone: (open: boolean) => void, tidy: (words: string) => string): void {
   const button = form.querySelector<HTMLButtonElement>('[data-voice]')
   const note = form.querySelector<HTMLElement>('.voice-note')
   const wrong = form.querySelector<HTMLElement>('.wrong')
@@ -105,7 +105,7 @@ export function listenIn(form: HTMLElement, field: HTMLTextAreaElement, level: (
       const res = await fetch('/api/voice', { method: 'POST', headers: { 'content-type': RECORDING_TYPE }, body: await plain(audio) })
       const answer = await res.json() as { ok: boolean; text?: string; why?: string }
       if (answer.ok && answer.text) {
-        field.value = answer.text
+        field.value = tidy(answer.text)
         const how = form.querySelector<HTMLInputElement>('input[name=how]')
         if (how) how.value = 'aloud'
         field.focus()

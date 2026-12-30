@@ -1,6 +1,6 @@
 /** The story: twelve bulbs, one step on screen at a time, and an answer that lights the house again. */
 import type { Paper, StuckKind } from '../../core/types'
-import { answers } from '../../story/question'
+import { answers, refusal, tidyAnswer } from '../../story/question'
 import type { Scene, StepKind } from '../../story/scene'
 import type { Change } from './picture'
 import type { Snow } from './snow'
@@ -229,10 +229,11 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
   const wrong = form && one<HTMLElement>('.wrong', form)
   const file = () => {
     if (!data.question || !field || !wrong) return
+    field.value = tidyAnswer(data.question, field.value)
     const good = answers(data.question, field.value)
     wrong.hidden = good
     if (!good) {
-      wrong.textContent = `That doesn't give the stand-in ${data.question.what}.`
+      wrong.textContent = refusal(data.question, field.value)
       field.setAttribute('aria-invalid', 'true')
       field.focus()
       return measure()
@@ -252,7 +253,7 @@ export function drill(house: House, data: StoryData, { snow, sound, still }: { s
     wrong!.hidden = true
     field!.focus()
   })
-  if (form && field) listenIn(form, field, (level) => house.voice(level), measure, (open) => sound.microphone(open))
+  if (form && field) listenIn(form, field, (level) => house.voice(level), measure, (open) => sound.microphone(open), (words) => (data.question ? tidyAnswer(data.question, words) : words))
 
   /** The narrator's words, above the buttons, for as long as they are being said. */
   sound.caption = (words) => {

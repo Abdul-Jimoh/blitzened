@@ -7,7 +7,7 @@ import { layout } from '../page/layout'
 import { ownerPage, type OwnerView, questionAt } from '../page/owner-page'
 import { fromElsewhere, read } from '../page/server'
 import { BUILD } from '../platform/build'
-import { answers, type How } from '../story/question'
+import { answers, type How, refusal, tidyAnswer } from '../story/question'
 import type { Refusal } from './ledger'
 import type { NightEnd } from './night'
 import type { HomeState } from './state'
@@ -60,14 +60,15 @@ export function ownerServer({ state, key, folders, file, run, mayRun, listen, lo
   }
 
   async function fileOne(form: URLSearchParams, req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const said = (form.get('answer') ?? '').trim().slice(0, 600)
+    const typed = (form.get('answer') ?? '').trim().slice(0, 600)
     const how: How = form.get('how') === 'aloud' ? 'aloud' : 'typed'
     const nights = state.nights()
     const { question, at, answered } = questionAt({ nights, answers: state.answers(), at: Number(form.get('q')) || 0 })
     // Pressed twice, or a page left open since before the last drill: the page as it is now says what happened.
     if (!question || answered || nights[0]!.runId !== form.get('run')) return back(res)
+    const said = tidyAnswer(question, typed)
     const retry = (wrong: string) => show(req, res, { at, given: said, how, wrong }, 422)
-    if (!answers(question, said)) return retry(`That doesn't give the stand-in ${question.what}.`)
+    if (!answers(question, said)) return retry(refusal(question, said))
     try {
       const name = await file(question.ask, said, how)
       state.addAnswer({ ask: question.ask, said, how, file: name, at: now().toISOString(), runId: nights[0]!.runId })

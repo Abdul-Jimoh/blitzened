@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { listenIn } from '../../src/page/client/voice'
+import { tidyAnswer } from '../../src/story/question'
 
 const happened: string[] = []
 let opensIn = 0
@@ -18,17 +19,24 @@ class Meter {
   createAnalyser() { return { fftSize: 8, getFloatTimeDomainData: () => {} } }
   createMediaStreamSource() { return { connect: () => {} } }
   async close() {}
-  async decodeAudioData() { throw new Error('not in this test') }
+  async decodeAudioData() { return { duration: 0.1 } }
 }
 
-const element = () => Object.assign(new EventTarget(), { hidden: true, disabled: false, textContent: '', setPointerCapture: () => {}, focus: () => {}, getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 40 }) })
+class Slower {
+  destination = {}
+  createBufferSource() { return { buffer: null, connect: () => {}, start: () => {} } }
+  async startRendering() { return { getChannelData: () => new Float32Array(16) } }
+}
+
+const element = () => Object.assign(new EventTarget(), { value: '', hidden: true, disabled: false, textContent: '', setPointerCapture: () => {}, focus: () => {}, getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 40 }) })
 const setUp = () => {
   const [button, note, wrong] = [element(), element(), element()]
   const form = { querySelector: (what: string) => ({ '[data-voice]': button, '.voice-note': note, '.wrong': wrong })[what] ?? null }
-  listenIn(form as unknown as HTMLElement, element() as unknown as HTMLTextAreaElement, () => {}, () => {}, (open) => happened.push(open ? 'sound makes room' : 'sound is back'))
+  const field = element()
+  listenIn(form as unknown as HTMLElement, field as unknown as HTMLTextAreaElement, () => {}, () => {}, (open) => happened.push(open ? 'sound makes room' : 'sound is back'), (words) => tidyAnswer({ what: 'a phone number for Ines', kind: 'missing' }, words))
   const point = async (kind: string) => { button.dispatchEvent(Object.assign(new Event(kind), { pointerId: 1, clientX: 50, clientY: 20 })); await vi.advanceTimersByTimeAsync(0) }
   const press = async (ms: number) => { await point('pointerdown'); await vi.advanceTimersByTimeAsync(ms); await point('pointerup') }
-  return { button, press }
+  return { button, press, field }
 }
 
 beforeEach(() => {
@@ -47,6 +55,8 @@ beforeEach(() => {
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
   vi.stubGlobal('MediaRecorder', Recorder)
   vi.stubGlobal('AudioContext', Meter)
+  vi.stubGlobal('OfflineAudioContext', Slower)
+  vi.stubGlobal('fetch', async () => ({ json: async () => ({ ok: true, text: 'Five five five, zero one four seven.' }) }))
 })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
@@ -60,6 +70,15 @@ it('works with a tap to begin and a tap to end, and says so', async () => {
   await press(50)
   expect(happened).toEqual(['sound makes room', 'microphone asked for', 'recording', 'recorded', 'microphone let go', 'sound is back'])
   expect(button.textContent).toBe('Tap and say it')
+})
+
+it('puts what was said in the box with the number in figures, to be checked before it is filed', async () => {
+  const { press, field } = setUp()
+  await press(50)
+  await press(50)
+  await vi.advanceTimersByTimeAsync(1_000)
+  await press(50)
+  await vi.waitFor(() => expect(field.value).toBe('555 0147.'))
 })
 
 it('begins at once the second time, and works by holding too', async () => {

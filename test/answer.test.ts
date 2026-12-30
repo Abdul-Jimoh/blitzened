@@ -1,5 +1,6 @@
 import { MOST_AUDIO, recordingOf } from '../src/page/recording'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { phoneNumbers } from '../src/core/text'
 import { fileAnswer, papersFrom } from '../src/keeper/commands'
 import { night } from '../src/keeper/night'
 import { ownerServer } from '../src/keeper/owner'
@@ -85,6 +86,22 @@ describe("the owner's page", () => {
     expect(text).toContain("That doesn't give the stand-in a phone number for Ines.")
     expect(text).toContain('I will look it up tomorrow')
     expect(fake.items.some((i) => i.name.startsWith('answer-'))).toBe(false)
+  })
+  it('says what a phone number needs, and files one that the drill can read, typed or said', async () => {
+    for (const [said, how] of [['Ines is on 555.0147.', 'typed'], ['five five five, zero one four seven', 'aloud']] as const) {
+      await closeAll()
+      afresh()
+      const { page, send, fake, state } = await open()
+      expect((await page()).text).toContain('<p class="hint" id="answer-hint">Any number works, with at least 7 digits.</p>')
+      const refused = await send('555.01')
+      expect(refused.status).toBe(422)
+      expect(refused.text).toContain('role="alert">A phone number needs at least 7 digits.</p>')
+      expect(state.answers()).toEqual([])
+      expect((await send(said, '/answer', {}, how)).status).toBe(303)
+      expect(state.answers()[0]!.said).toMatch(/555 0147/)
+      expect(phoneNumbers(fake.items.find((i) => i.name.startsWith('answer-'))!.versions[0]!)).toContain('555 0147')
+      expect((await page()).text).toContain('555 0147')
+    }
   })
   it('says so and keeps the words when Box fails', async () => {
     const { send, state } = await open({ file: async () => { throw new Error('Box POST: 503') } })

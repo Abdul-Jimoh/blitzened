@@ -1,4 +1,4 @@
-import { answers, type Question } from '../story/question'
+import { answers, hintFor, type Question, refusal, tidyAnswer } from '../story/question'
 import { saidAt } from '../story/narrator'
 import { fineAt, inWords, type Step, stepsOf } from '../story/scene'
 import { dayDate, type Job, type Quoted, type SavedDrill, type Story, storyOf } from '../story/story'
@@ -67,6 +67,7 @@ function questionSection(step: Step, story: Story, given: string | undefined): H
   const q = story.questions[0]!
   const wrong = given !== undefined && !answers(q, given)
   const line = sampleAnswer(q)
+  const hint = hintFor(q, 'sample')
   return html`<section class="step ask" id="question" data-step="question">
 <div class="card">
 <p class="date">One question a night. Tonight's:</p>
@@ -75,8 +76,9 @@ function questionSection(step: Step, story: Story, given: string | undefined): H
 <p class="said">${q.copes > story.daysCoped ? `This answer takes the house from ${story.daysCoped} days to ${q.copes}.` : 'More than one thing stops the house that day. This is the first of them.'}</p>
 <form action="/#question" method="get" data-answer>
 <div class="ask-row"><label for="answer">Your answer</label>${line && html`<button type="button" class="link" data-fill="${line}">Use the sample answer</button>`}</div>
-<textarea id="answer" name="answer" rows="2" maxlength="300" autocomplete="off" required${wrong && html` aria-invalid="true"`}>${given ?? ''}</textarea>
-<p class="wrong" role="alert"${!wrong && html` hidden`}>${wrong && `That doesn't give the stand-in ${q.what}.`}</p>
+<textarea id="answer" name="answer" rows="2" maxlength="300" autocomplete="off" required${hint && html` aria-describedby="answer-hint"`}${wrong && html` aria-invalid="true"`}>${given === undefined ? '' : tidyAnswer(q, given)}</textarea>
+${hint && html`<p class="hint" id="answer-hint">${hint}</p>`}
+<p class="wrong" role="alert"${!wrong && html` hidden`}>${wrong && refusal(q, given)}</p>
 <div class="row"><button class="main" type="submit">File it</button>
 <button type="button" class="voice" data-voice hidden>Tap and say it</button></div>
 <p class="small voice-note" hidden>Your voice goes to Deepgram to be written down. We keep nothing you say or type.</p>

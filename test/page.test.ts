@@ -126,13 +126,24 @@ describe('the page without a script', () => {
     for (const given of ['I%20think%20she%20moved', '', '%20%20']) {
       const { text } = await get(`/?answer=${given}`)
       expect(text, given).toMatch(/id="after" hidden/)
-      expect(text, given).toMatch(/<p class="wrong" role="alert">That doesn&#39;t give the stand-in a phone number for Ines\.<\/p>/)
+      expect(text, given).toMatch(/<p class="wrong" role="alert">That doesn&#39;t give the stand-in a phone number for Ines\. A phone number needs at least 7 digits\.<\/p>/)
     }
     expect((await get('/?answer=I%20think%20she%20moved')).text).toMatch(/aria-invalid="true">I think she moved<\/textarea>/)
     // The form comes back to the question, where the reason stands, and an unasked page has none.
     const { text } = await get('/')
     expect(text).toContain('action="/#question"')
     expect(text).toContain('<p class="wrong" role="alert" hidden></p>')
+  })
+  it('says beside the box what a phone number needs, and takes one however it is written', async () => {
+    expect((await get('/')).text).toMatch(/aria-describedby="answer-hint"><\/textarea>\s*<p class="hint" id="answer-hint">Any made-up number works, with at least 7 digits\.<\/p>/)
+    for (const [given, shown] of [['Ines is on 555.0147', 'Ines is on 555 0147'], ['five five five, zero one four seven', '555 0147']] as const) {
+      const { text } = await get(`/?answer=${encodeURIComponent(given)}`)
+      expect(text, given).not.toMatch(/id="after" hidden/)
+      expect(text, given).toContain(`>${shown}</textarea>`)
+    }
+    const { text } = await get('/?answer=555.01')
+    expect(text).toMatch(/id="after" hidden/)
+    expect(text).toContain('<p class="wrong" role="alert">A phone number needs at least 7 digits.</p>')
   })
   it('shows the note itself with a saved run, its lines marked and nothing in it taken for a tag', async () => {
     const saved = data().pages.find((p) => p.about === 'A note like a text message.')!
