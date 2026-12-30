@@ -287,7 +287,7 @@
    "rightAtTheTime": 1,
    "right": 4,
    "coped": "4",
-   "found": "4 of 5",
+   "found": "5 of 5",
    "falseAlarms": 0,
    "foundAtTheTime": "4 (same line only: 4)"
   },
@@ -299,7 +299,7 @@
    "right": 7,
    "coped": "5",
    "found": "4 of 5",
-   "falseAlarms": 3,
+   "falseAlarms": 2,
    "foundAtTheTime": "4 (same line only: 4)"
   },
   {
@@ -1482,7 +1482,7 @@
    "run": "unseen-33-20261228205148543-1",
    "house": "unseen-33",
    "planted": 5,
-   "found": 4,
+   "found": 5,
    "falseAlarms": [],
    "daysCoped": 4,
    "then": {
@@ -1508,8 +1508,7 @@
    "found": 4,
    "falseAlarms": [
     "d6-coal",
-    "d6-card",
-    "d10-mooring"
+    "d6-card"
    ],
    "daysCoped": 5,
    "then": {

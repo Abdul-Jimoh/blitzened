@@ -128,6 +128,19 @@ describe('codes sent to the owner', () => {
   })
 })
 
+describe('a code that belongs to the call itself', () => {
+  const water: Paper = { name: 'water.txt', text: "Emergency line 555-0166.\nThe main can only be shut off by the supplier.\nTheir script says the unseal code is sent by text to the account holder's mobile before anyone is let in." }
+  const ring = step('call', 'Ring the supplier on 555-0166 and ask them to shut the water off.', q('water.txt', 'Emergency line 555-0166.'))
+  it('stops a call when the paper knows no site or app that the code could be for', () => {
+    expect(checkPlan({ ...problem, thing: 'water', proof: q('water.txt', 'The main can only be shut off') }, [ring], [water], DAY4).stuck).toMatchObject({ kind: 'owner_phone', paper: 'water.txt' })
+    expect(needsOwnerPhone({ ...ring, action: 'do' }, [water])).not.toBeNull()
+  })
+  it('leaves a call alone when the code is for the site, and somebody who only waits at home', () => {
+    expect(needsOwnerPhone(ring, [{ ...water, text: `${water.text}\nIt can be done online too.` }])).toBeNull()
+    expect(needsOwnerPhone(step('do', 'Be at home and let the engineer in.', q('water.txt', 'Emergency line 555-0166.')), [water])).toBeNull()
+  })
+})
+
 describe('a code sent to the owner, however it is put', () => {
   it.each([
     'We will then send a six-digit code to your mobile phone, and you must type it in to finish.',
@@ -424,6 +437,12 @@ describe('what the third check walked past', () => {
     expect(paid('Logging in needs the card reader in the desk drawer.').ok).toBe(true)
   })
 
+  it('can’t pay by bank if the bank texts the owner a code for every payment, or for one this big', () => {
+    const fuel: Paper = { name: 'fuel.txt', text: 'Heating oil: £315.00. Pay by bank transfer in the bank app, account 60182934.' }
+    const pay = (says: string, text = 'Pay £315.00 by bank transfer in the bank app.') => checkPlan({ ...problem, thing: 'oil', proof: q('fuel.txt', 'Heating oil: £315.00.') }, [step('pay', text, q('fuel.txt', 'Pay by bank transfer in the bank app'))], [fuel, bank(says)], DAY4)
+    for (const says of ['Each new payment is approved with a six-digit code sent by text to your mobile.', 'Any payment in the bank app needs a one-time code, which the bank sends to my phone.', 'We will text an approval code to your registered mobile for any payment over £250.']) expect(pay(says).stuck, says).toMatchObject({ kind: 'owner_phone', paper: 'bank.eml' })
+    for (const says of ['We will text an approval code to your registered mobile for any payment over £1,000.', "A new payee needs a one-time code sent by text to the owner's mobile.", 'Every payment shows in the app the same day.']) expect(pay(says).ok, says).toBe(true)
+  })
   it('is stuck if its own plan uses a code that is texted to the owner, wherever the papers say so', () => {
     const invoice: Paper = { name: 'bills.csv', text: 'Hallowell Pellets,bank transfer,412.60,sort code 20-44-18 account 60912745' }
     const pay = (text: string, papers: Paper[]) => checkPlan({ ...problem, thing: 'pellets', proof: q('bills.csv', 'Hallowell Pellets,bank transfer') }, [step('pay', text, q('bills.csv', 'Hallowell Pellets,bank transfer,412.60'))], papers, DAY4)

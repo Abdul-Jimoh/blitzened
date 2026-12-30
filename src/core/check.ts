@@ -50,6 +50,9 @@ const ONLINE = /\b(?:online|website|web page|log ?in|sign ?in|the app|the site|s
 /** Being there while somebody else does the work. */
 const BEING_THERE = /\b(?:(?:be|stay|wait) (?:at|in|by|home|ready)|let (?:\S+ ){1,5}in)\b/i
 
+/** Whether a passage offers to do it on a site or in an app. A code it speaks of belongs to that. Without one, the code belongs to the call or the visit itself. */
+const SAYS_ONLINE = /\b(?:online|website|web page|portal|log(?:ging)? ?in|sign(?:ing)? ?in|app|site)\b|\w\.\w{2,}\/\w|https?:/i
+
 /** The line saying a code goes to the owner's phone, if this step takes that route. */
 export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   const paper = paperNamed(papers, step.source.paper)
@@ -57,8 +60,9 @@ export function needsOwnerPhone(step: Step, papers: Paper[]): string | null {
   const section = sectionWith(paper, step.source.quote)
   const line = section.split('\n').map(normalise).find(sendsCodeToOwner)
   if (!line) return null
-  const byPhoneOrInPerson = ['call', 'message', 'visit'].includes(step.action) || (step.action === 'do' && BEING_THERE.test(step.text)) || phoneNumbers(step.text).length > 0
-  return ONLINE.test(step.text) || !byPhoneOrInPerson ? line : null
+  const waits = step.action === 'do' && BEING_THERE.test(step.text)
+  const byPhoneOrInPerson = ['call', 'message', 'visit'].includes(step.action) || phoneNumbers(step.text).length > 0
+  return ONLINE.test(step.text) || !(waits || (byPhoneOrInPerson && SAYS_ONLINE.test(section))) ? line : null
 }
 
 const CODE_TO_OWNER = /\bcode\b[^.;]*\b(?:sen[dt]s?|text(?:s|ed)?)\b[^.;]*\b(?:your|owner|owner's|registered|holder's)\b[^.;]*\b(?:phone|mobile)\b/i
@@ -74,15 +78,30 @@ function planUsesOwnerCode(step: Step, papers: Paper[]): { paper: Paper; line: s
 }
 
 const LOGS_IN = /\b(?:log(?:ging)?[ -]?(?:in|on)|sign(?:ing)?[ -]?in|(?:each|every) login)\b/i
-const ONLINE_BANK = /\b(?:online|internet|mobile) banking\b|\bbanking app\b/i
+const ONLINE_BANK = /\b(?:online|internet|mobile) banking\b|\bbank(?:ing)?(?:'s)? app\b/i
+const BY_TRANSFER = /\bbank transfer\b|\btransfer\b[^.;]*\bbank\b/i
+const EVERY_PAYMENT = /\b(?:each|every|any|all)\b[^.;]{0,30}?\b(?:payments?|transfers?)\b(?:[^.;]*?\b(?:over|above|more than)\s+[£$€]?\s?([\d,]+(?:\.\d+)?))?/i
 
-/** Paying "by online banking" is no plan if another paper says that the bank's login sends a code to the owner. */
+/** "Every payment is approved with a code", or every one over a sum that this one is over. */
+function approvesThis(sentence: string, step: Step): boolean {
+  const every = sentence.match(EVERY_PAYMENT)
+  if (!every || step.action !== 'pay') return false
+  const sum = (text: string) => Number(text.replace(/,/g, ''))
+  const most = Math.max(0, ...[...step.text.matchAll(/[£$€]\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(?:pounds|dollars|euros)/gi)].map((m) => sum(m[1] ?? m[2]!)))
+  return every[1] === undefined || most > sum(every[1])
+}
+
+/** Paying "by online banking" is no plan if another paper says that the bank sends a code to the owner, for its login or for every payment. */
 function bankSendsCode(step: Step, papers: Paper[]): { paper: Paper; line: string } | null {
   const from = paperNamed(papers, step.source.paper)
-  if (!from || !linesOf(from, step.source.quote).some((l) => ONLINE_BANK.test(l))) return null
+  if (!from) return null
+  const route = [step.text, ...linesOf(from, step.source.quote)]
+  const online = route.slice(1).some((l) => ONLINE_BANK.test(l))
+  const transfer = route.some((l) => ONLINE_BANK.test(l) || BY_TRANSFER.test(l))
+  if (!online && !transfer) return null
   for (const paper of papers) {
     if (!/\bbank/i.test(paper.text)) continue
-    const line = paper.text.split('\n').map(normalise).find((l) => sendsCodeToOwner(l) && sentencesOf(l).some((s) => LOGS_IN.test(s)))
+    const line = paper.text.split('\n').map(normalise).find((l) => sentencesOf(l).some((s) => sendsCodeToOwner(l) && ((online && LOGS_IN.test(s)) || (transfer && approvesThis(s, step)))))
     if (line) return { paper, line }
   }
   return null
