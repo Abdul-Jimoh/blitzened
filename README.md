@@ -87,7 +87,7 @@ In the sample house it found 20 of 20 hidden facts over four drills, with no fal
 
 ## Run it on your computer
 
-You need Node 22.13 or newer. This costs nothing and needs no account or key:
+You need Node 22.18 or newer. This costs nothing and needs no account or key:
 
 ```sh
 npm ci
